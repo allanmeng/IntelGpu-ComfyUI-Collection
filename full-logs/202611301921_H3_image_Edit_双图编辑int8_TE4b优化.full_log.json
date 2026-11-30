@@ -1,15 +1,15 @@
 {
   "schema": "comfy-full-log/1",
-  "id": "fulllog-9d32d804-e99a-4513-825e-1ed5fb2ae6dc-minimax_h3_image_t2i_00029_.png",
-  "generated_at": "2026-11-21T23:42:28.945+08:00",
+  "id": "fulllog-10a848af-0f1e-414c-b6e7-35cdf95ec12e-minimax_h3_image_t2i_00034_.png",
+  "generated_at": "2026-11-30T19:28:35.515+08:00",
   "run": {
-    "run_id": "9d32d804-e99a-4513-825e-1ed5fb2ae6dc",
-    "session_id": "sess-20261121-233017",
-    "sequence": 2,
-    "started_at": "2026-11-21T23:33:17.940+08:00",
-    "ended_at": "2026-11-21T23:35:49.171+08:00",
-    "duration_s": 151.23,
-    "duration_event_s": 151.23,
+    "run_id": "10a848af-0f1e-414c-b6e7-35cdf95ec12e",
+    "session_id": "sess-20261130-192137",
+    "sequence": 1,
+    "started_at": "2026-11-30T19:21:54.280+08:00",
+    "ended_at": "2026-11-30T19:25:31.673+08:00",
+    "duration_s": 224.44,
+    "duration_event_s": 217.39,
     "status": "success",
     "error": null,
     "label": "冷启",
@@ -22,25 +22,25 @@
     "deliverable_count": 1,
     "log_ref": {
       "file": "user/comfyui.log",
-      "line_count": 46,
-      "segment_seconds": 151.23,
-      "seconds_from_log": 151.23,
+      "line_count": 48,
+      "segment_seconds": 217.39,
+      "seconds_from_log": 224.44,
       "mode": "file"
     }
   },
   "deliverable": {
-    "filename": "minimax_h3_image_t2i_00029_.png",
+    "filename": "minimax_h3_image_t2i_00034_.png",
     "subfolder": "",
     "type": "output",
     "node_id": "16",
     "batch_index": 0,
     "format": null,
     "media": "image",
-    "size_bytes": 2804592,
-    "mtime": "2026-11-21T23:35:49.159+08:00",
+    "size_bytes": 2849956,
+    "mtime": "2026-11-30T19:25:31.660+08:00",
     "fingerprint": {
       "algo": "sha256",
-      "value": "917a207b069482c2422a0705ef9c0a900d3e39fe96c87e9f885c02e1421aa4ec"
+      "value": "96a6b5786c85f380223a5b08f1b477e651421766ed086fc386dcc2b807ea6846"
     },
     "present": true,
     "media_meta": {
@@ -50,22 +50,22 @@
       "source": "header",
       "kind": "image"
     },
-    "archive_name": "202611212333_H3_image_Edit_双图编辑int8_TE4b优化_1.png"
+    "archive_name": "202611301921_H3_image_Edit_双图编辑int8_TE4b优化_1.png"
   },
   "deliverables": [
     {
-      "filename": "minimax_h3_image_t2i_00029_.png",
+      "filename": "minimax_h3_image_t2i_00034_.png",
       "subfolder": "",
       "type": "output",
       "node_id": "16",
       "batch_index": 0,
       "format": null,
       "media": "image",
-      "size_bytes": 2804592,
-      "mtime": "2026-11-21T23:35:49.159+08:00",
+      "size_bytes": 2849956,
+      "mtime": "2026-11-30T19:25:31.660+08:00",
       "fingerprint": {
         "algo": "sha256",
-        "value": "917a207b069482c2422a0705ef9c0a900d3e39fe96c87e9f885c02e1421aa4ec"
+        "value": "96a6b5786c85f380223a5b08f1b477e651421766ed086fc386dcc2b807ea6846"
       },
       "present": true,
       "media_meta": {
@@ -75,24 +75,24 @@
         "source": "header",
         "kind": "image"
       },
-      "archive_name": "202611212333_H3_image_Edit_双图编辑int8_TE4b优化_1.png"
+      "archive_name": "202611301921_H3_image_Edit_双图编辑int8_TE4b优化_1.png"
     }
   ],
   "repro": {
-    "env_hash": "dd09d1469478d87b",
+    "env_hash": "994d65cd9fa9315e",
     "config_hash": "95317dd61bc0b014",
-    "run_hash": "724608180950e77b",
-    "seed": 426729238613091,
+    "run_hash": "e1061eaa81123c71",
+    "seed": 775612481665032,
     "note": "统计时按 run.run_id 去重：同一次执行的多份 full_log 共用同一 run_id，不是独立样本。"
   },
   "tags": {
-    "stamp": "202611212333",
+    "stamp": "202611301921",
     "workflow": "minimax_h3_image_t2i",
     "scheme": "omnixpu加速",
     "card": "B580",
     "memory": "64G",
     "test": "冷启",
-    "suggested_name": "202611212333_minimax_h3_image_t2i_omnixpu加速_B580_64G_冷启",
+    "suggested_name": "202611301921_minimax_h3_image_t2i_omnixpu加速_B580_64G_冷启",
     "sources": {
       "workflow": "输出节点 filename_prefix",
       "scheme": "工作流执行日志中 omni_xpu_kernel 0.2.0b3+torch215.bmg 生效，且出现 [OmniXPU] 插件标记",
@@ -127,6 +127,10 @@
           "state": "applied",
           "note": ""
         },
+        "h3_te_int8_cr_adapter": {
+          "state": "skipped",
+          "note": "disabled by env"
+        },
         "attention_adapter": {
           "state": "applied",
           "note": ""
@@ -136,6 +140,10 @@
           "note": "LTX split-half RoPE function not available"
         },
         "norm_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "qwen35_gdn_precision": {
           "state": "applied",
           "note": ""
         },
@@ -196,9 +204,9 @@
           "note": "disabled by env"
         }
       },
-      "applied_count": 16,
-      "skipped_count": 4,
-      "evidence": "日志 34 行 [OmniXPU] 标记；日志有 ComfyUI-OmniXPU 加载耗时行"
+      "applied_count": 17,
+      "skipped_count": 5,
+      "evidence": "日志 51 行 [OmniXPU] 标记；日志有 ComfyUI-OmniXPU 加载耗时行"
     },
     "aimdo": {
       "active": false,
@@ -254,7 +262,7 @@
       "label": "64G"
     },
     "comfy": {
-      "version": "0.46.0",
+      "version": "0.46.3",
       "argv": [],
       "cpu": false,
       "highvram": false,
@@ -269,7 +277,7 @@
         "transformers": "5.21.0",
         "safetensors": "0.8.0",
         "comfyui-frontend-package": "1.59.6",
-        "comfyui-workflow-templates": "0.11.111",
+        "comfyui-workflow-templates": "0.11.118",
         "comfyui-embedded-docs": "0.5.17",
         "pillow": "12.3.0",
         "aiohttp": "3.13.3"
@@ -303,7 +311,7 @@
       },
       {
         "name": "ComfyUI-ConditioningKrea2Rebalance",
-        "commit": "53c147c72c2fbd9444765af87118caee81a26d01",
+        "commit": "f70951c82663c4116c26e3aa3d17861ea1998048",
         "remote": "https://github.com/nova452/ComfyUI-ConditioningKrea2Rebalance"
       },
       {
@@ -313,7 +321,7 @@
       },
       {
         "name": "ComfyUI-Easy-Use",
-        "commit": "d08ce763bc28e952566ecda91235709aa3fc6bbb",
+        "commit": "f141539dfea4e69ac742967d5380cf97d60c007d",
         "remote": "https://github.com/yolain/ComfyUI-Easy-Use"
       },
       {
@@ -353,12 +361,12 @@
       },
       {
         "name": "ComfyUI-Impact-Pack",
-        "commit": "65be933bb68f4cc2450ead15e1c1c5402419e994",
+        "commit": "05dda28a83ac327c0ab0df3e1c13aab6cc4d0e46",
         "remote": "https://github.com/ltdrdata/ComfyUI-Impact-Pack"
       },
       {
         "name": "ComfyUI-Impact-Subpack",
-        "commit": "50c7b71a6a224734cc9b21963c6d1926816a97f1",
+        "commit": "b4bf952cde06df01eb3deff27d6dc6a9fc9d464a",
         "remote": "https://github.com/ltdrdata/ComfyUI-Impact-Subpack"
       },
       {
@@ -368,12 +376,12 @@
       },
       {
         "name": "ComfyUI-Inspire-Pack",
-        "commit": "04ed6f2abcbc34ccce9f3bb12b4e1e5bd286d6f6",
+        "commit": "1ba3df279c2b8be91f1f0b372c64e2ac19876bf9",
         "remote": "https://github.com/ltdrdata/ComfyUI-Inspire-Pack"
       },
       {
         "name": "ComfyUI-KJNodes",
-        "commit": "aa2b5ea5e7f61b51f5d26d726f23c1d74e951016",
+        "commit": "3775437db9f8ab0cca54d1afc79d589a9a27feb7",
         "remote": "https://github.com/kijai/ComfyUI-KJNodes"
       },
       {
@@ -388,7 +396,7 @@
       },
       {
         "name": "ComfyUI-Manager",
-        "commit": "1d7e39c128d247d48dd54a83ec276b48f3c9b1e0",
+        "commit": "90a05c166c53cd62c53c263684de4bcb1fb9a90f",
         "remote": "https://github.com/Comfy-Org/ComfyUI-Manager"
       },
       {
@@ -407,13 +415,18 @@
         "remote": "https://github.com/allanmeng/ComfyUI-Qwen3TTS-XPU.git"
       },
       {
+        "name": "ComfyUI-QwenImage21-PixelHead",
+        "commit": "0229da9f87929adf7cb4723349be045ce2187bc1",
+        "remote": "https://github.com/Wither033/ComfyUI-QwenImage21-PixelHead"
+      },
+      {
         "name": "ComfyUI-QwenVL",
         "commit": "1b67b443918801f571714bab636edc1845b7002a",
         "remote": "https://github.com/1038lab/ComfyUI-QwenVL"
       },
       {
         "name": "ComfyUI-RMBG",
-        "commit": "4d738d23aef4dbdd2951fa0fc1d454dcef19ca61",
+        "commit": "f871167b325835b627e233d5792c93f3cfb79b18",
         "remote": "https://github.com/1038lab/ComfyUI-RMBG"
       },
       {
@@ -423,7 +436,7 @@
       },
       {
         "name": "ComfyUI-ReservedVRAM",
-        "commit": "cd9f1911d960e3d31b3908867c638a19e5d42af3",
+        "commit": "367a100a26d0839203d5875aed9b340ca3c249ea",
         "remote": "https://github.com/Windecay/ComfyUI-ReservedVRAM"
       },
       {
@@ -433,7 +446,7 @@
       },
       {
         "name": "ComfyUI-SeedVR2_VideoUpscaler",
-        "commit": "4490bd1f482e026674543386bb2a4d176da245b9",
+        "commit": "f7362118d67db1045f4374428a0f5c814c7d0b7a",
         "remote": "https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler"
       },
       {
@@ -463,7 +476,7 @@
       },
       {
         "name": "ComfyUI-VideoHelperSuite",
-        "commit": "4d907bee61e92c2e65af3bd6383a4e4d356126d1",
+        "commit": "775ae691ecbab6a6d09a2c186f95d130cf8a10d3",
         "remote": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite"
       },
       {
@@ -492,14 +505,29 @@
         "remote": "https://github.com/YarvixPA/ComfyUI-YarvixPA"
       },
       {
+        "name": "ComfyUI-batching-nodes",
+        "commit": "e531b0901e1111fd0b66dbcbcea33799d8af877f",
+        "remote": "https://github.com/Hahihula/ComfyUI-batching-nodes"
+      },
+      {
+        "name": "ComfyUI-llama-multimodal",
+        "commit": "0325ac050ffdcba22dd58343256a430f4e3dfb21",
+        "remote": "https://github.com/craftingmod/ComfyUI-llama-multimodal"
+      },
+      {
         "name": "ComfyUI_Comfyroll_CustomNodes",
         "commit": "d78b780ae43fcf8c6b7c6505e6ffb4584281ceca",
         "remote": "https://github.com/Suzie1/ComfyUI_Comfyroll_CustomNodes"
       },
       {
         "name": "ComfyUI_Custom_Nodes_AlekPet",
-        "commit": "7bc4c10f2407ee63d5900b0e69c13cee41a11a1a",
+        "commit": "e0d57b1c0b75e091cff5120eb036c0f5e8118cd9",
         "remote": "https://github.com/AlekPet/ComfyUI_Custom_Nodes_AlekPet"
+      },
+      {
+        "name": "ComfyUI_Eclipse",
+        "commit": "acb3673dca6e64a27c46cba5dbe740113f7b1edd",
+        "remote": "https://github.com/r-vage/ComfyUI_Eclipse"
       },
       {
         "name": "ComfyUI_IPAdapter_plus",
@@ -513,7 +541,7 @@
       },
       {
         "name": "ComfyUI_LayerStyle",
-        "commit": "1f7edb65371526195621fdde274bf895e117120e",
+        "commit": "653b30c06af3804e30010560d67bf78deadf4786",
         "remote": "https://github.com/chflame163/ComfyUI_LayerStyle.git"
       },
       {
@@ -563,7 +591,7 @@
       },
       {
         "name": "comfy-mono-decode-xpu",
-        "commit": "6d448459d139f678b8d707d7d549c79666aa8fae",
+        "commit": "9c268b04f27559f485679a134baa01aa11299ebf",
         "remote": "https://github.com/xiangyuT/comfy-mono-decode-xpu.git"
       },
       {
@@ -578,7 +606,7 @@
       },
       {
         "name": "comfyui-sg-llama-cpp",
-        "commit": "9f4aca211680fec75627e168eb27a392da5f5c7f",
+        "commit": "7a7b96d873a70e5eaff534b99c306d6bd46f9e2d",
         "remote": "https://github.com/allanmeng/comfyui-sg-llama-cpp.git"
       },
       {
@@ -632,8 +660,10 @@
         "ONEAPI_DEVICE_SELECTOR": "level_zero:0",
         "ONEAPI_PATH": "F:\\Intel-oneAPI",
         "ONEAPI_ROOT": "F:\\Intel-oneAPI",
+        "SYCL_CACHE_DIR": "D:\\sycl_cache",
         "SYCL_CACHE_MAX_SIZE": "8192",
-        "SYCL_CACHE_THRESHOLD": "7",
+        "SYCL_CACHE_PERSISTENT": "1",
+        "SYCL_CACHE_THRESHOLD": "30",
         "SYCL_DEVICE_FILTER": "level_zero",
         "SYCL_PI_LEVEL_ZERO_DEVICE_SCOPE_EVENTS": "0",
         "SYCL_PI_LEVEL_ZERO_TRACK_INDIRECT_ACCESS_MEMORY": "1",
@@ -645,9 +675,9 @@
         "ZE_ENABLE_PCI_ID_DEVICE_ORDER": "1"
       }
     },
-    "captured_at": "2026-11-21T23:32:20.732+08:00",
-    "custom_nodes_total": 69,
-    "custom_nodes_with_commit": 58
+    "captured_at": "2026-11-30T19:25:31.673+08:00",
+    "custom_nodes_total": 73,
+    "custom_nodes_with_commit": 62
   },
   "structure": {
     "ui_node_count": 17,
@@ -717,7 +747,7 @@
       },
       {
         "cnr_id": "(local/unknown)",
-        "version": null,
+        "version": "unknown",
         "nodes": 1
       }
     ],
@@ -729,8 +759,8 @@
   "metrics": {
     "steps": 6,
     "total_steps": 6,
-    "sec_per_it": 5.45,
-    "sampling_s": 32,
+    "sec_per_it": 5.32,
+    "sampling_s": 31,
     "peak_model_mb": 19999,
     "peak_model_src": "staged",
     "attention": [
@@ -745,16 +775,16 @@
     ],
     "quantization": {
       "native_ops": [
-        "int8_tensorwise",
-        "asym_w4a8_int8"
+        "asym_w4a8_int8",
+        "int8_tensorwise"
       ],
       "emulated_ops": [
-        "convrot_w4a4",
-        "float8_e5m2",
-        "w6a8_int8",
         "nvfp4",
-        "mxfp8",
-        "float8_e4m3fn"
+        "w6a8_int8",
+        "float8_e5m2",
+        "float8_e4m3fn",
+        "convrot_w4a4",
+        "mxfp8"
       ]
     },
     "models": [
@@ -765,8 +795,8 @@
         "path": "E:\\\\model\\\\qwen3vl_4b_int8_convrot.safetensors",
         "mem_mb": 1114,
         "mem_src": "staged",
-        "load_s": 0.065,
-        "mb_per_s": 17138.5,
+        "load_s": 0.098,
+        "mb_per_s": 11367.3,
         "path_source": "policy-adjacent"
       },
       {
@@ -776,8 +806,8 @@
         "path": null,
         "mem_mb": 4632,
         "mem_src": "staged",
-        "load_s": 0.149,
-        "mb_per_s": 31087.2,
+        "load_s": 0.17,
+        "mb_per_s": 27247.1,
         "path_source": "unknown"
       },
       {
@@ -787,8 +817,8 @@
         "path": null,
         "mem_mb": 19999,
         "mem_src": "staged",
-        "load_s": 0.156,
-        "mb_per_s": 128198.7,
+        "load_s": 0.188,
+        "mb_per_s": 106377.7,
         "path_source": "unknown"
       },
       {
@@ -798,103 +828,103 @@
         "path": "E:\\\\model\\\\H3_vae\\\\minimax_h3_image_vae_fp16.safetensors",
         "mem_mb": 1114,
         "mem_src": "staged",
-        "load_s": 0.042,
-        "mb_per_s": 26523.8,
+        "load_s": 0.041,
+        "mb_per_s": 27170.7,
         "path_source": "policy-role"
       }
     ],
     "model_count": 4,
     "loaded_total_mb": 26859,
-    "omnixpu_markers": 13,
+    "omnixpu_markers": 15,
     "timeline": [
       {
-        "t": "2026-11-21 23:33:18.162",
-        "offset_s": 0.03,
-        "delta_s": 0.03,
+        "t": "2026-11-30 19:21:54.549",
+        "offset_s": 0.05,
+        "delta_s": 0.05,
         "event": "下发存储策略 · minimax_h3_image_pruned_int8_convrot.safetensors",
         "kind": "policy"
       },
       {
-        "t": "2026-11-21 23:33:19.150",
-        "offset_s": 1.01,
-        "delta_s": 0.98,
+        "t": "2026-11-30 19:21:55.767",
+        "offset_s": 1.27,
+        "delta_s": 1.22,
         "event": "下发存储策略 · minimax_h3_image_vae_fp16.safetensors",
         "kind": "policy"
       },
       {
-        "t": "2026-11-21 23:33:19.825",
-        "offset_s": 1.69,
-        "delta_s": 0.68,
+        "t": "2026-11-30 19:21:56.408",
+        "offset_s": 1.91,
+        "delta_s": 0.64,
         "event": "下发存储策略 · qwen3vl_4b_int8_convrot.safetensors",
         "kind": "policy"
       },
       {
-        "t": "2026-11-21 23:33:20.102",
-        "offset_s": 1.97,
-        "delta_s": 0.28,
+        "t": "2026-11-30 19:21:56.807",
+        "offset_s": 2.31,
+        "delta_s": 0.4,
         "event": "请求加载 MiniMaxH3ImageVAE",
         "kind": "req"
       },
       {
-        "t": "2026-11-21 23:33:20.167",
-        "offset_s": 2.03,
-        "delta_s": 0.06,
+        "t": "2026-11-30 19:21:56.905",
+        "offset_s": 2.41,
+        "delta_s": 0.1,
         "event": "minimax_h3_image_vae_fp16.safetensors 就绪（1114 MB）",
         "kind": "loaded"
       },
       {
-        "t": "2026-11-21 23:33:26.248",
-        "offset_s": 8.11,
-        "delta_s": 6.08,
+        "t": "2026-11-30 19:22:02.828",
+        "offset_s": 8.33,
+        "delta_s": 5.92,
         "event": "minimax_h3_image_vae_fp16.safetensors 就绪（1114 MB）",
         "kind": "loaded"
       },
       {
-        "t": "2026-11-21 23:33:26.821",
-        "offset_s": 8.68,
-        "delta_s": 0.57,
+        "t": "2026-11-30 19:22:03.378",
+        "offset_s": 8.88,
+        "delta_s": 0.55,
         "event": "请求加载 Qwen3VLTEModel_",
         "kind": "req"
       },
       {
-        "t": "2026-11-21 23:33:26.970",
-        "offset_s": 8.83,
-        "delta_s": 0.15,
+        "t": "2026-11-30 19:22:03.548",
+        "offset_s": 9.05,
+        "delta_s": 0.17,
         "event": "qwen3vl_4b_int8_convrot.safetensors 就绪（4632 MB）",
         "kind": "loaded"
       },
       {
-        "t": "2026-11-21 23:33:55.490",
-        "offset_s": 37.35,
-        "delta_s": 28.52,
+        "t": "2026-11-30 19:22:30.989",
+        "offset_s": 36.49,
+        "delta_s": 27.44,
         "event": "请求加载 MiniMaxH3Image",
         "kind": "req"
       },
       {
-        "t": "2026-11-21 23:33:55.646",
-        "offset_s": 37.51,
-        "delta_s": 0.16,
+        "t": "2026-11-30 19:22:31.177",
+        "offset_s": 36.68,
+        "delta_s": 0.19,
         "event": "MiniMaxH3Image 就绪（19999 MB）",
         "kind": "loaded"
       },
       {
-        "t": "2026-11-21 23:35:39.486",
-        "offset_s": 141.35,
-        "delta_s": 103.84,
+        "t": "2026-11-30 19:25:22.351",
+        "offset_s": 207.85,
+        "delta_s": 171.17,
         "event": "请求加载 MiniMaxH3ImageVAE",
         "kind": "req"
       },
       {
-        "t": "2026-11-21 23:35:39.528",
-        "offset_s": 141.39,
-        "delta_s": 0.04,
+        "t": "2026-11-30 19:25:22.392",
+        "offset_s": 207.9,
+        "delta_s": 0.05,
         "event": "minimax_h3_image_vae_fp16.safetensors 就绪（1114 MB）",
         "kind": "loaded"
       },
       {
-        "t": "2026-11-21 23:35:49.173",
-        "offset_s": 151.04,
-        "delta_s": 9.65,
+        "t": "2026-11-30 19:25:38.717",
+        "offset_s": 224.22,
+        "delta_s": 16.32,
         "event": "执行完成",
         "kind": "done"
       }
@@ -903,9 +933,9 @@
   "log": {
     "file": "user/comfyui.log",
     "mode": "file",
-    "line_count": 46,
-    "seconds_from_log": 151.23,
-    "text": "[2026-11-21 23:33:18.137] Found quantization metadata version 1\r\n[2026-11-21 23:33:18.138] Detected mixed precision quantization\r\n[2026-11-21 23:33:18.138] Using mixed precision operations\r\n[2026-11-21 23:33:18.138] Native ops: int8_tensorwise, asym_w4a8_int8 , emulated ops: convrot_w4a4, float8_e5m2, w6a8_int8, nvfp4, mxfp8, float8_e4m3fn\r\n[2026-11-21 23:33:18.157] model weight dtype torch.bfloat16, manual cast: torch.bfloat16\r\n[2026-11-21 23:33:18.161] model_type FLOW\r\n[2026-11-21 23:33:18.162] Model storage policy: fast_disk=False paths=['E:\\\\model\\\\H3_diff\\\\minimax_h3_image_pruned_int8_convrot.safetensors']\r\n[2026-11-21 23:33:18.887] # 😺dzNodes: LayerStyle -> ImageScaleByAspectRatio V2 Processed 1 image(s).\r\n[2026-11-21 23:33:19.122] # 😺dzNodes: LayerStyle -> ImageScaleByAspectRatio V2 Processed 1 image(s).\r\n[2026-11-21 23:33:19.150] Model storage policy: fast_disk=False paths=['E:\\\\model\\\\H3_vae\\\\minimax_h3_image_vae_fp16.safetensors']\r\n[2026-11-21 23:33:19.414] VAE load device: xpu:0, offload device: cpu, dtype: torch.float16\r\n[2026-11-21 23:33:19.459] Found quantization metadata version 1\r\n[2026-11-21 23:33:19.460] Using MixedPrecisionOps for text encoder\r\n[2026-11-21 23:33:19.825] Model storage policy: fast_disk=False paths=['E:\\\\model\\\\qwen3vl_4b_int8_convrot.safetensors']\r\n[2026-11-21 23:33:19.889] CLIP/text encoder model load device: xpu:0, offload device: cpu, current: cpu, dtype: torch.float16\r\n[2026-11-21 23:33:19.911] [ClipProj] mmh3-4b-ClipProj-v3.1.safetensors | tap 24 | 2560 -> 5120 | cos_test 0.6874\r\n[2026-11-21 23:33:20.101] [OmniXPU] AIMDO inference budget: devices=0 minimum=242.9MiB\r\n[2026-11-21 23:33:20.102] Requested to load MiniMaxH3ImageVAE\r\n[2026-11-21 23:33:20.167] Model MiniMaxH3ImageVAE prepared for dynamic VRAM loading. 1114MB Staged. 0 patches attached. Force pre-loaded 104 weights: 153 KB.\r\n[2026-11-21 23:33:26.179] [OmniXPU] AIMDO inference budget: devices=0 minimum=235.9MiB\r\n[2026-11-21 23:33:26.248] Model MiniMaxH3ImageVAE prepared for dynamic VRAM loading. 1114MB Staged. 0 patches attached. Force pre-loaded 104 weights: 153 KB.\r\n[2026-11-21 23:33:26.821] Requested to load Qwen3VLTEModel_\r\n[2026-11-21 23:33:26.970] Model Qwen3VLTEModel_ prepared for dynamic VRAM loading. 4632MB Staged. 0 patches attached. Force pre-loaded 249 weights: 627 KB.\r\n[2026-11-21 23:33:55.490] [OmniXPU] AIMDO inference budget: devices=0 minimum=17.1MiB\r\n[2026-11-21 23:33:55.490] Requested to load MiniMaxH3Image\r\n[2026-11-21 23:33:55.646] Model MiniMaxH3Image prepared for dynamic VRAM loading. 19999MB Staged. 0 patches attached. Force pre-loaded 210 weights: 1175 KB.\r\n[2026-11-21 23:33:55.981] [OmniXPU] experimental capability-driven BMG D128 CUTE route enabled; set OMNI_ATTN_BACKEND=torch to disable it if this workflow shows an issue\r\n[2026-11-21 23:33:55.981] [OmniXPU] attention CUTE_BHLD_D128 #1: heads=56 q=2817 kv=2817 dtype=torch.bfloat16\r\n[2026-11-21 23:33:56.417] [OmniXPU] attention CUTE_BHLD_D128 #2: heads=56 q=2817 kv=2817 dtype=torch.bfloat16\r\n[2026-11-21 23:33:56.663] [OmniXPU] attention CUTE_BHLD_D128 #3: heads=56 q=2817 kv=2817 dtype=torch.bfloat16\r\n[2026-11-21 23:35:37.509] \r100%|████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:32<00:00,  5.39s/it]\r100%|████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:32<00:00,  5.45s/it]\r\n[2026-11-21 23:35:39.475] VRAM清理完成 [卸载模型: True, 清空缓存: True]\r\n[2026-11-21 23:35:39.486] [OmniXPU] AIMDO inference budget: devices=0 minimum=217.3MiB\r\n[2026-11-21 23:35:39.486] Requested to load MiniMaxH3ImageVAE\r\n[2026-11-21 23:35:39.528] Model MiniMaxH3ImageVAE prepared for dynamic VRAM loading. 1114MB Staged. 0 patches attached. Force pre-loaded 104 weights: 153 KB.\r\n[2026-11-21 23:35:39.713] [OmniXPU] attention fallback: batch=4 (seq=261)\r\n[2026-11-21 23:35:40.970] [OmniXPU] attention fallback: batch=4 (seq=261)\r\n[2026-11-21 23:35:41.273] [OmniXPU] attention fallback: batch=4 (seq=261)\r\n[2026-11-21 23:35:41.566] [OmniXPU] attention fallback: batch=4 (seq=261)\r\n[2026-11-21 23:35:41.851] [OmniXPU] attention fallback: batch=4 (seq=261)\r\n[2026-11-21 23:35:48.554] VRAMdebug: free memory before: 12,523,579,904\r\n[2026-11-21 23:35:48.944] VRAMdebug: free memory after: 12,523,752,448\r\n[2026-11-21 23:35:48.944] VRAMdebug: freed memory: 172,544\r\n[2026-11-21 23:35:49.173] Prompt executed in 151.23 seconds"
+    "line_count": 48,
+    "seconds_from_log": 224.44,
+    "text": "[2026-11-30 19:21:54.496] Found quantization metadata version 1\r\n[2026-11-30 19:21:54.497] Detected mixed precision quantization\r\n[2026-11-30 19:21:54.497] Using mixed precision operations\r\n[2026-11-30 19:21:54.497] Native ops: asym_w4a8_int8, int8_tensorwise , emulated ops: nvfp4, w6a8_int8, float8_e5m2, float8_e4m3fn, convrot_w4a4, mxfp8\r\n[2026-11-30 19:21:54.523] model weight dtype torch.bfloat16, manual cast: torch.bfloat16\r\n[2026-11-30 19:21:54.534] model_type FLOW\r\n[2026-11-30 19:21:54.549] Model storage policy: fast_disk=False paths=['E:\\\\model\\\\H3_diff\\\\minimax_h3_image_pruned_int8_convrot.safetensors']\r\n[2026-11-30 19:21:55.507] # 😺dzNodes: LayerStyle -> ImageScaleByAspectRatio V2 Processed 1 image(s).\r\n[2026-11-30 19:21:55.741] # 😺dzNodes: LayerStyle -> ImageScaleByAspectRatio V2 Processed 1 image(s).\r\n[2026-11-30 19:21:55.767] Model storage policy: fast_disk=False paths=['E:\\\\model\\\\H3_vae\\\\minimax_h3_image_vae_fp16.safetensors']\r\n[2026-11-30 19:21:55.971] VAE load device: xpu:0, offload device: cpu, dtype: torch.float16\r\n[2026-11-30 19:21:56.021] Found quantization metadata version 1\r\n[2026-11-30 19:21:56.021] Using MixedPrecisionOps for text encoder\r\n[2026-11-30 19:21:56.408] Model storage policy: fast_disk=False paths=['E:\\\\model\\\\qwen3vl_4b_int8_convrot.safetensors']\r\n[2026-11-30 19:21:56.530] CLIP/text encoder model load device: xpu:0, offload device: cpu, current: cpu, dtype: torch.float16\r\n[2026-11-30 19:21:56.614] [ClipProj] mmh3-4b-ClipProj-v3.1.safetensors | tap 24 | 2560 -> 5120 | cos_test 0.6874\r\n[2026-11-30 19:21:56.807] [OmniXPU] AIMDO inference budget: devices=0 minimum=242.9MiB\r\n[2026-11-30 19:21:56.807] Requested to load MiniMaxH3ImageVAE\r\n[2026-11-30 19:21:56.905] Model MiniMaxH3ImageVAE prepared for dynamic VRAM loading. 1114MB Staged. 0 patches attached. Force pre-loaded 104 weights: 153 KB.\r\n[2026-11-30 19:22:02.767] [OmniXPU] AIMDO inference budget: devices=0 minimum=235.9MiB\r\n[2026-11-30 19:22:02.828] Model MiniMaxH3ImageVAE prepared for dynamic VRAM loading. 1114MB Staged. 0 patches attached. Force pre-loaded 104 weights: 153 KB.\r\n[2026-11-30 19:22:03.378] Requested to load Qwen3VLTEModel_\r\n[2026-11-30 19:22:03.548] Model Qwen3VLTEModel_ prepared for dynamic VRAM loading. 4632MB Staged. 0 patches attached. Force pre-loaded 249 weights: 627 KB.\r\n[2026-11-30 19:22:05.734] [OmniXPU] norm first use: LayerNorm shape=torch.Size([5504, 1024])\r\n[2026-11-30 19:22:05.889] [OmniXPU] Qwen3.5 FP32 vision attention: upstream, shape=(1, 16, 5504, 64), CUTE available=True\r\n[2026-11-30 19:22:30.989] [OmniXPU] AIMDO inference budget: devices=0 minimum=17.1MiB\r\n[2026-11-30 19:22:30.989] Requested to load MiniMaxH3Image\r\n[2026-11-30 19:22:31.177] Model MiniMaxH3Image prepared for dynamic VRAM loading. 19999MB Staged. 0 patches attached. Force pre-loaded 210 weights: 1175 KB.\r\n[2026-11-30 19:22:33.910] [OmniXPU] experimental capability-driven BMG D128 CUTE route enabled; set OMNI_ATTN_BACKEND=torch to disable it if this workflow shows an issue\r\n[2026-11-30 19:22:33.910] [OmniXPU] attention CUTE_BHLD_D128 #1: heads=56 q=2817 kv=2817 dtype=torch.bfloat16\r\n[2026-11-30 19:22:39.098] [OmniXPU] attention CUTE_BHLD_D128 #2: heads=56 q=2817 kv=2817 dtype=torch.bfloat16\r\n[2026-11-30 19:22:42.167] [OmniXPU] attention CUTE_BHLD_D128 #3: heads=56 q=2817 kv=2817 dtype=torch.bfloat16\r\n[2026-11-30 19:25:20.638] \r100%|████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:31<00:00,  5.31s/it]\r100%|████████████████████████████████████████████████████████████████████████████████████| 6/6 [00:31<00:00,  5.32s/it]\r\n[2026-11-30 19:25:22.338] VRAM清理完成 [卸载模型: True, 清空缓存: True]\r\n[2026-11-30 19:25:22.351] [OmniXPU] AIMDO inference budget: devices=0 minimum=217.3MiB\r\n[2026-11-30 19:25:22.351] Requested to load MiniMaxH3ImageVAE\r\n[2026-11-30 19:25:22.392] Model MiniMaxH3ImageVAE prepared for dynamic VRAM loading. 1114MB Staged. 0 patches attached. Force pre-loaded 104 weights: 153 KB.\r\n[2026-11-30 19:25:22.640] [OmniXPU] attention fallback: batch=4 (seq=261)\r\n[2026-11-30 19:25:23.489] [OmniXPU] attention fallback: batch=4 (seq=261)\r\n[2026-11-30 19:25:23.752] [OmniXPU] attention fallback: batch=4 (seq=261)\r\n[2026-11-30 19:25:24.003] [OmniXPU] attention fallback: batch=4 (seq=261)\r\n[2026-11-30 19:25:24.337] [OmniXPU] attention fallback: batch=4 (seq=261)\r\n[2026-11-30 19:25:31.069] VRAMdebug: free memory before: 12,525,561,856\r\n[2026-11-30 19:25:31.444] VRAMdebug: free memory after: 12,525,734,400\r\n[2026-11-30 19:25:31.444] VRAMdebug: freed memory: 172,544\r\n[2026-11-30 19:25:38.717] Prompt executed in 224.44 seconds"
   },
   "workflow": {
     "id": "0fd8fe7a-2d21-4e69-b151-ad6cf4a1b30f",
@@ -1597,7 +1627,7 @@
           "Node name for S&R": "KSampler"
         },
         "widgets_values": [
-          426729238613091,
+          775612481665032,
           "randomize",
           6,
           1,
@@ -1606,7 +1636,7 @@
           1
         ],
         "widgets_values_named": {
-          "seed": 426729238613091,
+          "seed": 775612481665032,
           "control_after_generate": "randomize",
           "steps": 6,
           "cfg": 1,
@@ -1853,6 +1883,8 @@
         "inputs": [],
         "outputs": [],
         "properties": {
+          "aux_id": null,
+          "ver": "unknown",
           "Node name for S&R": "LogCollection"
         },
         "widgets_values": [
@@ -2029,10 +2061,10 @@
     "config": {},
     "extra": {
       "ds": {
-        "scale": 0.573085533011682,
+        "scale": 0.473624407447671,
         "offset": [
-          1579.433254740044,
-          -2281.25218560426
+          2077.250028509973,
+          -1826.528591588124
         ]
       },
       "frontendVersion": "1.59.6",
@@ -2250,7 +2282,7 @@
     },
     "12": {
       "inputs": {
-        "seed": 426729238613091,
+        "seed": 775612481665032,
         "steps": 6,
         "cfg": 1.0,
         "sampler_name": "euler",
@@ -2296,7 +2328,7 @@
         "ver": "1.1.3"
       },
       "is_changed": [
-        1795275198.1051667
+        1796037714.446102
       ]
     },
     "14": {
@@ -2357,7 +2389,8 @@
       "inputs": {},
       "class_type": "LogCollection",
       "_meta": {
-        "title": "LogCollection"
+        "title": "LogCollection",
+        "ver": "unknown"
       }
     }
   },
