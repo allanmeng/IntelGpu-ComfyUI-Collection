@@ -753,40 +753,40 @@
         "mem_src": "loaded",
         "load_s": 0.164,
         "mb_per_s": 23412.5,
-        "path_source": "policy-adjacent"
+        "path_source": "graph"
       },
       {
         "role": "vae",
         "class": "AutoencoderKL",
         "file": "flux2-vae.safetensors",
-        "path": "F:\\\\ComfyUI-aki-v3\\\\ComfyUI\\\\models\\\\vae\\\\flux2-vae.safetensors",
+        "path": "flux2-vae.safetensors",
         "mem_mb": 160.3,
         "mem_src": "loaded",
         "load_s": 0.107,
         "mb_per_s": 1498.2,
-        "path_source": "policy-role"
+        "path_source": "graph"
       },
       {
         "role": "base",
         "class": "MOSSImage",
         "file": "moss_image_sft_int8_convrot.safetensors",
-        "path": "E:\\\\model\\\\moss_image_sft_int8_convrot.safetensors",
+        "path": "ext\\moss_image_sft_int8_convrot.safetensors",
         "mem_mb": 5162.8,
         "mem_src": "loaded",
         "load_s": 61.229,
         "mb_per_s": 84.3,
-        "path_source": "policy-adjacent"
+        "path_source": "graph"
       },
       {
         "role": "vae",
         "class": "AutoencoderKL",
-        "file": null,
-        "path": null,
+        "file": "flux2-vae.safetensors",
+        "path": "flux2-vae.safetensors",
         "mem_mb": 160.3,
         "mem_src": "loaded",
         "load_s": 0.088,
         "mb_per_s": 1821.7,
-        "path_source": "unknown"
+        "path_source": "graph"
       }
     ],
     "model_count": 4,

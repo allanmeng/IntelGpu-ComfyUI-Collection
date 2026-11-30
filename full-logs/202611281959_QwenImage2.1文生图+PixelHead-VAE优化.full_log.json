@@ -777,23 +777,23 @@
         "role": "text_encoder",
         "class": "QwenImage21TEModel_",
         "file": "qwen3vl_8b_w4a8.safetensors",
-        "path": "E:\\\\model\\\\qwen3vl_8b_w4a8.safetensors",
+        "path": "ext\\qwen3vl_8b_w4a8.safetensors",
         "mem_mb": 6018,
         "mem_src": "staged",
         "load_s": 0.225,
         "mb_per_s": 26746.7,
-        "path_source": "policy-adjacent"
+        "path_source": "graph"
       },
       {
         "role": "base",
         "class": "QwenImage21",
         "file": "qwen_image_2.1_int8_convrot.safetensors",
-        "path": "E:\\\\model\\\\qwen_image_2.1_int8_convrot.safetensors",
+        "path": "ext\\qwen_image_2.1_int8_convrot.safetensors",
         "mem_mb": 6920,
         "mem_src": "staged",
         "load_s": 0.5,
         "mb_per_s": 13840.0,
-        "path_source": "policy-adjacent"
+        "path_source": "graph"
       }
     ],
     "model_count": 2,

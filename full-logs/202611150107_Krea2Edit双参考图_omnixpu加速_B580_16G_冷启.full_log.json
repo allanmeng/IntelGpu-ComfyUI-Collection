@@ -768,45 +768,45 @@
         "role": "text_encoder",
         "class": "Krea2TEModel_",
         "file": "qwen3vl_4b_fp8_scaled.safetensors",
-        "path": "F:\\\\ComfyUI-aki-v3\\\\ComfyUI\\\\models\\\\text_encoders\\\\qwen3vl_4b_fp8_scaled.safetensors",
+        "path": "qwen3vl_4b_fp8_scaled.safetensors",
         "mem_mb": 4999.5,
         "mem_src": "loaded",
         "load_s": 0.101,
         "mb_per_s": 49499.7,
-        "path_source": "policy-adjacent"
+        "path_source": "graph"
       },
       {
         "role": "vae",
         "class": "WanVAE",
         "file": "qwen_image_vae.safetensors",
-        "path": "F:\\\\ComfyUI-aki-v3\\\\ComfyUI\\\\models\\\\vae\\\\qwen_image_vae.safetensors",
+        "path": "qwen_image_vae.safetensors",
         "mem_mb": 484.1,
         "mem_src": "loaded",
         "load_s": 0.2,
         "mb_per_s": 2420.3,
-        "path_source": "policy-role"
+        "path_source": "graph"
       },
       {
         "role": "base",
         "class": "Krea2",
-        "file": null,
-        "path": null,
+        "file": "Krea2-Turbo-MusebyStableYogi-V15-Pro-Q4_0_C73.gguf",
+        "path": "Krea2-Turbo-MusebyStableYogi-V15-Pro-Q4_0_C73.gguf",
         "mem_mb": 8120.7,
         "mem_src": "loaded",
         "load_s": 25.262,
         "mb_per_s": 321.5,
-        "path_source": "unknown"
+        "path_source": "graph"
       },
       {
         "role": "vae",
         "class": "WanVAE",
-        "file": null,
-        "path": null,
+        "file": "qwen_image_vae.safetensors",
+        "path": "qwen_image_vae.safetensors",
         "mem_mb": 484.1,
         "mem_src": "loaded",
         "load_s": 1.913,
         "mb_per_s": 253.0,
-        "path_source": "unknown"
+        "path_source": "graph"
       }
     ],
     "model_count": 4,

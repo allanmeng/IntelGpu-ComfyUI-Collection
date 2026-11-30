@@ -604,34 +604,34 @@
         "role": "text_encoder",
         "class": "ZImageTEModel_",
         "file": "qwen_3_4b_int8_convrot.safetensors",
-        "path": "F:\\\\ComfyUI-aki-v3\\\\ComfyUI\\\\models\\\\text_encoders\\\\qwen_3_4b_int8_convrot.safetensors",
+        "path": "qwen_3_4b_int8_convrot.safetensors",
         "mem_mb": 4303.5,
         "mem_src": "loaded",
         "load_s": 0.077,
         "mb_per_s": 55889.7,
-        "path_source": "policy-adjacent"
+        "path_source": "graph"
       },
       {
         "role": "base",
         "class": "Lumina2",
         "file": "ZIT_REDZimageTurbo2.0-INT8-Convrot-Comfyui_redzit222026HD.safetensors",
-        "path": "F:\\\\ComfyUI-aki-v3\\\\ComfyUI\\\\models\\\\diffusion_models\\\\ZIT_REDZimageTurbo2.0-INT8-Convrot-Comfyui_redzit222026HD.safetensors",
+        "path": "ZIT_REDZimageTurbo2.0-INT8-Convrot-Comfyui_redzit222026HD.safetensors",
         "mem_mb": 6850.2,
         "mem_src": "loaded",
         "load_s": 25.337,
         "mb_per_s": 270.4,
-        "path_source": "policy-adjacent"
+        "path_source": "graph"
       },
       {
         "role": "vae",
         "class": "AutoencodingEngine",
         "file": "ae.safetensors",
-        "path": "F:\\\\ComfyUI-aki-v3\\\\ComfyUI\\\\models\\\\vae\\\\ae.safetensors",
+        "path": "ae.safetensors",
         "mem_mb": 319.8,
         "mem_src": "loaded",
         "load_s": 1.542,
         "mb_per_s": 207.4,
-        "path_source": "policy-role"
+        "path_source": "graph"
       }
     ],
     "model_count": 3,

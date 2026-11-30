@@ -791,45 +791,45 @@
         "role": "vae",
         "class": "WanVAE",
         "file": "qwen_image_vae.safetensors",
-        "path": "F:\\\\ComfyUI-aki-v3\\\\ComfyUI\\\\models\\\\vae\\\\qwen_image_vae.safetensors",
+        "path": "qwen_image_vae.safetensors",
         "mem_mb": 483,
         "mem_src": "staged",
         "load_s": 0.047,
         "mb_per_s": 10276.6,
-        "path_source": "policy-adjacent"
+        "path_source": "graph"
       },
       {
         "role": "text_encoder",
         "class": "QwenImageTEModel_",
-        "file": null,
-        "path": null,
+        "file": "Qwen2.5-VL-7B-Instruct-Q2_K.gguf",
+        "path": "Qwen2.5-VL-7B-Instruct-Q2_K.gguf",
         "mem_mb": 4607.2,
         "mem_src": "loaded",
         "load_s": 10.619,
         "mb_per_s": 433.9,
-        "path_source": "unknown"
+        "path_source": "graph"
       },
       {
         "role": "base",
         "class": "QwenImage",
-        "file": null,
-        "path": null,
+        "file": "qwen-image-edit-2511-Q2_K.gguf",
+        "path": "Qwen\\qwen-image-edit-2511-Q2_K.gguf",
         "mem_mb": 7229.9,
         "mem_src": "loaded",
         "load_s": 24.148,
         "mb_per_s": 299.4,
-        "path_source": "unknown"
+        "path_source": "graph"
       },
       {
         "role": "vae",
         "class": "WanVAE",
-        "file": null,
-        "path": null,
+        "file": "qwen_image_vae.safetensors",
+        "path": "qwen_image_vae.safetensors",
         "mem_mb": 483,
         "mem_src": "staged",
         "load_s": 0.02,
         "mb_per_s": 24150.0,
-        "path_source": "unknown"
+        "path_source": "graph"
       }
     ],
     "model_count": 4,

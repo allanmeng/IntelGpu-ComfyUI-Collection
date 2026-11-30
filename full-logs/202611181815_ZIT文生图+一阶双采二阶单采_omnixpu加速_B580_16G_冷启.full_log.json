@@ -761,24 +761,24 @@
       {
         "role": "text_encoder",
         "class": "ZImageTEModel_",
-        "file": null,
-        "path": null,
+        "file": "Qwen3-4B-Q4_K_M.gguf",
+        "path": "Qwen3-4B-Q4_K_M.gguf",
         "mem_mb": 2813.5,
         "mem_src": "loaded",
         "load_s": 0.058,
         "mb_per_s": 48508.6,
-        "path_source": "unknown"
+        "path_source": "graph"
       },
       {
         "role": "base",
         "class": "Lumina2",
-        "file": null,
-        "path": null,
+        "file": "z_image_turbo-Q4_K_M.gguf",
+        "path": "ZIT\\z_image_turbo-Q4_K_M.gguf",
         "mem_mb": 4834.1,
         "mem_src": "loaded",
         "load_s": 15.625,
         "mb_per_s": 309.4,
-        "path_source": "unknown"
+        "path_source": "graph"
       },
       {
         "role": "base",
@@ -789,29 +789,29 @@
         "mem_src": "loaded",
         "load_s": 16.533,
         "mb_per_s": 355.0,
-        "path_source": "policy-adjacent"
+        "path_source": "graph"
       },
       {
         "role": "base",
         "class": "Lumina2",
-        "file": null,
-        "path": null,
+        "file": "z_image_turbo-Q4_K_M.gguf",
+        "path": "ZIT\\z_image_turbo-Q4_K_M.gguf",
         "mem_mb": 4834.1,
         "mem_src": "loaded",
         "load_s": 2.097,
         "mb_per_s": 2305.2,
-        "path_source": "unknown"
+        "path_source": "graph"
       },
       {
         "role": "vae",
         "class": "AutoencodingEngine",
         "file": "ae.safetensors",
-        "path": "F:\\\\ComfyUI-aki-v3\\\\ComfyUI\\\\models\\\\vae\\\\ae.safetensors",
+        "path": "ae.safetensors",
         "mem_mb": 159.9,
         "mem_src": "loaded",
         "load_s": 0.964,
         "mb_per_s": 165.8,
-        "path_source": "policy-role"
+        "path_source": "graph"
       }
     ],
     "model_count": 5,

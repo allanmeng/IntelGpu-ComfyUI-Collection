@@ -696,35 +696,35 @@
       {
         "role": "text_encoder",
         "class": "QwenImage21TEModel_",
-        "file": null,
-        "path": null,
+        "file": "Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+        "path": "ext\\Qwen3VL-8B-Instruct-Q4_K_M.gguf",
         "mem_mb": 7938.0,
         "mem_src": "loaded",
         "load_s": 0.125,
         "mb_per_s": 63504.3,
-        "path_source": "unknown"
+        "path_source": "graph"
       },
       {
         "role": "base",
         "class": "QwenImage21",
-        "file": null,
-        "path": null,
+        "file": "qwen_image_2.1-viggle-4-steps-turbo_Q4_K_M.gguf",
+        "path": "ext\\qwen_image_2.1-viggle-4-steps-turbo_Q4_K_M.gguf",
         "mem_mb": 4123.2,
         "mem_src": "loaded",
         "load_s": 36.451,
         "mb_per_s": 113.1,
-        "path_source": "unknown"
+        "path_source": "graph"
       },
       {
         "role": "vae",
         "class": "WanVAE",
         "file": "qwen_image_2.1_vae_bf16.safetensors",
-        "path": "F:\\\\ComfyUI-aki-v3\\\\ComfyUI\\\\models\\\\vae\\\\qwen_image_2.1_vae_bf16.safetensors",
+        "path": "qwen_image_2.1_vae_bf16.safetensors",
         "mem_mb": 644.2,
         "mem_src": "loaded",
         "load_s": 2.726,
         "mb_per_s": 236.3,
-        "path_source": "policy-role"
+        "path_source": "graph"
       }
     ],
     "model_count": 3,

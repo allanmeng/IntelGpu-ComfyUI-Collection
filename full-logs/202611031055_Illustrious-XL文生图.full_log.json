@@ -678,34 +678,34 @@
         "role": "text_encoder",
         "class": "SDXLClipModel",
         "file": "IL-Gembyte_20Emerald.safetensors",
-        "path": "E:\\\\model\\\\Illustrious\\\\IL-Gembyte_20Emerald.safetensors",
+        "path": "Illustrious\\IL-Gembyte_20Emerald.safetensors",
         "mem_mb": 1560.8,
         "mem_src": "loaded",
         "load_s": 0.063,
         "mb_per_s": 24774.6,
-        "path_source": "policy-adjacent"
+        "path_source": "graph-single"
       },
       {
         "role": "base",
         "class": "SDXL",
-        "file": null,
-        "path": null,
+        "file": "IL-Gembyte_20Emerald.safetensors",
+        "path": "Illustrious\\IL-Gembyte_20Emerald.safetensors",
         "mem_mb": 4897.1,
         "mem_src": "loaded",
         "load_s": 0.173,
         "mb_per_s": 28306.6,
-        "path_source": "unknown"
+        "path_source": "graph-single"
       },
       {
         "role": "vae",
         "class": "AutoencoderKL",
-        "file": null,
-        "path": null,
+        "file": "IL-Gembyte_20Emerald.safetensors",
+        "path": "Illustrious\\IL-Gembyte_20Emerald.safetensors",
         "mem_mb": 159.6,
         "mem_src": "loaded",
         "load_s": 0.098,
         "mb_per_s": 1628.2,
-        "path_source": "unknown"
+        "path_source": "graph-single"
       }
     ],
     "model_count": 3,
