@@ -12,13 +12,13 @@
     - 🔴 **A770 是例外**：A770 那份 aimdo provider 走 `0.6.1` 线，用它就得**手动把官方包也升到 `0.6.1`**（`pip install --upgrade --no-deps comfy-aimdo==0.6.1`），否则能启动但吃不到 `0.6.1` 的崩溃修复。命令与原因见第三部分第 6 节「A770 必读」/ 6.13。
     - ⚠️ 但 0.46.x 有一处**行为变化会直接影响排查**：`dynamic_vram_supported()`（`main.py:282`）**只认 NVIDIA / AMD ROCm ≥ 7.14，不含 XPU**。也就是说 **Intel 显卡必须显式带 `--enable-dynamic-vram`**，否则 `aimdo_enabled` 恒为 False，DynamicVRAM 不启用，连本版新增的 UR hook 实测探针都会静默跳过。你的启动 bat 如果是照本指南配的（带这个参数），不受影响；自己改过启动行的，务必核对一遍（详见第四部分「验证清单」第一条）。
 - **omni_xpu_kernel（B 系列）**：`0.2.0b3+torch215.bmg-20261111.gb348fc1b.oneapi262` → **`0.2.0b3+torch215.bmg-20261130.g6e05bcfa.oneapi262`**（**28,652,979 B / 109 条目**）
-    - 🆕 **含上游 #796：CuTe FP32 D72 vision attention**——MiniMax H3 图像编辑路径的视觉注意力（`head_dim=72` 的 FP32 QKV）第一次能上 DPAS，而不再退回通用 SDPA。新增 `cute.supports_fp32_d72_bhld()` 与 `torch.ops.cute_fmha.sdp_bhld_fp32_d72`。
+    - 🆕 **含上游 #796：CuTe FP32 D72 vision attention**——**Qwen3-VL / Qwen3.5 系 vision encoder** 的视觉注意力（`head_dim=72` 的 FP32 QKV）第一次能上 DPAS，而不再退回通用 SDPA。新增 `cute.supports_fp32_d72_bhld()` 与 `torch.ops.cute_fmha.sdp_bhld_fp32_d72`。受益面不止一个模型：**MiniMax H3 图像编辑**（TE = Qwen3-VL-32B）与 **Qwen-Image 2.1 图像编辑**（TE = Qwen3-VL-8B）用的是同一个 `Qwen35VisionAttention` 类（`Qwen3VLVisionModel` 继承自 `Qwen35VisionModel`），两者都会命中。
     - 📊 **B580 实测数值**（对 FP64 参考）：三个 shape 误差分别是官方 FP32 SDPA 的 **0.53× / 0.69× / 0.25×**；`Inf` / `NaN` / `FLT_MAX` 行为与参考一致；±2¹²³ 级大值输出全有限（内部 2⁻³² 缩 V 的溢出保护生效）。
     - 📊 **`supports_*` 能力位仍是 17 项全 True**（与上一版同口径），kitchen 侧 17/17 命中；`native_capabilities()` 30 项全 True。
     - oneDNN 仍是 **2026.1 发行包（3.13.2）**，`dnnl.dll` **77,463,616 B**——与 torch 2.15 内置的 3.13.3 不同源，但 kernel 走绝对路径加载自己那份，两者隔离。
     - 🔧 本地编译改动继续保留（相对上游）：`supported_torch_minors` 含 `2.15`；`get_torch_cxx_standard()` 由 `== "2.14"` 改为 `(major, minor) >= (2, 14)`；Windows 并行编译。
 - **ComfyUI-OmniXPU（B 系列）**：`ComfyUI-OmniXPU.bmg-20261130.zip`（**39 个文件 / 22 个 Component**，105,907 B）
-    - 🆕 同步上游 `intel/llm-scaler` main 三笔：**#793** Qwen3.5 GDN prefill 的 Q/K L2 归一化保持 FP32（`qwen35_gdn_precision`，**默认开**）；**#794** MiniMax H3 INT8 ConvRot 文本投影（`h3_te_int8_cr_adapter`，**默认关**，要 `OMNIXPU_H3_TE_INT8_CR=1` 才开）；**#796** 新增 `adapters/vision_attention.py`，把 H3 视觉注意力接到上面那个 FP32 D72 内核。
+    - 🆕 同步上游 `intel/llm-scaler` main 三笔：**#793** Qwen3.5 GDN prefill 的 Q/K L2 归一化保持 FP32（`qwen35_gdn_precision`，**默认开**）；**#794** MiniMax H3 INT8 ConvRot 文本投影（`h3_te_int8_cr_adapter`，**默认关**，要 `OMNIXPU_H3_TE_INT8_CR=1` 才开）；**#796** 新增 `adapters/vision_attention.py`，把 Qwen3-VL / Qwen3.5 系 vision encoder 的视觉注意力接到上面那个 FP32 D72 内核（MiniMax H3 与 Qwen-Image 2.1 图像编辑都走它）。
     - 🔄 **`ur_loader.dll` 的自动降级逻辑已撤销**：20261111 版那套「探测 `sycl9.dll` 是否静态链接 UR loader、命中就自动关掉 AIMDO UR hook」的启发式**已删除**——它会误判一台本来正常的机器。现在**只有你显式设 `OMNIXPU_AIMDO_UR_FALLBACK=1` 才会关**；同时启动时用一次 64 MB 分配**实测** hook 有没有真的在记账，把「hook 没被调用」和「调用了没记账」分开报（详见 6.11）。
     - ⚠️ 仍需保留的本地补丁：`adapters/attention.py` 的 `_VALIDATED_ROUTED_TORCH_BY_TARGET` 里 `bmg` / `ptl-h` 白名单补 `(2, 15)`。**漏了不报错，只是 6 条 CUTE 快路径静默回退**。本版上游又把 `ptl-h` 收回到 `{(2,11),(2,12)}`，包内已按本地口径重新补齐。
 - **comfy-aimdo XPU provider**：**B 系列不变** —— 仍是 `0.6.0+torch215.bmg.oneapi262`（143,350 B / 19 条目 / `aimdo_xpu.dll` 253,440 B / 89 导出 / 锚 `["0.6.0"]` / rev `6472c2dd`）。
@@ -792,7 +792,7 @@ python -m pip uninstall comfy-aimdo-xpu-runtime
 > **A770 补充**：如果你按本节把官方包升到了 `0.6.1`，卸载 provider 后官方包**仍是 `0.6.1`**——ComfyUI 能正常跑（它不校验 `requirements.txt` 的 pin），只是回到"没有 XPU provider"的状态。想连官方包一起复原到 ComfyUI 原配：`python -m pip install --force-reinstall --no-deps comfy-aimdo==0.6.0`。
 
 ### 7. ComfyUI-GGUF-XPU 安装（选装，GGUF 用户强烈建议）
-> 🔄 **后续升级**：从这个项目找更新包 → https://github.com/analytics-zoo/ComfyUI-GGUF-XPU
+> 🔄 **后续升级**：从这个项目找更新包 → https://github.com/xiangyuT/ComfyUI-GGUF-XPU
 
 > GGUF 模型（Q4_0/Q8_0 等）想走 kernel 加速，加载器必须用 **ComfyUI-GGUF-XPU 的 `UnetLoaderGGUF` 节点**（走 `kitchen → omni_xpu_kernel.gguf`）。实测比普通加载方式快 ~37%。
 
@@ -1190,9 +1190,9 @@ ImportError: DLL load failed while importing _C: 找不到指定的程序。
 
 > 📌 **最近一次实测（B580 / torch 2.14 栈 / 20260928 版，升级上游 #732 后复测）**：ZIT_REDzimageTurbo2.0 INT8-ConvRot（8 步）——**整任务 75.29 s（~1.17 it/s）**，DiT 加载 **6850.19 MB**（= 20260921 基线 6850 MB，**显存占用无回归**）。
 >
-> ⚠️ **本版（20261130）没有重跑上面这张表**——那些数字来自 20260928 版基线，仍是目前最新的一组可比数据。本版 kernel 相对上一版**只多了一条算子**（#796 的 FP32 D72 vision attention），它只影响 MiniMax H3 图像编辑的视觉注意力，**对 Krea2 / Flux2 / Lumina 这类 DiT 主链没有影响**，所以上表可以继续参照。
+> ⚠️ **本版（20261130）没有重跑上面这张表**——那些数字来自 20260928 版基线，仍是目前最新的一组可比数据。本版 kernel 相对上一版**只多了一条算子**（#796 的 FP32 D72 vision attention），它作用在 **Qwen3-VL / Qwen3.5 系 vision encoder** 上：**MiniMax H3 图像编辑**（TE = Qwen3-VL-32B）与 **Qwen-Image 2.1 图像编辑**（TE = Qwen3-VL-8B）共用同一个 `Qwen35VisionAttention` 类，两者都会命中。**但它不碰 DiT 主链**——Qwen-Image 2.1 的 DiT（`model_type FLUX`）以及 Krea2 / Flux2 / Lumina 都不受影响，所以上表可以继续参照。
 >
-> ✅ **本版唯一带实测数值的结论**：FP32 D72 那条新算子在 B580 上对 FP64 参考的误差是官方 FP32 SDPA 的 **0.25×－0.69×**，`Inf` / `NaN` / `FLT_MAX` 与 ±2¹²³ 级极值行为全部与参考一致——**先保证数值不劣于官方路径**。速度收益取决于 H3 视觉注意力序列长度，本指南不给具体倍数。
+> ✅ **本版唯一带实测数值的结论**：FP32 D72 那条新算子在 B580 上对 FP64 参考的误差是官方 FP32 SDPA 的 **0.25×－0.69×**，`Inf` / `NaN` / `FLT_MAX` 与 ±2¹²³ 级极值行为全部与参考一致——**先保证数值不劣于官方路径**。速度收益取决于 **vision 序列长度**（图像分辨率越高越长；上游在 B70 上实测 8 MP 时该调用 0.635 s → 0.297 s），本指南不给具体倍数。
 >
 > 📌 **新增的 `comfy-mono-decode-xpu` 本指南未做端到端实测**：它只影响 Qwen3.5-9B 的 decode，与上面几个工作流无关。上游在 B70 上给出显著提升，但明确写了 **B580 只做过功能验证、未做性能验证**——所以本指南**不给 B580 的性能承诺**，只保证「装了能跑、关掉能退」。
 >
@@ -1938,7 +1938,7 @@ IntelGPU-ComfyUI-系统优化指南-20261130/     ← 本版含 B 系列（BMG�
 | **xiangyuT/comfy-aimdo-xpu** | https://github.com/xiangyuT/comfy-aimdo-xpu/ | aimdo XPU（DynamicVRAM） |
 | **xiangyuT/ComfyUI-SolAttn_xpu** | https://github.com/xiangyuT/ComfyUI-SolAttn_xpu | Sol-Attn 稀疏注意力节点（B 系列）——**已被 ComfyUI 内置的 Model Sparse Attention 取代，本包不再分发** |
 | **kijai/ComfyUI-SolAttn_triton（上游）** | https://github.com/kijai/ComfyUI-SolAttn_triton | Sol-Attn 官方实现（CUDA/ROCm）——**不要与 XPU 版同装** |
-| **analytics-zoo/ComfyUI-GGUF-XPU** | https://github.com/analytics-zoo/ComfyUI-GGUF-XPU | GGUF 加速节点 |
+| **xiangyuT/ComfyUI-GGUF-XPU** | https://github.com/xiangyuT/ComfyUI-GGUF-XPU | GGUF 加速节点 |
 | **Comfy-Org/comfy-kitchen（官方上游）** | https://github.com/Comfy-Org/comfy-kitchen | kitchen 官方源 |
 
 *感谢所有为 Intel GPU 生态贡献代码的开发者们 🙏*

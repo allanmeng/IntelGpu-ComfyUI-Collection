@@ -137,7 +137,7 @@ hr { border:none; border-top:1px solid #e3e6ea; margin:28px 0; }
 </ul>
 </li>
 <li><strong>omni_xpu_kernel（B 系列）</strong>：<code>0.2.0b3+torch215.bmg-20261111.gb348fc1b.oneapi262</code> → <strong><code>0.2.0b3+torch215.bmg-20261130.g6e05bcfa.oneapi262</code></strong>（<strong>28,652,979 B / 109 条目</strong>）<ul>
-<li>🆕 <strong>含上游 #796：CuTe FP32 D72 vision attention</strong>——MiniMax H3 图像编辑路径的视觉注意力（<code>head_dim=72</code> 的 FP32 QKV）第一次能上 DPAS，而不再退回通用 SDPA。新增 <code>cute.supports_fp32_d72_bhld()</code> 与 <code>torch.ops.cute_fmha.sdp_bhld_fp32_d72</code>。</li>
+<li>🆕 <strong>含上游 #796：CuTe FP32 D72 vision attention</strong>——<strong>Qwen3-VL / Qwen3.5 系 vision encoder</strong> 的视觉注意力（<code>head_dim=72</code> 的 FP32 QKV）第一次能上 DPAS，而不再退回通用 SDPA。新增 <code>cute.supports_fp32_d72_bhld()</code> 与 <code>torch.ops.cute_fmha.sdp_bhld_fp32_d72</code>。受益面不止一个模型：<strong>MiniMax H3 图像编辑</strong>（TE = Qwen3-VL-32B）与 <strong>Qwen-Image 2.1 图像编辑</strong>（TE = Qwen3-VL-8B）用的是同一个 <code>Qwen35VisionAttention</code> 类（<code>Qwen3VLVisionModel</code> 继承自 <code>Qwen35VisionModel</code>），两者都会命中。</li>
 <li>📊 <strong>B580 实测数值</strong>（对 FP64 参考）：三个 shape 误差分别是官方 FP32 SDPA 的 <strong>0.53× / 0.69× / 0.25×</strong>；<code>Inf</code> / <code>NaN</code> / <code>FLT_MAX</code> 行为与参考一致；±2¹²³ 级大值输出全有限（内部 2⁻³² 缩 V 的溢出保护生效）。</li>
 <li>📊 <strong><code>supports_*</code> 能力位仍是 17 项全 True</strong>（与上一版同口径），kitchen 侧 17/17 命中；<code>native_capabilities()</code> 30 项全 True。</li>
 <li>oneDNN 仍是 <strong>2026.1 发行包（3.13.2）</strong>，<code>dnnl.dll</code> <strong>77,463,616 B</strong>——与 torch 2.15 内置的 3.13.3 不同源，但 kernel 走绝对路径加载自己那份，两者隔离。</li>
@@ -145,7 +145,7 @@ hr { border:none; border-top:1px solid #e3e6ea; margin:28px 0; }
 </ul>
 </li>
 <li><strong>ComfyUI-OmniXPU（B 系列）</strong>：<code>ComfyUI-OmniXPU.bmg-20261130.zip</code>（<strong>39 个文件 / 22 个 Component</strong>，105,907 B）<ul>
-<li>🆕 同步上游 <code>intel/llm-scaler</code> main 三笔：<strong>#793</strong> Qwen3.5 GDN prefill 的 Q/K L2 归一化保持 FP32（<code>qwen35_gdn_precision</code>，<strong>默认开</strong>）；<strong>#794</strong> MiniMax H3 INT8 ConvRot 文本投影（<code>h3_te_int8_cr_adapter</code>，<strong>默认关</strong>，要 <code>OMNIXPU_H3_TE_INT8_CR=1</code> 才开）；<strong>#796</strong> 新增 <code>adapters/vision_attention.py</code>，把 H3 视觉注意力接到上面那个 FP32 D72 内核。</li>
+<li>🆕 同步上游 <code>intel/llm-scaler</code> main 三笔：<strong>#793</strong> Qwen3.5 GDN prefill 的 Q/K L2 归一化保持 FP32（<code>qwen35_gdn_precision</code>，<strong>默认开</strong>）；<strong>#794</strong> MiniMax H3 INT8 ConvRot 文本投影（<code>h3_te_int8_cr_adapter</code>，<strong>默认关</strong>，要 <code>OMNIXPU_H3_TE_INT8_CR=1</code> 才开）；<strong>#796</strong> 新增 <code>adapters/vision_attention.py</code>，把 Qwen3-VL / Qwen3.5 系 vision encoder 的视觉注意力接到上面那个 FP32 D72 内核（MiniMax H3 与 Qwen-Image 2.1 图像编辑都走它）。</li>
 <li>🔄 <strong><code>ur_loader.dll</code> 的自动降级逻辑已撤销</strong>：20261111 版那套「探测 <code>sycl9.dll</code> 是否静态链接 UR loader、命中就自动关掉 AIMDO UR hook」的启发式<strong>已删除</strong>——它会误判一台本来正常的机器。现在<strong>只有你显式设 <code>OMNIXPU_AIMDO_UR_FALLBACK=1</code> 才会关</strong>；同时启动时用一次 64 MB 分配<strong>实测</strong> hook 有没有真的在记账，把「hook 没被调用」和「调用了没记账」分开报（详见 6.11）。</li>
 <li>⚠️ 仍需保留的本地补丁：<code>adapters/attention.py</code> 的 <code>_VALIDATED_ROUTED_TORCH_BY_TARGET</code> 里 <code>bmg</code> / <code>ptl-h</code> 白名单补 <code>(2, 15)</code>。<strong>漏了不报错，只是 6 条 CUTE 快路径静默回退</strong>。本版上游又把 <code>ptl-h</code> 收回到 <code>{(2,11),(2,12)}</code>，包内已按本地口径重新补齐。</li>
 </ul>
@@ -1131,7 +1131,7 @@ arbitrating Unified Runtime USM allocations; PyTorch caching allocator retained
 </blockquote>
 <h3 id="7-comfyui-gguf-xpu-gguf">7. ComfyUI-GGUF-XPU 安装（选装，GGUF 用户强烈建议）</h3>
 <blockquote>
-<p>🔄 <strong>后续升级</strong>：从这个项目找更新包 → https://github.com/analytics-zoo/ComfyUI-GGUF-XPU</p>
+<p>🔄 <strong>后续升级</strong>：从这个项目找更新包 → https://github.com/xiangyuT/ComfyUI-GGUF-XPU</p>
 <p>GGUF 模型（Q4_0/Q8_0 等）想走 kernel 加速，加载器必须用 <strong>ComfyUI-GGUF-XPU 的 <code>UnetLoaderGGUF</code> 节点</strong>（走 <code>kitchen → omni_xpu_kernel.gguf</code>）。实测比普通加载方式快 ~37%。</p>
 </blockquote>
 <p><strong>安装文件的下载与部署</strong></p>
@@ -1686,8 +1686,8 @@ Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
 </table>
 <blockquote>
 <p>📌 <strong>最近一次实测（B580 / torch 2.14 栈 / 20260928 版，升级上游 #732 后复测）</strong>：ZIT_REDzimageTurbo2.0 INT8-ConvRot（8 步）——<strong>整任务 75.29 s（~1.17 it/s）</strong>，DiT 加载 <strong>6850.19 MB</strong>（= 20260921 基线 6850 MB，<strong>显存占用无回归</strong>）。</p>
-<p>⚠️ <strong>本版（20261130）没有重跑上面这张表</strong>——那些数字来自 20260928 版基线，仍是目前最新的一组可比数据。本版 kernel 相对上一版<strong>只多了一条算子</strong>（#796 的 FP32 D72 vision attention），它只影响 MiniMax H3 图像编辑的视觉注意力，<strong>对 Krea2 / Flux2 / Lumina 这类 DiT 主链没有影响</strong>，所以上表可以继续参照。</p>
-<p>✅ <strong>本版唯一带实测数值的结论</strong>：FP32 D72 那条新算子在 B580 上对 FP64 参考的误差是官方 FP32 SDPA 的 <strong>0.25×－0.69×</strong>，<code>Inf</code> / <code>NaN</code> / <code>FLT_MAX</code> 与 ±2¹²³ 级极值行为全部与参考一致——<strong>先保证数值不劣于官方路径</strong>。速度收益取决于 H3 视觉注意力序列长度，本指南不给具体倍数。</p>
+<p>⚠️ <strong>本版（20261130）没有重跑上面这张表</strong>——那些数字来自 20260928 版基线，仍是目前最新的一组可比数据。本版 kernel 相对上一版<strong>只多了一条算子</strong>（#796 的 FP32 D72 vision attention），它作用在 <strong>Qwen3-VL / Qwen3.5 系 vision encoder</strong> 上：<strong>MiniMax H3 图像编辑</strong>（TE = Qwen3-VL-32B）与 <strong>Qwen-Image 2.1 图像编辑</strong>（TE = Qwen3-VL-8B）共用同一个 <code>Qwen35VisionAttention</code> 类，两者都会命中。<strong>但它不碰 DiT 主链</strong>——Qwen-Image 2.1 的 DiT（<code>model_type FLUX</code>）以及 Krea2 / Flux2 / Lumina 都不受影响，所以上表可以继续参照。</p>
+<p>✅ <strong>本版唯一带实测数值的结论</strong>：FP32 D72 那条新算子在 B580 上对 FP64 参考的误差是官方 FP32 SDPA 的 <strong>0.25×－0.69×</strong>，<code>Inf</code> / <code>NaN</code> / <code>FLT_MAX</code> 与 ±2¹²³ 级极值行为全部与参考一致——<strong>先保证数值不劣于官方路径</strong>。速度收益取决于 <strong>vision 序列长度</strong>（图像分辨率越高越长；上游在 B70 上实测 8 MP 时该调用 0.635 s → 0.297 s），本指南不给具体倍数。</p>
 <p>📌 <strong>新增的 <code>comfy-mono-decode-xpu</code> 本指南未做端到端实测</strong>：它只影响 Qwen3.5-9B 的 decode，与上面几个工作流无关。上游在 B70 上给出显著提升，但明确写了 <strong>B580 只做过功能验证、未做性能验证</strong>——所以本指南<strong>不给 B580 的性能承诺</strong>，只保证「装了能跑、关掉能退」。</p>
 <p>该次的实测证据：<strong>kitchen xpu 后端在服务 INT8 路径</strong>（<code>Native ops: int8_tensorwise</code>），<strong>omni_xpu_kernel 在服务 norm 与 CUTE attention</strong>（<code>[OmniXPU] norm first use</code> / <code>attention CUTE #1..#3</code>）。两条<strong>不同加速链</strong>同时出现在一段日志里是正常的（见 FAQ Q3）。</p>
 <p>✅ <strong>20260921 版曾标注的最大风险点已排除</strong>：内核 INT8 路径传入 <code>input_act='rms_norm'</code> 曾被认为会硬崩；实测 xpu 后端有<strong>独立前置分支</strong>走原生 <code>kitchen.rms_norm_*_int8</code> 并置 <code>input_act=None</code> 后再入 <code>_INT8_LINEAR_INPUT_ACTS</code>（该枚举本就不含 <code>rms_norm</code>），<strong>不会崩</strong>。</p>
@@ -2810,8 +2810,8 @@ ModelVBAR.fault
 <td>Sol-Attn 官方实现（CUDA/ROCm）——<strong>不要与 XPU 版同装</strong></td>
 </tr>
 <tr>
-<td><strong>analytics-zoo/ComfyUI-GGUF-XPU</strong></td>
-<td>https://github.com/analytics-zoo/ComfyUI-GGUF-XPU</td>
+<td><strong>xiangyuT/ComfyUI-GGUF-XPU</strong></td>
+<td>https://github.com/xiangyuT/ComfyUI-GGUF-XPU</td>
 <td>GGUF 加速节点</td>
 </tr>
 <tr>
