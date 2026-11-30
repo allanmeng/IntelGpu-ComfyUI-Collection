@@ -165,7 +165,7 @@ hr { border:none; border-top:1px solid #e3e6ea; margin:28px 0; }
 <li><strong>A770（dg2）侧其余三件</strong>：<ul>
 <li>内核 <code>omni_xpu_kernel-0.2.0b3+torch215.dg2.1-…whl</code> <strong>与上一版逐字节相同</strong>（sha256 <code>8665F1DB…</code>，27,260,501 B / 112 条目）——<strong>本版未重编，不用重装</strong>。</li>
 <li>插件换 <code>ComfyUI-OmniXPU.dg2-20261130.zip</code>（<strong>74 文件 / 184,141 B</strong>）。</li>
-<li>aimdo 见上（0.6.1）。<strong>A770 仍不需要 kitchen provider</strong>。</li>
+<li>aimdo provider 见上（<code>0.6.1+xpu.2.g9bdb4fd</code>；<strong>官方包仍保持 ComfyUI 自带的 <code>0.6.0</code>，不要升</strong>）。<strong>A770 仍不需要 kitchen provider</strong>。</li>
 </ul>
 </li>
 <li><strong>ComfyUI-GGUF-XPU</strong>：沿用 <strong>20260912</strong> 版（本版无代码变化）。</li>
@@ -938,7 +938,7 @@ SHA256: E5221B4BDFE3534DE62D9966005C1E310ACDF1A3D7CD12503077527F9448517B
         xpu_targets [&quot;dg2&quot;] · 锚 [&quot;0.5.5&quot;,&quot;0.5.6&quot;,&quot;0.6.0&quot;,&quot;0.6.1&quot;,&quot;0.6.1+xpu.2.g9bdb4fd&quot;] · rev 9bdb4fd0
 </code></pre>
 <blockquote>
-<p>⚠️ <strong>两份的差别不止架构</strong>：B 系列锚<strong>只有 <code>0.6.0</code></strong>（严格对齐 0.46.x 的 pin）；A770 那份锚<strong>接受五值</strong>（<code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.2.g9bdb4fd</code>，向后兼容旧 ComfyUI），<code>aimdo_xpu.dll</code> 也更大（265,216 vs 253,440 B、导出 93 vs 89）。<strong>装错架构或 torch 版本不对都会被明确拒绝（跳过）</strong>。内核 wheel 同理分 <code>bmg</code> / <code>dg2</code>，别混装。</p>
+<p>⚠️ <strong>两份的差别不止架构</strong>：B 系列锚<strong>只有 <code>0.6.0</code></strong>（严格对齐 0.46.x 的 pin）；A770 那份锚<strong>接受五值</strong>（<code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.2.g9bdb4fd</code>，向后兼容旧 ComfyUI），<code>aimdo_xpu.dll</code> 也更大（265,216 vs 253,440 B、导出 93 vs 89）。<strong>torch 版本不对会被明确拒绝（跳过）</strong>；<strong>架构装错默认不会报错</strong>（<code>xpu_targets</code> 只在设了 <code>OMNI_IMAGE_XPU_TARGET</code> 时才校验，见 6.2），所以认架构请看 <code>provider.json</code> 或 <code>pip show</code> 的 Version。内核 wheel 同理分 <code>bmg</code> / <code>dg2</code>，别混装。</p>
 </blockquote>
 <p><strong>包名含义（两份命名规则不同，别看错）</strong></p>
 <ul>
@@ -960,11 +960,11 @@ python -m pip install --force-reinstall --no-deps comfy_aimdo_xpu_runtime-0.6.1+
 <p>参数说明：</p>
 <ul>
 <li><code>--no-deps</code>：provider 的 METADATA 里没有依赖声明，加它避免 pip 去动别的包（<strong>两份都建议加</strong>）；</li>
-<li><code>--force-reinstall</code>：<strong>B 系列必加</strong>（版本号与官方包同为 <code>0.6.0</code>，不加就"什么都不做"）；<strong>A770 那份也建议加</strong>——<code>0.6.1</code> 的 provider 你可能会换装多次（社区会持续发 <code>+xpu.3</code> / <code>+xpu.4</code>），重复覆盖同一版本号时 pip 会用"already installed"直接跳过；</li>
+<li><code>--force-reinstall</code>：<strong>B 系列必加、A770 那份也建议加</strong>——同一份 provider 重装时 pip 会直接跳过（原因见上文「包名含义」那条：它 <code>METADATA</code> 的 <code>Version</code> 与已装版本相同）。⚠️ 这个版本号是 provider <strong>自己</strong>的，与官方 <code>comfy-aimdo</code> 是两个独立 distribution，别混为一谈；A770 换装 <code>+xpu.3</code> / <code>+xpu.4</code> 或重打同一版本号时同理；</li>
 <li><code>--upgrade</code>：<strong>本版不需要</strong>。A770 的官方包保持 <code>0.6.0</code> 即可（见本小节「A770 必读」）。若你确实要升到 <code>0.6.1</code>，务必写成 <code>--upgrade --no-deps comfy-aimdo==0.6.1</code>（<strong>钉死版本号</strong>；写 <code>-U comfy-aimdo</code> 会跳到 PyPI 最新版，一旦越过 provider 锚就被拒）。</li>
 </ul>
 <blockquote>
-<p>📌 <strong>装完直接启动验证即可</strong>——本版 A770 只装 provider 一个包，没有“两步顺序”问题。若你额外选择了升官方包到 <code>0.6.1</code>，那就<strong>先升官方包、再装 provider</strong>，并且不要在两步之间启动 ComfyUI。</p>
+<p>📌 <strong>装完直接启动验证即可</strong>——本版 A770 只装 provider 一个包，不存在“两步、顺序不能反”这回事。若你额外选择了升官方包到 <code>0.6.1</code>，<strong>先后顺序无所谓</strong>（锚同时收 <code>0.6.0</code> 与 <code>0.6.1</code>，两种中间态都能过校验），两步做完重启一次 ComfyUI 即可。</p>
 <p>⚠️ <strong>在沙箱 / 受管环境下请把 <code>--force-reinstall</code> 换成 <code>--ignore-installed</code></strong>。实测：<code>--force-reinstall</code> 若被安全删除策略打断，pip 会把旧包改名成 <code>~mni_xpu_kernel</code> 之类却删不掉，导致真身 <code>dist-info</code> 只剩 <code>INSTALLER</code> + <code>direct_url.json</code>，之后所有 pip 操作都报 <code>Cannot uninstall ... no RECORD file</code>。<code>--ignore-installed</code> 是覆盖写，没有这个中间态。装完顺手看一眼 <code>ls site-packages/~*</code> 确认无残留。</p>
 <p>关于 wheel 名里的 <code>cp39-abi3</code>：<code>abi3</code> 是<strong>下限</strong>声明（最低 Python 3.9），不是"只能装 3.9"。它按稳定 ABI 打标，pip 允许装在任意 ≥3.9 的 CPython 上（3.13 也行）。本包用 CPython 3.13 构建并实测通过；wheel 内<strong>没有任何 <code>.pyd</code></strong>，唯一二进制是 <code>aimdo_xpu.dll</code>，由 <code>ctypes</code> 动态加载，与 CPython 版本无关。</p>
 </blockquote>
@@ -1027,7 +1027,7 @@ python -m pip install --force-reinstall --no-deps comfy_aimdo_xpu_runtime-0.6.1+
 :: 期望输出: 2.15.0+xpu
 </code></pre>
 <p><strong>关于 oneAPI</strong>：本包<strong>不需要</strong>完整 oneAPI（6~7GB）。<code>aimdo_xpu.dll</code> 需要 <code>sycl9.dll</code> 和 <code>libmmd.dll</code> 两个 runtime DLL——它们随 torch 的 XPU wheel 一起装到 <code>python\Library\bin\</code>，provider 会自己把这个目录加进 DLL 搜索路径。<strong>所以只要 torch 是 XPU 版，这一条就自动满足了。</strong></p>
-<p><strong>关于显卡型号</strong>：<code>aimdo_xpu.dll</code> 编译时没有指定 SYCL AOT 目标，落成的是通用 SPIR-V（<code>spir64</code>），在启动时按你机器上的实际设备 JIT——<strong>二进制本身不锁机型</strong>。但 provider 按 <code>xpu_targets</code> 分线，manifest 里同时有 torch 版本与目标架构两道校验，<strong>所以还是要装对应架构的那一份</strong>，别只看"能装上"。本版 B 系列那份在 <strong>B70 / Win11 / torch 2.15.0+xpu</strong> 上实测通过（<code>DynamicVRAM support detected and enabled</code>）；A770 那份由<strong>社区作者在 A770 实机验证</strong>，本指南未做第三方复测。</p>
+<p><strong>关于显卡型号</strong>：<code>aimdo_xpu.dll</code> 编译时没有指定 SYCL AOT 目标，落成的是通用 SPIR-V（<code>spir64</code>），启动时按你机器上的实际设备 JIT——<strong>二进制本身不锁机型</strong>。provider 的 manifest 里有 <code>xpu_targets</code>，但<strong>默认不校验</strong>（仅当设了 <code>OMNI_IMAGE_XPU_TARGET</code> 才比对，见 6.2）——<strong>所以装错架构不会报错，只会静默换成另一条线的实现</strong>，务必自己认准那份。本版 B 系列那份在 <strong>B70 / Win11 / torch 2.15.0+xpu</strong> 上实测通过（<code>DynamicVRAM support detected and enabled</code>）；A770 那份由<strong>社区作者在 A770 实机验证</strong>，本指南未做第三方复测。</p>
 <p><strong>开启与关闭</strong></p>
 <table>
 <thead>
@@ -1647,7 +1647,7 @@ Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
 <p>每次升级 ComfyUI 内核后，按顺序执行：</p>
 <ol>
 <li><strong>检查 kitchen</strong>：启动日志里 <code>comfy_kitchen backend xpu</code> 是否 <code>available: True</code> → B 系列没有就对齐版本三角并重装 provider wheel（第 5 节）；A770 看 graft 日志 <code>Kitchen XPU backend grafted …</code> 是否在（3.1）</li>
-<li><strong>检查 aimdo</strong>：<code>pip show comfy-aimdo</code> 版本是否与 provider 锚一致 —— <strong>B 系列须为 <code>0.6.0</code></strong>、<strong>A770 须为 <code>0.6.1</code></strong>（若仍是 <code>0.6.0</code>，provider 能激活但没有 6.13 那个崩溃修复）→ 不一致就装对应的新 provider（<strong>A770 见 6.7</strong>）</li>
+<li><strong>检查 aimdo</strong>：<code>pip show comfy-aimdo</code> <strong>两线都须仍为 <code>0.6.0</code></strong>（ComfyUI 0.46.3 的 pin，都别动）—— 它是纯上游基线包，本身不含任何 XPU 代码；真正要查的是 <code>pip show comfy-aimdo-xpu-runtime</code> 有输出、且是对应架构那份（B 系列 <code>0.6.0</code>、A770 <code>0.6.1+xpu.2.g9bdb4fd</code>）。6.13 的崩溃守卫写在 provider 的 <code>_vendor/comfy_aimdo/model_vbar.py</code> 里，<strong>装 provider 即生效，不需要升官方包</strong>（<strong>A770 见 6.7</strong>）</li>
 <li><strong>检查 torch</strong>：版本变了 → 内核 wheel 需要重新编译（联系包提供者）</li>
 <li><strong>检查节点</strong>：<code>[OmniXPU]</code> 日志的 adapter 是否 still applied</li>
 <li><strong>检查稀疏注意力</strong>（B 系列）：<strong>Model Sparse Attention</strong> 节点是否存在 + <code>sparse_attention_adapter</code> 是否 applied</li>
@@ -1700,7 +1700,7 @@ A：架构不同（DG2 vs BMG），内核 wheel 不通用，<strong>注意力引
 两线的"第三件"也不一样：</p>
 <ul>
 <li><strong>kitchen</strong>：B 系列要单独装 <code>B系列(bmg)/</code> 的 <code>comfy_kitchen_xpu_runtime-0.2.41</code>（manifest <code>xpu_targets</code> 含 <code>bmg</code>+<code>dg2</code>，但请按线使用）；<strong>A770 不需要</strong>——插件自带 <code>vendor/kitchen</code>，import 时把 XPU 后端 graft 进官方 <code>comfy-kitchen</code>。</li>
-<li><strong>aimdo</strong>：两线各一份，<strong>版本号与锚不同</strong>——B 系列 <code>0.6.0+torch215.bmg.oneapi262</code>（锚只有 <code>["0.6.0"]</code>）、A770 <code>0.6.1+xpu.2.g9bdb4fd</code>（锚五值，含 <code>0.6.0</code>）。<strong>装错架构会被明确拒绝</strong>（见 6.7 / 6.9）。</li>
+<li><strong>aimdo</strong>：两线各一份，<strong>版本号与锚不同</strong>——B 系列 <code>0.6.0+torch215.bmg.oneapi262</code>（锚只有 <code>["0.6.0"]</code>）、A770 <code>0.6.1+xpu.2.g9bdb4fd</code>（锚五值，含 <code>0.6.0</code>）。<strong>装错架构默认不会报错</strong>（<code>xpu_targets</code> 只在设了 <code>OMNI_IMAGE_XPU_TARGET</code> 时才校验，见 6.2），请按 <code>pip show</code> 的 Version 认线（见 6.7 / 6.9）。</li>
 </ul>
 <p><strong>Q2：需要安装 oneAPI 吗？</strong>
 A：<strong>不需要</strong>。oneAPI 只是编译内核时的工具；runtime 的 DLL 依赖（sycl9 等）由 torch 2.15 环境自带。前提是 torch 必须是 2.15.0+xpu（与内核 wheel、aimdo provider 配对）。</p>
@@ -1729,7 +1729,7 @@ A：<strong>插件</strong>（ComfyUI 自定义节点），不是 provider whl�
 <ul>
 <li>B 系列那份 provider 的锚<strong>只写 <code>["0.6.0"]</code></strong>，严格对齐 ComfyUI <code>requirements.txt</code> 的 <code>comfy-aimdo==0.6.0</code>；换成别的版本会被<strong>明确拒绝</strong>。</li>
 <li>A770 那份是社区 fork 自己的版本线（<code>+xpu.2.g9bdb4fd</code> 是 fork 里的真版本号），锚接受 <strong><code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.2.g9bdb4fd</code></strong> 五档——<code>0.6.0</code> 命中，<strong>所以官方包保持不动即可</strong>。</li>
-<li><strong>判据只有一条</strong>：「provider 锚 ∋ 已装官方包版本」。</li>
+<li><strong>版本配对的判据只有这一条</strong>：「provider 锚 ∋ 已装官方包版本」——它<strong>只管版本</strong>；能否真正激活还要 torch 精确等于 <code>2.15.0+xpu</code>、平台在清单支持列表内（见 6.2）。</li>
 </ul>
 <p><strong>顺带纠正一个旧说法</strong>：以前本指南写「A770 要升官方包到 <code>0.6.1</code>，因为 6.13 的崩溃修复在官方包里」——<strong>这是错的</strong>。官方 <code>comfy-aimdo</code> 是纯上游 CUDA/ROCm 包，<code>0.6.0</code> 与 <code>0.6.1</code> 的 <code>model_vbar.py</code> <strong>逐字节相同（6,881 B）</strong>、<strong>完全不含 XPU 代码</strong>；6.13 的守卫在 <strong>provider 的 <code>_vendor/comfy_aimdo/model_vbar.py</code>（35,756 B）</strong> 里，插件加载 provider 时把它<strong>前置</strong>到 <code>comfy_aimdo.__path__</code>（<code>runtime_bootstrap.py:485</code>），运行时命中的就是它。<strong>装 provider 就等于修复生效</strong>，升官方包既无必要、还会让对齐脚本报 pin 不一致。详见 6.13。</p>
 <hr />
@@ -1788,7 +1788,7 @@ A：<strong>插件</strong>（ComfyUI 自定义节点），不是 provider whl�
 <blockquote>
 <p>本小节解释一个高频现象：<strong>升级 ComfyUI 后 XPU 加速"还在、但变慢了"</strong>。结论是 provider 被"响亮地拒绝"了，不是装坏了。</p>
 </blockquote>
-<p><strong>provider 不是"装一次就永久有效"</strong>——每次启动都会被校验，有<strong>两个锚</strong>，任一不满足即被拒：</p>
+<p><strong>provider 不是"装一次就永久有效"</strong>——每次启动都会做一遍校验，<strong>两个版本锚</strong>任一不满足即被拒（另有平台与清单结构校验）：</p>
 <table>
 <thead>
 <tr>
@@ -1810,6 +1810,9 @@ A：<strong>插件</strong>（ComfyUI 自定义节点），不是 provider whl�
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p>📌 <strong>还有一条“条件触发”的架构校验</strong>：插件只在环境变量 <code>OMNI_IMAGE_XPU_TARGET</code> 被<strong>显式设置</strong>时才比对 <code>xpu_targets</code>（<code>runtime_bootstrap.py:236-239</code>）。本指南与插件都<strong>不会</strong>替你设它，所以<strong>默认状态下装错架构不会被拦</strong>——provider 照样激活，只是跑的是另一条线的实现（A770 装成 B 系列那份，就连 6.13 的守卫一起丢了）。想把它当硬门禁，启动前设 <code>set OMNI_IMAGE_XPU_TARGET=dg2</code>（A770）或 <code>bmg</code>（B 系列）。</p>
+</blockquote>
 <p><strong>为什么要有锚</strong>：provider 的 <code>_vendor/</code> 目录里装的是"某个官方版本对应的 XPU 实现"，而官方包提供的是 API 契约。官方换版本意味着契约可能变——这时<strong>明确拒绝</strong>比"看起来能跑"更安全。</p>
 <p><strong>关键：官方包版本由 ComfyUI 自己决定，而且变得很勤</strong></p>
 <pre><code class="language-text">ComfyUI\requirements.txt 固定了官方版本：
@@ -2089,8 +2092,8 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-kitchen')
 <li>本版 B 系列 wheel 的 <code>provider.json</code> <strong>实读核实</strong>：<code>provider_distribution.version 0.6.0</code> / <code>compatible_versions ["0.6.0"]</code> / <code>source.revision 6472c2dd…</code> / <code>xpu_targets ["bmg"]</code> / <code>platforms ["linux","win32"]</code> / <code>native_artifacts</code> 1 个（<code>aimdo_xpu.dll</code> <strong>253,440 B</strong>，sha256 <code>A4D7FDB6…</code>，<strong>89 个导出</strong>，含 writable VBAR 三件）/ vendored 11 个文件 / 包内 19 条目。</li>
 <li>A770 那份同样实读：<code>provider_distribution.version 0.6.1+xpu.2.g9bdb4fd</code> / <code>compatible_versions</code> 五值 / <code>source.revision 9bdb4fd0…</code> / <code>xpu_targets ["dg2"]</code> / <code>aimdo_xpu.dll</code> <strong>265,216 B</strong>，sha256 <code>7C2D09E8…</code>，<strong>93 个导出</strong>（同样有 writable VBAR 三件）/ vendored 11 个文件 / 包内 19 条目。⚠️ 它的 <code>source.repository</code> 仍是 <code>xiangyuT/comfy-aimdo-xpu</code>（fork 保留上游 URL），而 A770 插件的 provider 契约校验的正是这个字符串——<strong>两者一致，不会报 <code>source repository is not the registered contract</code></strong>。</li>
 </ul>
-<p>唯一要小心的是<strong>别装错架构</strong>：<code>xpu_targets</code> 不同（B 系列 <code>["bmg"]</code>、A770 <code>["dg2"]</code>），<strong>装错会被明确拒绝（跳过）</strong>，换正确的那份即可。</p>
-<p>⚠️ <strong>不要靠改版本号 / 改 manifest 字段 / 降级官方包来"凑"通过</strong>——锚与 <code>xpu_targets</code> 存在的意义，正是拦住"官方契约 ≠ 实现"和"装错卡"这两种状态。
+<p>唯一要小心的是<strong>别装错架构</strong>：<code>xpu_targets</code> 不同（B 系列 <code>["bmg"]</code>、A770 <code>["dg2"]</code>），而<strong>这一条默认不是门禁</strong>（插件只在设了 <code>OMNI_IMAGE_XPU_TARGET</code> 时比对，见 6.2），装错不会报错。实际后果更值得留意：B 系列那份的 <code>_vendor/comfy_aimdo/model_vbar.py</code> 只有 <strong>30,252 B、不含 6.13 的批处理命令列表守卫</strong>（那是 A770 那份 35,756 B 版本才有），装到 A770 上等于主动放弃 <code>0xC0000005</code> 修复。</p>
+<p>⚠️ <strong>不要靠改版本号 / 改 manifest 字段 / 降级官方包来"凑"通过</strong>——锚的作用正是拦住"官方契约 ≠ 实现"，<code>xpu_targets</code> 则标明"这份实现属于哪条线"（默认不拦，需显式开 <code>OMNI_IMAGE_XPU_TARGET</code> 才校验，见 6.2）。
 - <strong>检查</strong>：</p>
 </li>
 </ul>
