@@ -298,3 +298,15 @@ inferzero 是一个用 C++ 从零编写、走 Level Zero 后端的 Intel GPU 本
 作者：[@rizagp](https://github.com/rizagp)
 
 Tag: 原始,第三方,通用,LLM推理,独立程序
+
+---
+
+## A770-Kernel-Optimization
+
+一个面向智能体的技能模块，专门用于在 Intel Arc A770（Xe-HPG / DG2）上优化 SYCL 和 ESIMD 计算内核，并且严格限定在 Windows 平台。它覆盖了非常广泛的技术场景：从稠密的 GEMM/GEMV、RMSNorm、Softmax，到Flash Attention / SDPA，再到不规则与稀疏形状、归约与扫描、卷积算子，同时还涉及数值容差、带宽与 Roofline 分析、启动/融合/图开销、编译器标志与代码生成、VTune 解读、健壮性与 TDR 隔离，以及 oneMKL/oneDNN 基线对比。
+
+项目地址：https://github.com/Blackwood416/A770-Kernel-Optimization
+
+作者：[@Blackwood416](https://github.com/Blackwood416)
+
+Tag: 原始,社群,dg2,独立程序
