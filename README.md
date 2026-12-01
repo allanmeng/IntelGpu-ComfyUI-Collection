@@ -303,7 +303,7 @@ Tag: 原始,第三方,通用,LLM推理,独立程序
 
 ## A770-Kernel-Optimization
 
-一个面向智能体的技能模块，专门用于在 Intel Arc A770（Xe-HPG / DG2）上优化 SYCL 和 ESIMD 计算内核，并且严格限定在 Windows 平台。它覆盖了非常广泛的技术场景：从稠密的 GEMM/GEMV、RMSNorm、Softmax，到Flash Attention / SDPA，再到不规则与稀疏形状、归约与扫描、卷积算子，同时还涉及数值容差、带宽与 Roofline 分析、启动/融合/图开销、编译器标志与代码生成、VTune 解读、健壮性与 TDR 隔离，以及 oneMKL/oneDNN 基线对比。
+该项目是面向智能体的技能模块，专为 Intel Arc A770（Xe-HPG/DG2）在 Windows 上优化 SYCL/ESIMD 内核，覆盖 GEMM、Softmax、Flash Attention、稀疏形状、归约、卷积、数值容差、Roofline、启动融合、编译器、VTune、TDR 及 oneMKL/oneDNN 基线。核心原则：A770 实测常量与调度规则仅适用于 A770，其他 Intel GPU 只能迁移方法论并重新测量。
 
 【[关联视频](https://www.bilibili.com/video/BV19n1XzBERp)】
 
