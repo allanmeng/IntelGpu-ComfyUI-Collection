@@ -196,7 +196,8 @@ INDEX_FACETS = (
     ("owner", "维护方", ("官方", "社群", "第三方"), "badge-owner"),
     ("arch", "适用架构", ("通用", "bmg", "dg2"), "badge-arch"),
     ("feature", "特征", ("ComfyUI插件", "ComfyUI组件", "独立程序",
-                         "综合方案", "LLM推理", "模型训练"), "badge-feature"),
+                         "综合方案", "LLM推理", "模型训练",
+                         "AgentSkill"), "badge-feature"),
 )
 
 # 允许同一维度多值的维度键。其余维度即使 README 写多了也只取第一个（保持原行为）。
