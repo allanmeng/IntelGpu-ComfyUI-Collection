@@ -311,4 +311,4 @@ Tag: 原始,第三方,通用,LLM推理,独立程序
 
 作者：[@Blackwood416](https://github.com/Blackwood416)
 
-Tag: 原始,社群,dg2,独立程序
+Tag: 原始,社群,dg2,AgentSkill
