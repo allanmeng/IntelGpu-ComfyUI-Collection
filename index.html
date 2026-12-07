@@ -199,7 +199,7 @@
 
   <div class="filter-bar" id="ix-wrap" hidden>
     <div class="filters" id="ix-bar"><label class="f-item"><span class="f-label">项目派生</span><select data-f="derive" aria-label="按项目派生筛选"><option value="">全部</option><option value="原始">原始</option><option value="fork">fork</option></select></label><label class="f-item"><span class="f-label">维护方</span><select data-f="owner" aria-label="按维护方筛选"><option value="">全部</option><option value="官方">官方</option><option value="社群">社群</option><option value="第三方">第三方</option></select></label><label class="f-item"><span class="f-label">适用架构</span><select data-f="arch" aria-label="按适用架构筛选"><option value="">全部</option><option value="通用">通用</option><option value="bmg">bmg</option><option value="dg2">dg2</option></select></label><label class="f-item"><span class="f-label">特征</span><select data-f="feature" aria-label="按特征筛选"><option value="">全部</option><option value="ComfyUI插件">ComfyUI插件</option><option value="ComfyUI组件">ComfyUI组件</option><option value="独立程序">独立程序</option><option value="综合方案">综合方案</option><option value="LLM推理">LLM推理</option><option value="模型训练">模型训练</option><option value="AgentSkill">AgentSkill</option></select></label></div>
-    <div class="filter-state" id="ix-state"><span>找到 <b id="ix-cnt">23</b> 条</span><span>共 23 条</span><button type="button" class="f-clear" id="ix-clear"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>重置</button></div>
+    <div class="filter-state" id="ix-state"><span>找到 <b id="ix-cnt">24</b> 条</span><span>共 24 条</span><button type="button" class="f-clear" id="ix-clear"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>重置</button></div>
   </div>
 
   <div class="grid">
@@ -207,12 +207,24 @@
     <article class="card" data-repo="rizagp/inferzero" data-name="inferzero" data-f-derive="原始" data-f-owner="第三方" data-f-arch="通用" data-f-feature="LLM推理|独立程序">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/rizagp/inferzero" target="_blank">inferzero</a></div>
-        <span class="updated">更新：<span class="upd-time">2026/12/07-16:23:27</span></span>
+        <span class="updated">更新：<span class="upd-time">2026/12/07-18:29:25</span></span>
       </div>
       <div class="card-desc">inferzero 是一个用 C++ 从零编写、走 Level Zero 后端的 Intel GPU 本地 LLM 推理引擎，直接加载 GGUF，自带 OpenAI / Anthropic / Ollama 兼容 API 和 Web UI。以笔记本集显起家（Meteor Lake / Lunar Lake / Panther Lake 的 Arc Graphics），2026 年 10 月底起已实测覆盖 Arc 独显（B580 / Pro B60 / Pro B70 / A770 / A750 / A580），支持单卡运行与 --gpus N 多卡切分；同文件下 prompt 处理是 llama.cpp Vulkan / SYCL 的 2.7-7.4 倍。</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/rizagp" target="_blank">@rizagp</a></div>
         <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">第三方</span><span class="badge badge-arch">通用</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">独立程序</span></div>
+      </div>
+    </article>
+
+    <article class="card" data-repo="Jianmiao/sd-scripts-xpu" data-name="sd-scripts-xpu" data-f-derive="fork" data-f-owner="社群" data-f-arch="通用" data-f-feature="模型训练">
+      <div class="card-top">
+        <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/Jianmiao/sd-scripts-xpu" target="_blank">sd-scripts-xpu</a></div>
+        <span class="updated">更新：<span class="upd-time">2026/12/07-12:36:03</span></span>
+      </div>
+      <div class="card-desc">sd-scripts-xpu 是 kohya-ss/sd-scripts 的 Intel XPU 适配分支，面向 Arc 显卡提供命令行 LoRA 训练，支持 SDXL、Anima、Lumina，并针对 XPU 做深度性能与显存调优，附 A770 实测数据。相比 ai-toolkit-xpu 的图形化易用路线，其优势在于底层参数可控、脚本灵活、调优更极致，适合熟悉 sd-scripts 生态、追求训练效率的进阶用户。</div>
+      <div class="card-footer">
+        <div class="author">作者：<a href="https://github.com/Jianmiao" target="_blank">@Jianmiao</a></div>
+        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">通用</span><span class="badge badge-feature">模型训练</span></div>
       </div>
     </article>
 
@@ -264,7 +276,7 @@
       </div>
     </article>
 
-    <article class="card" data-repo="Niluthon/Xenithium" data-name="Xenithium" data-f-derive="原始" data-f-owner="第三方" data-f-arch="bmg" data-f-feature="LLM推理">
+    <article class="card" data-repo="Niluthon/Xenithium" data-name="Xenithium">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/Niluthon/Xenithium" target="_blank">Xenithium</a></div>
         <span class="updated">更新：<span class="upd-time">2026/12/04-04:54:19</span></span>
@@ -272,7 +284,6 @@
       <div class="card-desc">面向 Intel Arc Pro B70、B65 和 B60（Battlemage 架构专业卡） 的 Linux C++20 专用推理引擎。它基于 SYCL/ESIMD 与 Level Zero 深度优化，原生支持多卡张量并行（TP），通过 Level Zero 的 P2P 路径与拓扑感知的集合通信降低多卡同步开销。结合 DFlash2、MTP 等投机解码技术，显著提升 Decode 与 Prefill 吞吐。需注意，其多卡扩展效率受限于 PCIe 通道拓扑（非直连时加速比难以线性增长），且优势整体依赖特定硬件、量化模型与投机解码配置，适合在 Linux 下追求极致 Intel GPU 推理吞吐的场景。</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/Niluthon" target="_blank">@Niluthon</a></div>
-        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">第三方</span><span class="badge badge-arch">bmg</span><span class="badge badge-feature">LLM推理</span></div>
       </div>
     </article>
 
@@ -487,7 +498,7 @@
   <footer>
     由 <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection" target="_blank">IntelGpu-ComfyUI-Collection</a> 自动生成 ·
     <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection/blob/main/README.md" target="_blank">README 源文件</a> ·
-    最新生成时间：2026/12/07 18:00:49
+    最新生成时间：2026/12/07 18:37:42
   </footer>
 
 </div>
