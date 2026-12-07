@@ -323,4 +323,14 @@ Tag: 原始,社群,dg2,AgentSkill
 
 作者：[@Niluthon](https://github.com/Niluthon)
 
-Tag: 原始,第三方,bmg,LLM推理
+---
+
+## sd-scripts-xpu
+
+sd-scripts-xpu 是 kohya-ss/sd-scripts 的 Intel XPU 适配分支，面向 Arc 显卡提供命令行 LoRA 训练，支持 SDXL、Anima、Lumina，并针对 XPU 做深度性能与显存调优，附 A770 实测数据。相比 ai-toolkit-xpu 的图形化易用路线，其优势在于底层参数可控、脚本灵活、调优更极致，适合熟悉 sd-scripts 生态、追求训练效率的进阶用户。
+
+项目地址：https://github.com/Jianmiao/sd-scripts-xpu
+
+作者：[@Jianmiao](https://github.com/Jianmiao)
+
+Tag: fork,社群,通用,模型训练
