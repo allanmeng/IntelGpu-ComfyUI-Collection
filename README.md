@@ -323,6 +323,8 @@ Tag: 原始,社群,dg2,AgentSkill
 
 作者：[@Niluthon](https://github.com/Niluthon)
 
+Tag: 原始,第三方,bmg,LLM推理,独立程序
+
 ---
 
 ## sd-scripts-xpu
