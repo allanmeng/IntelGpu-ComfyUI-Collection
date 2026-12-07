@@ -85,6 +85,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import unicodedata
 
@@ -101,6 +102,9 @@ DEFAULT_SRC = r"F:/ComfyUI-aki-v3/ComfyUI/custom_nodes/ComfyUI-FullLog/logs"
 
 JSON_SUFFIX = ".full_log.json"
 HTML_SUFFIX = ".full_log.html"
+# 视频封面帧：同步时用 ffmpeg 抽一帧存成 <视频基名>.poster.jpg，卡片缩略图直接用它。
+# 后缀放在视频名后面而不是单独命名，是为了「删视频时能一眼看出该删哪张封面」。
+POSTER_SUFFIX = ".poster.jpg"
 
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
 VIDEO_EXT = {".mp4", ".webm", ".mov", ".mkv", ".avi", ".m4v"}
@@ -623,6 +627,12 @@ def files_of(r):
             p = os.path.join(DST_DIR, m["local"])
             if os.path.exists(p):
                 out.append(p)
+            # 视频的封面帧是 --sync 顺带生成的，不在档案的产物清单里，
+            # 这里显式收进来，否则 --rm 之后会留下孤儿 jpg。
+            if m.get("kind") == "video":
+                q = os.path.join(DST_DIR, poster_name(m["local"]))
+                if os.path.exists(q):
+                    out.append(q)
     return out
 
 
@@ -908,6 +918,47 @@ def copy_one(src, dst, dry):
     return "copied"
 
 
+def poster_name(video_path_or_name):
+    """视频文件名 → 封面帧文件名（同目录、同基名）。"""
+    b = os.path.basename(video_path_or_name or "")
+    return os.path.splitext(b)[0] + POSTER_SUFFIX
+
+
+def make_poster(src, dry=False):
+    """从视频抽一帧当封面，写进 DST_DIR，返回 (状态, 说明)。
+
+    为什么要有这一步：聚合页卡片原本对视频只能显示一个「视频」空方块，
+    因为 <video> 在网格里要等 metadata 才出画面、还会各自拉流。抽一张静态
+    JPG 后，卡片和图片产物走同一套 .log-thumb 渲染，加载快、布局也一致。
+
+    取 0.5s 而不是第 0 帧：不少工作流片头是黑场或纯色，第 0 帧做封面等于没封面；
+    0.5s 抽不出来（超短视频）就退回第 0 帧。
+    """
+    out = os.path.join(DST_DIR, poster_name(src))
+    if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(src):
+        return "same", os.path.basename(out)
+    if dry:
+        return "would-write", os.path.basename(out)
+    exe = shutil.which("ffmpeg")
+    if not exe:
+        return "no-ffmpeg", "PATH 里没有 ffmpeg，跳过封面"
+    for ss in ("0.5", "0"):
+        cmd = [exe, "-y", "-loglevel", "error",
+               "-ss", ss, "-i", src, "-frames:v", "1",
+               # 长短边都封在 720 以内，竖屏视频不会抽出 720×1290 这种浪费的图。
+               # 必须用**命名参数**（w=/h=）且逗号转义：ffmpeg 的位置参数解析会把
+               # min(720,iw) 里的逗号当选项分隔，报 "No option name near 'decrease'"。
+               "-vf", r"scale=w=min(720\,iw):h=min(720\,ih):force_original_aspect_ratio=decrease",
+               "-q:v", "3", out]
+        try:
+            r = subprocess.run(cmd, capture_output=True)
+        except OSError as e:
+            return "failed", str(e)[:80]
+        if r.returncode == 0 and os.path.exists(out):
+            return "written", os.path.basename(out)
+    return "failed", (r.stderr or b"").decode("utf-8", "replace").strip()[:120]
+
+
 # ---------------------------------------------------------------- 站点头(可重建)
 # 详情页 html 由插件生成、单文件可分发，本身不带站点头部。发布到 full-logs/ 时
 # 在这里补一段「返回 + 导航」，并用标记包起来 —— 于是改头部只要跑 --restyle，
@@ -1132,6 +1183,17 @@ def cmd_sync(rows, picks, max_video_mb, dry):
                         "missing": "源文件缺失 ",
                         "would-copy": "将拷贝 ",
                     }[res], os.path.basename(item["path"])))
+                    # 视频顺带抽一张封面帧：卡片缩略图用它，不再显示空方块。
+                    # 视频没拷成功（缺失/超限）就不抽，免得封面指向不存在的片子。
+                    if item["kind"] == "video" and res in ("copied", "same", "would-copy"):
+                        st, info = make_poster(item["path"], dry)
+                        print("    %-5s %s %s%s" % ("封面", {
+                            "same": "已存在，跳过 ",
+                            "would-write": "将抽取 ",
+                            "written": "已抽取 ",
+                            "no-ffmpeg": "跳过（无 ffmpeg） ",
+                            "failed": "⚠ 抽取失败 ",
+                        }[st], info, "" if st != "failed" else "，卡片退回「视频」方块"))
                 elif item["missing"]:
                     if item["missing_kind"] == "unmoved":
                         print("    %-5s 无：%s 另存时选了「只存档案，不搬图」，插件目录本来就没有它"
@@ -1675,9 +1737,21 @@ def card_html(r):
             % (esc("full-logs/" + url_of(os.path.basename(first["path"]))),
                esc(first["name"] or base), badge))
     elif any(x["kind"] in ("video", "audio") for x in mlist):
-        note = "视频" if r["media_kind"] == "video" else "音频"
-        tip = ("视频超过体积上限，未随档案发布" if r["media_skip"] else note)
-        thumbs.append('<div class="log-thumb flat" title="%s">%s</div>' % (esc(tip), esc(note)))
+        # 视频优先用同步时抽的封面帧（.poster.jpg）：和图片产物同一套 .log-thumb 渲染，
+        # 加载快、不拉流、比例也一致；没有封面（没装 ffmpeg / 抽取失败 / 超限未发布）
+        # 才退回「视频」空方块。
+        vids = [x for x in mlist if x["path"] and x["kind"] == "video" and not x["skip"]]
+        poster = os.path.join(DST_DIR, poster_name(vids[0]["path"])) if vids else ""
+        if poster and os.path.exists(poster):
+            thumbs.append(
+                '<span class="thumb-wrap"><img class="log-thumb" src="%s" alt="%s" loading="lazy">'
+                '<span class="thumb-count">视频</span></span>'
+                % (esc("full-logs/" + url_of(os.path.basename(poster))),
+                   esc(vids[0]["name"] or base)))
+        else:
+            note = "视频" if r["media_kind"] == "video" else "音频"
+            tip = ("视频超过体积上限，未随档案发布" if r["media_skip"] else note)
+            thumbs.append('<div class="log-thumb flat" title="%s">%s</div>' % (esc(tip), esc(note)))
     elif r["media_missing"]:
         tip = ("另存为时选了「只存档案，不搬图」，档案目录里本来就没有这张产物"
                if r["media_missing_kind"] == "unmoved" else "原文件已不在原路径")
