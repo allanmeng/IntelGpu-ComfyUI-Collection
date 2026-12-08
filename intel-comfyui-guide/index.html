@@ -75,11 +75,10 @@ hr { border:none; border-top:1px solid #e3e6ea; margin:28px 0; }
 <li><a href="#11-oneapi-runtime-20262">1.1 oneAPI runtime 三包（2026.2）—— 本版必读</a></li>
 <li><a href="#2-omni_xpu_kernel">2. omni_xpu_kernel 安装</a></li>
 <li><a href="#3-comfyui-omnixpu">3. ComfyUI-OmniXPU 安装</a></li>
-<li><a href="#4-comfyui-model-sparse-attention-b">4. ComfyUI 原生稀疏注意力（Model Sparse Attention，选装，仅 B 系列用户）</a></li>
-<li><a href="#5-comfyui-kitchen-xpu-provider">5. ComfyUI Kitchen XPU 安装（选装；provider 架构）</a></li>
-<li><a href="#6-comfy-aimdo-xpu">6. comfy-aimdo XPU 安装（选装）</a></li>
-<li><a href="#7-comfyui-gguf-xpu-gguf">7. ComfyUI-GGUF-XPU 安装（选装，GGUF 用户强烈建议）</a></li>
-<li><a href="#8-comfy-mono-decode-xpu-qwen35-9b-w4a8-decode">8. comfy-mono-decode-xpu 安装（选装，仅 Qwen3.5-9B W4A8 decode 有收益）</a></li>
+<li><a href="#4-comfyui-kitchen-xpu-b-provider">4. ComfyUI Kitchen XPU 安装（仅 B 系列用户；provider 架构）</a></li>
+<li><a href="#5-comfy-aimdo-xpu">5. comfy-aimdo XPU 安装</a></li>
+<li><a href="#6-comfyui-gguf-xpu-gguf">6. ComfyUI-GGUF-XPU 安装（选装，GGUF 用户强烈建议）</a></li>
+<li><a href="#7-comfy-mono-decode-xpu-qwen35-9b-w4a8-decode">7. comfy-mono-decode-xpu 安装（选装，仅 Qwen3.5-9B W4A8 decode 有收益）</a></li>
 </ul>
 </li>
 <li><a href="#_5">第四部分：验证与故障排查</a><ul>
@@ -124,62 +123,75 @@ hr { border:none; border-top:1px solid #e3e6ea; margin:28px 0; }
   </div>
   <div class="main">
     <div class="content">
-      <p class="verplate">优化指南版本：<strong>20261130</strong><br />
-适配 aimdo 版本：官方包 <strong><code>0.6.0</code></strong>（两线一致，<strong>保持 ComfyUI 的 pin，不要动</strong>）+ provider <strong><code>0.6.0+torch215.bmg.oneapi262</code></strong>（B 系列）/ <strong><code>0.6.1+xpu.2.g9bdb4fd</code></strong>（A770）<br />
-适配 kitchen 版本：<strong>0.2.41</strong>（仅 bmg 需要）<br />
-符合以上 aimdo 版本和 kitchen 版本的 ComfyUI 内核最新版本：<strong>0.46.3</strong></p>
-<p><strong>📌 本版本更新说明（20261130）</strong>：</p>
+      <p class="verplate">优化指南版本：<strong>20261208</strong><br />
+适配 aimdo 版本：官方包 <strong><code>0.6.0</code></strong>（两线一致，<strong>保持 ComfyUI 的 pin，不要动</strong>）+ provider <strong><code>0.6.0+torch215.bmg.oneapi262</code></strong>（B 系列）/ <strong><code>0.6.1+xpu.3.g94a755e</code></strong>（A770）<br />
+适配 kitchen 版本：<strong>0.2.42</strong>（仅 bmg 需要）<br />
+符合以上 aimdo 版本和 kitchen 版本的 ComfyUI 内核最新版本：<strong>0.47.4</strong></p>
+<p><strong>📌 本版本更新说明（20261208）</strong>：</p>
 <ul>
-<li>🔴 <strong>最重要的一条（必读）：本版多了一个组件 <code>comfy-mono-decode-xpu</code>（Qwen3.5 W4A8 解码加速插件），它和前面所有组件都不一样。</strong> 前面那些组件都是「下载 whl / zip，装进去就完事」；这一个<strong>要么用本包里的预编译包，要么在你自己的机器上现场用 oneAPI 编译</strong>——它<strong>没有</strong>官方 wheel，也<strong>没有</strong> provider 那一层版本锚。装之前请先读第 8 节，特别是「它到底是什么」那一小节。<strong>不装完全不影响出图，装了失败也不影响出图</strong>（只是没加速）。</li>
-<li>✅ <strong>ComfyUI 0.45.2 → 0.46.3</strong>：<code>requirements.txt</code> 的 pin <strong>没动</strong>——仍是 <code>comfy-kitchen==0.2.41</code> / <code>comfy-aimdo==0.6.0</code>。所以 <strong>kitchen provider 与 B 系列 aimdo provider 都不用换</strong>，沿用 20261111 那两份即可。<ul>
-<li>✅ <strong>A770 也不用动官方包</strong>：A770 那份 provider 虽然沿 <code>0.6.1</code> 版本线构建，但 <strong>XPU 实现与 6.13 的崩溃守卫都在它自己内部</strong>（<code>_vendor/comfy_aimdo/</code>，<code>model_vbar.py</code> 35,756 B），插件加载 provider 时会整体接管官方模块。所以官方包保持 ComfyUI 自带的 <code>0.6.0</code> 即可，装 provider 就生效。详见第三部分第 6 节「A770 必读」/ 6.13。</li>
-<li>⚠️ 但 0.46.x 有一处<strong>行为变化会直接影响排查</strong>：<code>dynamic_vram_supported()</code>（<code>main.py:282</code>）<strong>只认 NVIDIA / AMD ROCm ≥ 7.14，不含 XPU</strong>。也就是说 <strong>Intel 显卡必须显式带 <code>--enable-dynamic-vram</code></strong>，否则 <code>aimdo_enabled</code> 恒为 False，DynamicVRAM 不启用，连本版新增的 UR hook 实测探针都会静默跳过。你的启动 bat 如果是照本指南配的（带这个参数），不受影响；自己改过启动行的，务必核对一遍（详见第四部分「验证清单」第一条）。</li>
+<li>🔴 <strong>最重要的一条（必读）：本版跟着 ComfyUI 0.47.4 走，<code>comfy-kitchen</code> 的 pin 从 <code>0.2.41</code> 抬到了 <code>0.2.42</code>，所以 kitchen provider 必须换新的（<code>0.2.42-20261208</code>）。</strong> 旧那份 <code>0.2.41-20261111</code> 会被 provider 的版本锚<strong>明确拒绝</strong>（响亮失败，不崩，但 XPU 路由退回慢路径）。<code>comfy-aimdo</code> 的 pin <strong>没动</strong>，仍是 <code>0.6.0</code> → <strong>B 系列 aimdo provider 一个字节都不用换</strong>。</li>
+<li>✅ <strong>ComfyUI 0.46.3 → 0.47.4</strong>：<code>requirements.txt</code> 把 <code>comfy-kitchen==0.2.41</code> 抬到了 <strong><code>comfy-kitchen==0.2.42</code></strong>，<code>comfy-aimdo==0.6.0</code> 没动。<ul>
+<li>✅ <strong>A770 不用动官方包</strong>：A770 那份 provider 虽然沿 <code>0.6.1</code> 版本线构建（本版 <code>0.6.1+xpu.3.g94a755e</code>），但 <strong>XPU 实现与 6.13 的崩溃守卫都在它自己内部</strong>（<code>_vendor/comfy_aimdo/</code>，<code>model_vbar.py</code> 36,047 B），插件加载 provider 时会把该目录前置、整体接管官方模块。官方包保持 ComfyUI 自带的 <code>0.6.0</code> 即可。详见第三部分第 5 节「A770 必读」/ 6.13。</li>
+<li>⚠️ <strong>0.47.x 起就有的行为变化，0.47.x 照旧</strong>：<code>dynamic_vram_supported()</code>（<code>main.py:282</code>）<strong>只认 NVIDIA / AMD ROCm ≥ 7.14，不含 XPU</strong>。也就是说 <strong>Intel 显卡必须显式带 <code>--enable-dynamic-vram</code></strong>，否则 <code>aimdo_enabled</code> 恒为 False、DynamicVRAM 不启用，连 UR hook 的实测探针都会静默跳过。</li>
 </ul>
 </li>
-<li><strong>omni_xpu_kernel（B 系列）</strong>：<code>0.2.0b3+torch215.bmg-20261111.gb348fc1b.oneapi262</code> → <strong><code>0.2.0b3+torch215.bmg-20261130.g6e05bcfa.oneapi262</code></strong>（<strong>28,652,979 B / 109 条目</strong>）<ul>
-<li>🆕 <strong>含上游 #796：CuTe FP32 D72 vision attention</strong>——<strong>Qwen3-VL / Qwen3.5 系 vision encoder</strong> 的视觉注意力（<code>head_dim=72</code> 的 FP32 QKV）第一次能上 DPAS，而不再退回通用 SDPA。新增 <code>cute.supports_fp32_d72_bhld()</code> 与 <code>torch.ops.cute_fmha.sdp_bhld_fp32_d72</code>。受益面不止一个模型：<strong>MiniMax H3 图像编辑</strong>（TE = Qwen3-VL-32B）与 <strong>Qwen-Image 2.1 图像编辑</strong>（TE = Qwen3-VL-8B）用的是同一个 <code>Qwen35VisionAttention</code> 类（<code>Qwen3VLVisionModel</code> 继承自 <code>Qwen35VisionModel</code>），两者都会命中。</li>
-<li>📊 <strong>B580 实测数值</strong>（对 FP64 参考）：三个 shape 误差分别是官方 FP32 SDPA 的 <strong>0.53× / 0.69× / 0.25×</strong>；<code>Inf</code> / <code>NaN</code> / <code>FLT_MAX</code> 行为与参考一致；±2¹²³ 级大值输出全有限（内部 2⁻³² 缩 V 的溢出保护生效）。</li>
-<li>📊 <strong><code>supports_*</code> 能力位仍是 17 项全 True</strong>（与上一版同口径），kitchen 侧 17/17 命中；<code>native_capabilities()</code> 30 项全 True。</li>
+<li><strong>omni_xpu_kernel（B 系列）</strong>：<code>0.2.0b3+torch215.bmg-20261130.g6e05bcfa.oneapi262</code> → <strong><code>0.2.0b4+torch215.bmg-20261208.g0ce67f37.oneapi262</code></strong>（<strong>28,846,485 B / 112 条目</strong>；旧包 28,652,979 B / 109 条目）<ul>
+<li>🆕 <strong>上游 #804：na3d（邻域 3D 注意力）</strong>——NATTEN 语义的窗口注意力：在 <code>k_t×k_h×k_w</code> 窗口内做 softmax，causal 轴只看前序 token，非 causal 轴窗口向内平移不截断。新增 <code>kitchen.na3d</code> / <code>kitchen.na3d_windowed</code> 两个入口；实现上 8 个 query 共享并集 K/V、在线 softmax 不落 score、<code>kw ≤ 13</code> 走 SingleBlockSquare 快路径。<strong>用途只有一个</strong>：LTX 2.4 video VAE 的窗口注意力层。</li>
+<li>🆕 <strong>上游 #806：ConvRot W4A4 DPAS</strong>——4bit 权重 × 4bit 激活的 ConvRot 线性层第一次能上 XMX DPAS。新增 <code>supports_convrot_w4a4_dpas(device)</code> / <code>try_convrot_w4a4_dpas(...)</code>；<strong>门控是架构级</strong>（<code>intel_gpu_bmg_g21</code> / <code>intel_gpu_bmg_g31</code>），所以 <strong>B580 也放行</strong>（实测返回 <code>True</code>），并不只限 B70。⚠️ 只在跑 W4A4 模型时触发，<strong>INT8 / GGUF 工作流零影响</strong>。</li>
+<li>🔧 <strong>本地新增一处补丁：na3d 的 SKU 解锁</strong>。上游把 na3d 硬门控在 B70（<code>get_device_id == kArcProB70</code>），本地改成读环境变量 <code>OMNI_XPU_NA3D_SKU</code>（<code>bmg</code> / <code>all</code> = <strong>整架构放行</strong>，官方明文支持；也可写具体型号 <code>b580</code> / <code>b60</code> / <code>b50</code> / <code>b70</code>，或逗号多选；B70 恒开、写不写都一样）。B580 实测对拍 <strong>15/15</strong>、吞吐比 eager 快 <strong>11.8–21.2×</strong>。<strong>不设这个变量时行为与上游完全一致</strong>。</li>
+<li>📊 能力位不变：<code>kitchen.supports_*</code> <strong>17 项全 True</strong>（<code>supports_group_norm_stats3d</code> 仍在）；<code>cute.supports_*</code> 6 项（<code>d120_bhld</code> / <code>d128_bhld</code> / <code>fp32_d72_bhld</code> / <code>minimax_h3_vae_d64</code> / <code>sol_attn</code> / <code>wan22_cross</code>）。</li>
 <li>oneDNN 仍是 <strong>2026.1 发行包（3.13.2）</strong>，<code>dnnl.dll</code> <strong>77,463,616 B</strong>——与 torch 2.15 内置的 3.13.3 不同源，但 kernel 走绝对路径加载自己那份，两者隔离。</li>
-<li>🔧 本地编译改动继续保留（相对上游）：<code>supported_torch_minors</code> 含 <code>2.15</code>；<code>get_torch_cxx_standard()</code> 由 <code>== "2.14"</code> 改为 <code>(major, minor) &gt;= (2, 14)</code>；Windows 并行编译。</li>
+<li>🔧 本地编译改动继续保留：<code>supported_torch_minors</code> 含 <code>2.15</code>；<code>get_torch_cxx_standard()</code> 由 <code>== "2.14"</code> 改为 <code>(major, minor) &gt;= (2, 14)</code>；Windows 并行编译。</li>
 </ul>
 </li>
-<li><strong>ComfyUI-OmniXPU（B 系列）</strong>：<code>ComfyUI-OmniXPU.bmg-20261130.zip</code>（<strong>39 个文件 / 22 个 Component</strong>，105,907 B）<ul>
-<li>🆕 同步上游 <code>intel/llm-scaler</code> main 三笔：<strong>#793</strong> Qwen3.5 GDN prefill 的 Q/K L2 归一化保持 FP32（<code>qwen35_gdn_precision</code>，<strong>默认开</strong>）；<strong>#794</strong> MiniMax H3 INT8 ConvRot 文本投影（<code>h3_te_int8_cr_adapter</code>，<strong>默认关</strong>，要 <code>OMNIXPU_H3_TE_INT8_CR=1</code> 才开）；<strong>#796</strong> 新增 <code>adapters/vision_attention.py</code>，把 Qwen3-VL / Qwen3.5 系 vision encoder 的视觉注意力接到上面那个 FP32 D72 内核（MiniMax H3 与 Qwen-Image 2.1 图像编辑都走它）。</li>
-<li>🔄 <strong><code>ur_loader.dll</code> 的自动降级逻辑已撤销</strong>：20261111 版那套「探测 <code>sycl9.dll</code> 是否静态链接 UR loader、命中就自动关掉 AIMDO UR hook」的启发式<strong>已删除</strong>——它会误判一台本来正常的机器。现在<strong>只有你显式设 <code>OMNIXPU_AIMDO_UR_FALLBACK=1</code> 才会关</strong>；同时启动时用一次 64 MB 分配<strong>实测</strong> hook 有没有真的在记账，把「hook 没被调用」和「调用了没记账」分开报（详见 6.11）。</li>
-<li>⚠️ 仍需保留的本地补丁：<code>adapters/attention.py</code> 的 <code>_VALIDATED_ROUTED_TORCH_BY_TARGET</code> 里 <code>bmg</code> / <code>ptl-h</code> 白名单补 <code>(2, 15)</code>。<strong>漏了不报错，只是 6 条 CUTE 快路径静默回退</strong>。本版上游又把 <code>ptl-h</code> 收回到 <code>{(2,11),(2,12)}</code>，包内已按本地口径重新补齐。</li>
+<li><strong>comfy-kitchen XPU provider（B 系列）</strong>：<code>0.2.41-20261111.oneapi262</code> → <strong><code>0.2.42-20261208.oneapi262</code></strong>（<strong>208,213 B / 71 条目</strong>，fork rev <code>8c867d5</code>）<ul>
+<li>🆕 同步上游 kitchen #22：把 ConvRot W4A4 派发到 packed INT4 DPAS。新增 <code>supports_convrot_w4a4_dpas()</code>；<code>convrot_w4a4.py</code> 从 4,287 B 涨到 5,060 B；<code>backends/xpu/__init__.py</code> 补上 <code>convrot_w4a4_linear</code> 等能力项。</li>
+<li>✅ <strong>只有装上这份 provider，<code>convrot_w4a4</code> 才会真正从 ComfyUI 的 disabled 量化格式列表里消失</strong>。B580 实测：<code>registry.is_available('xpu')</code> 为 <code>True</code>、<code>get_capable_backend('convrot_w4a4_linear')</code> 返回 <code>'xpu'</code>、插件 <code>apply()</code> 后 <code>convrot_w4a4</code> / <code>asym_w4a8_int8</code> / <code>int8_tensorwise</code> 全部被 discard。光装 kernel 不装 provider <strong>没有</strong>这个效果。</li>
 </ul>
 </li>
-<li><strong>comfy-aimdo XPU provider</strong>：<strong>B 系列不变</strong> —— 仍是 <code>0.6.0+torch215.bmg.oneapi262</code>（143,350 B / 19 条目 / <code>aimdo_xpu.dll</code> 253,440 B / 89 导出 / 锚 <code>["0.6.0"]</code> / rev <code>6472c2dd</code>）。<ul>
-<li><strong>A770 侧升到 <code>0.6.1+xpu.2.g9bdb4fd</code></strong>（152,723 B / 19 条目 / <code>aimdo_xpu.dll</code> 265,216 B / 93 导出 / sha256 <code>E5221B4B…</code> / rev <code>9bdb4fd0</code>）。它锚接受 <strong><code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.2.g9bdb4fd</code></strong> 五档。</li>
-<li>🔴 <strong>A770 必读：只装 provider，官方包保持 <code>0.6.0</code> 不用动。</strong> 本版按 A770 作者反馈更正了一个旧错误（以前写「修复在官方包里、必须升 0.6.1」）：<strong>PyPI 的官方 <code>comfy-aimdo</code> 是纯上游（CUDA / ROCm）包，不含任何 XPU 代码</strong> —— <code>0.6.0</code> 与 <code>0.6.1</code> 的 <code>comfy_aimdo/model_vbar.py</code> <strong>逐字节相同（6,881 B）</strong>，<code>xpu</code> / <code>sycl</code> / <code>UR_L0</code> / <code>AIMDO_XPU</code> 关键字出现次数<strong>全是 0</strong>。6.13 的守卫全在 <strong>provider wheel 的 <code>_vendor/comfy_aimdo/model_vbar.py</code>（35,756 B）</strong> 里，插件加载 provider 时把该目录<strong>前置</strong>到 <code>comfy_aimdo.__path__</code>（<code>runtime_bootstrap.py:485</code>），运行时命中的就是它。<strong>所以装 provider = 修复生效</strong>，与官方包装 <code>0.6.0</code> 还是 <code>0.6.1</code> 无关；留在 <code>0.6.0</code> 还能让 <code>check_provider_alignment.py</code> 保持全绿。</li>
-<li>两线节奏不同属<strong>正常</strong>：B 系列严格跟 ComfyUI 的 pin（<code>0.6.0</code>），A770 那份自带<strong>宽锚</strong>、<code>0.6.0</code>~<code>0.6.1</code> 都能命中（<strong>不必</strong>为了用它去升官方包）。<strong>不要</strong>为了「两边一致」去给 B 系列换 0.6.1——那份锚只有 <code>0.6.0</code>，换了会被<strong>明确拒绝</strong>。</li>
+<li><strong>ComfyUI-OmniXPU（B 系列）</strong>：<code>ComfyUI-OmniXPU.bmg-20261130.zip</code> → <strong><code>ComfyUI-OmniXPU.bmg-20261208.zip</code></strong>（<strong>39 个文件 / 22 个 Component</strong>，105,663 B）<ul>
+<li>🆕 <code>adapters/quantized_matmul.py</code> 同步 #806：新增 <code>_cr_w4a4_available(device)</code> 探测，配合上面的 provider 把 <code>convrot_w4a4</code> 从 disabled 列表解除。</li>
+<li>🔄 其余不动：UR hook 的「显式 opt-in + 实测探针」仍是这套（见 6.12）；<code>attention.py</code> 的 <code>_VALIDATED_ROUTED_TORCH_BY_TARGET</code> 里 <code>bmg</code> / <code>ptl-h</code> 仍补 <code>(2, 15)</code>（<strong>漏了不报错，只是 6 条 CUTE 快路径静默回退</strong>）。</li>
 </ul>
 </li>
-<li>🆕 <strong><code>comfy-mono-decode-xpu</code>（本版新增，双线各一份）</strong>：<ul>
-<li>B 系列 <code>comfy-mono-decode-xpu-0.1.0+torch215.bmg.1-win-cp313.zip</code>（<strong>9,861,538 B / 71 文件</strong>，内含 <code>_C.cp313-win_amd64.pyd</code> <strong>34,080,768 B</strong>，AOT 目标 <code>bmg</code>）</li>
-<li>A770 <code>comfy-mono-decode-xpu-0.1.0+torch215.dg2.3-win-cp313.zip</code>（<strong>11,730,850 B / 71 文件</strong>，内含 <code>_C.cp313-win_amd64.pyd</code> <strong>41,974,272 B</strong>）</li>
-<li>它<strong>是 ComfyUI 自定义节点插件，不是 provider whl</strong>：不注册任何节点、不带 <code>provider.json</code>、不受 ComfyUI 的 pin 约束。它只加速 <strong>Qwen3.5-9B 的 W4A8 decode</strong>（TextGenerate / MTP），其它模型零收益。详见第 8 节。</li>
+<li><strong>comfy-aimdo XPU provider（B 系列）</strong>：版本号仍是 <code>0.6.0+torch215.bmg.oneapi262</code>（<strong>文件名一字未改</strong>），但<strong>本版重打了</strong> —— 20261111 构建 → <strong>20261202 构建</strong>（147,007 B / 19 条目 / <code>aimdo_xpu.dll</code> 260,608 B / 89 导出 / 锚 <code>["0.6.0"]</code> / rev <code>0f13d141</code>）。<ul>
+<li>🆕 同步上游 <strong><code>fb657cb</code>（#40）「Recheck deferred VBAR pressure before evicting pages on Windows XPU」</strong>：应用「延后回收」提示前先重采样 WDDM 预算；修 WDDM 采样竞态（采样期账本变动即重试、重叠查询用较新快照）+ DXCore 报不了 non-local usage 时回落 DXGI；并检出采样期间被并发释放的扣减。上游把 <code>aimdo_xpu_evict_for_allocation(dev, deficit)</code> 改名为 <code>aimdo_xpu_defer_allocation_reclaim(dev, deficit, recheck_budget)</code>。</li>
+<li>🆕 <code>model_vbar.py</code> 30,252 → <strong>30,796 B</strong>：请求区间超过 native watermark 时<strong>不再清 Torch 可复用缓存</strong>（新增 <code>excluded</code> 分支）——Linux 不会重开已被水位排除的区间，清了也白清，反而饿死后续消费者；被准入的区间仍保留 recovery 路径。</li>
+<li>✅ 89 个导出<strong>逐个比对完全一致</strong>；<code>compatible_versions</code> 仍是 <code>["0.6.0"]</code>、<code>xpu_targets</code> 仍是 <code>["bmg"]</code>、<code>torch_version</code> 仍是 <code>2.15.0+xpu</code> —— <strong>不升 <code>0.6.1</code></strong>，官方包保持 <code>0.6.0</code> 不动。</li>
+<li><strong>A770 侧同时也换新：升到 <code>0.6.1+xpu.3.g94a755e</code></strong>（154,462 B / 19 条目 / <code>aimdo_xpu.dll</code> 268,800 B / 93 导出 / sha256 <code>5001366C…</code> / rev <code>94a755ed</code>）。锚接受 <strong><code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.3.g94a755e</code></strong> 五档。</li>
+<li>🔴 <strong>A770 必读：只装 provider，官方包保持 <code>0.6.0</code> 不用动。</strong> <strong>PyPI 的官方 <code>comfy-aimdo</code> 是纯上游（CUDA / ROCm）包，不含任何 XPU 代码</strong> —— <code>0.6.0</code> 与 <code>0.6.1</code> 的 <code>comfy_aimdo/model_vbar.py</code> <strong>逐字节相同（6,881 B）</strong>，<code>xpu</code> / <code>sycl</code> / <code>UR_L0</code> / <code>AIMDO_XPU</code> 关键字出现次数<strong>全是 0</strong>。6.13 的守卫全在 <strong>provider wheel 的 <code>_vendor/comfy_aimdo/model_vbar.py</code>（36,047 B）</strong> 里，插件加载 provider 时把该目录<strong>前置</strong>到 <code>comfy_aimdo.__path__</code>（<code>runtime_bootstrap.py:485</code>）。<strong>装 provider = 修复生效</strong>，与官方包装的是哪一版无关；留在 <code>0.6.0</code> 还能让 <code>check_provider_alignment.py</code> 保持全绿。</li>
+<li><strong>不要</strong>为了「两边一致」去给 B 系列换 <code>0.6.1</code>——那份锚只有 <code>0.6.0</code>，换了会被<strong>明确拒绝</strong>。</li>
 </ul>
 </li>
-<li><strong>A770（dg2）侧其余三件</strong>：<ul>
+<li><strong><code>comfy-mono-decode-xpu</code></strong>：<ul>
+<li>B 系列 <strong>完全不变</strong>：<code>comfy-mono-decode-xpu-0.1.0+torch215.bmg.1-win-cp313.zip</code>（<strong>9,861,538 B / 71 文件</strong>，<code>_C.cp313-win_amd64.pyd</code> <strong>34,080,768 B</strong>，AOT 目标 <code>bmg</code>）。上游本版只动了 skills 文档，运行期代码与 <code>.pyd</code> <strong>逐字节未变</strong>。</li>
+<li>A770 换 <strong><code>comfy-mono-decode-xpu-0.1.0+torch215.dg2.4-win-cp313.zip</code></strong>（<strong>11,544,173 B / 71 文件</strong>，<code>_C.pyd</code> <strong>41,920,000 B</strong>）。</li>
+<li>它<strong>是 ComfyUI 自定义节点插件，不是 provider whl</strong>：不注册任何节点、不带 <code>provider.json</code>、不受 ComfyUI 的 pin 约束。只加速 <strong>Qwen3.5-9B 的 W4A8 decode</strong>，其它模型零收益。详见第 7 节。</li>
+</ul>
+</li>
+<li><strong>A770（dg2）侧其余两件</strong>：<ul>
 <li>内核 <code>omni_xpu_kernel-0.2.0b3+torch215.dg2.1-…whl</code> <strong>与上一版逐字节相同</strong>（sha256 <code>8665F1DB…</code>，27,260,501 B / 112 条目）——<strong>本版未重编，不用重装</strong>。</li>
-<li>插件换 <code>ComfyUI-OmniXPU.dg2-20261130.zip</code>（<strong>74 文件 / 184,141 B</strong>）。</li>
-<li>aimdo provider 见上（<code>0.6.1+xpu.2.g9bdb4fd</code>；<strong>官方包仍保持 ComfyUI 自带的 <code>0.6.0</code>，不要升</strong>）。<strong>A770 仍不需要 kitchen provider</strong>。</li>
+<li>插件换 <strong><code>ComfyUI-OmniXPU.dg2.7132bf3-20261208.zip</code></strong>（<strong>76 个文件 / 36 个 Component</strong>，189,433 B）：新增 <code>a770_w4a8_encoder</code>（<code>adapters/w4a8_encoder.py</code> + <code>tests/test_w4a8_encoder.py</code>）；<code>quantized_matmul.py</code> / <code>config.py</code> / <code>patches/__init__.py</code> / <code>vendor/kitchen</code>（含 <code>w4a8_int8.py</code>）同步 W4A4。<strong>A770 仍不需要 kitchen provider</strong>。</li>
 </ul>
 </li>
-<li><strong>ComfyUI-GGUF-XPU</strong>：沿用 <strong>20260912</strong> 版（本版无代码变化）。</li>
-<li><strong>🧰 工具沿用</strong>：<code>check_provider_alignment.py</code>（包根目录，本版未改动）——一条命令体检「ComfyUI pin ↔ 官方包 ↔ provider 锚 ↔ torch」是否对齐。</li>
+<li>🆕 <strong>ComfyUI-GGUF-XPU：<code>20260912</code> → <code>20261208</code></strong>（<strong>29 文件 / 402,332 B</strong>）——本版变化最大的一件，不再「沿用旧包」：<ul>
+<li>🆕 <strong><code>xpu_dequant/</code> 原生 SYCL 反量化内核</strong>，两份 pyd 是<strong>同一份源码的两个编译目标</strong>：<code>gguf_dequant_xpu_dg2.pyd</code>（Xe-HPG AOT，启动级 ~9 ms，只跑 DG2）与 <code>gguf_dequant_xpu_spir64.pyd</code>（通用 SPIR-V，首次调用 JIT 约 590 ms，任意 Intel GPU）。加载器按设备挑一个（DG2 优先 AOT，其余走 SPIR-V）；<strong>两个都加载不了才回退 CPU</strong>，且会打一条 warning 明说「dequantization will fall back to CPU and be much slower」。</li>
+<li>🆕 <strong><code>MiniMaxH3ReferenceToVideoScopedGGUF</code> 节点</strong>（<code>h3_reference.py</code>）：H3 参考图生视频 + GGUF 文本编码器，带单槽条件缓存（二采输入与一采完全一致时跳过重复的 32B 编码）。</li>
+<li>🆕 <strong>i18n</strong>：<code>locales/en|zh/nodeDefs.json</code>，节点中英文名走 ComfyUI 本地化；<code>UnloadTextEncoderGGUF</code> 的中文文案本版刚翻译完。</li>
+<li>新增 <code>tests/test_gguf_quants.py</code>、<code>tests/conftest.py</code>、<code>tests/pytest.ini</code>；<code>dequant.py</code> / <code>nodes.py</code> / <code>ops.py</code> / <code>loader.py</code> 均有实质改动。</li>
+</ul>
+</li>
+<li><strong>🧰 工具沿用</strong>：<code>check_provider_alignment.py</code>（包根目录，本版未改动，13,691 B）——一条命令体检「ComfyUI pin ↔ 官方包 ↔ provider 锚 ↔ torch」是否对齐。</li>
 <li>⚠️ <strong>本包不含一键安装 bat</strong>：安装 bat 由维护者单独发布，本版未随包提供。</li>
 <li>⭐ <strong>仍然不要装 <code>pyzes</code></strong>（详见 6.10）：它会让 <code>torch.xpu.device_count()</code> 第二次调用崩掉，ComfyUI 在导入阶段直接起不来。<strong>换 ComfyUI / 换 oneAPI 版本都不会改变这条结论。</strong></li>
 </ul>
 <blockquote>
-<p>🔮 <strong>前瞻提醒</strong>：本包锚定 <strong>PyTorch 2.15.0+xpu + ComfyUI 0.46.3 + oneAPI runtime 2026.2.0</strong>。</p>
+<p>🔮 <strong>前瞻提醒</strong>：本包锚定 <strong>PyTorch 2.15.0+xpu + ComfyUI 0.47.4 + oneAPI runtime 2026.2.0</strong>。</p>
 <ul>
 <li>torch 与 provider 是<strong>精确匹配</strong>：torch 换 minor，provider 就会被<strong>明确拒绝</strong>（响亮失败、退回纯官方包，不会半残运行，但会明显变慢）。</li>
-<li><strong>kitchen 0.2.41 是下一个会变的锚</strong>：ComfyUI 的 master 分支已经 pin 到 <code>comfy-kitchen==0.2.42</code>（v0.46.4 及更早仍是 0.2.41）。等你升到 pin 0.2.42 的 ComfyUI，本包这份 0.2.41 provider 会被<strong>明确拒绝</strong>，届时需要换 0.2.42 版 provider（顺序：先让 ComfyUI 装好官方 0.2.42，再装 provider）。</li>
+<li><strong>下一个会变的锚是 <code>comfy-kitchen</code></strong>：本版已对齐到 <code>0.2.42</code>。再往后 ComfyUI 每抬一次 kitchen 的 pin，都要跟着重打一份 provider；<code>comfy-aimdo</code> 那一侧从 0.43.x 起就一直停在 <code>0.6.0</code>。</li>
 <li>oneAPI 那一层是<strong>硬 ABI 依赖</strong>（见 1.1），不是「建议升级」。</li>
-<li><code>comfy-mono-decode-xpu</code> <strong>不受任何 pin 约束</strong>，但也因此<strong>没有任何版本号可依</strong>（<code>version = 0.1.0</code> 从未变过）——它只能按 commit 对齐，见第 8 节。</li>
+<li><code>comfy-mono-decode-xpu</code> <strong>不受任何 pin 约束</strong>，但也因此<strong>没有任何版本号可依</strong>（<code>version = 0.1.0</code> 从未变过）——它只能按 commit 对齐，见第 7 节。</li>
 </ul>
 </blockquote>
 <hr />
@@ -315,14 +327,14 @@ ComfyUI-OmniXPU    = 接线方 —— 启动自动 patch 模型层；adapter 直
 <p>原理：显存贴满时，把不活跃的模型权重"换页"到系统内存（VBAR fault/驱逐），需要时再调回，避免 OOM。</p>
 <blockquote>
 <p>⚠️ <strong>20260912 起更换为 provider 架构</strong>：XPU 实现不再覆盖官方 <code>comfy_aimdo</code> 包，而是作为独立发行 <code>comfy-aimdo-xpu-runtime</code> 与官方包<strong>精确配对</strong>。好处是<strong>升级 ComfyUI 不再互相覆盖</strong>；代价是版本必须严格对齐（provider 内部写死了可接受的官方版本）。</p>
-<p>→ 安装方式、前置条件与排错见<a href="#6-comfy-aimdo-xpu-安装选装">第三部分第 6 节</a>。</p>
+<p>→ 安装方式、前置条件与排错见<a href="#5-comfy-aimdo-xpu-安装">第三部分第 5 节</a>。</p>
 </blockquote>
 <hr />
 <h2 id="_4">第三部分：安装</h2>
 <h3 id="0-ai">0. 不熟悉命令行？让 AI 助手帮你装</h3>
 <p>如果你不想手动执行命令、改配置文件，<strong>最简单的方式</strong>：</p>
 <blockquote>
-<p>把本文件夹（含本指南和全部安装包）直接交给一个 AI 助手（如 WorkBuddy / 其他支持读取本地文件的 agent），对它说：<strong>"请阅读《Intel GPU 的 ComfyUI 系统优化指南-20261130.md》，按我的显卡（A770 或 B 系列）帮我完成安装、配置和验证。"</strong></p>
+<p>把本文件夹（含本指南和全部安装包）直接交给一个 AI 助手（如 WorkBuddy / 其他支持读取本地文件的 agent），对它说：<strong>"请阅读《Intel GPU 的 ComfyUI 系统优化指南-20261208.md》，按我的显卡（A770 或 B 系列）帮我完成安装、配置和验证。"</strong></p>
 </blockquote>
 <p>AI 助手会替你完成以下全部工作：</p>
 <ul>
@@ -367,7 +379,7 @@ ComfyUI-OmniXPU    = 接线方 —— 启动自动 patch 模型层；adapter 直
 </tr>
 <tr>
 <td>ComfyUI</td>
-<td><strong>0.46.x</strong>（本版实测 0.46.3；pin 为 <code>comfy-kitchen==0.2.41</code> / <code>comfy-aimdo==0.6.0</code>）</td>
+<td><strong>0.47.x</strong>（本版实测 0.47.4；pin 为 <code>comfy-kitchen==0.2.42</code> / <code>comfy-aimdo==0.6.0</code>）</td>
 </tr>
 <tr>
 <td>显卡驱动</td>
@@ -479,7 +491,7 @@ SHA256: 8665F1DB1E9A5A82C1E2C6FF950FF8CA2A40C960592642F97EEA866E2EEFC2CD
 <tr>
 <td>文件 / 体积</td>
 <td><code>…+torch215.dg2.1-…whl</code>（112 条目 / 27,260,501 B）</td>
-<td><code>…+torch215.bmg-20261130.g6e05bcfa.oneapi262-…whl</code>（109 条目 / 28,652,979 B）</td>
+<td><code>…+torch215.bmg-20261208.g0ce67f37.oneapi262-…whl</code>（112 条目 / 28,846,485 B）</td>
 </tr>
 <tr>
 <td>源码树</td>
@@ -504,12 +516,12 @@ SHA256: 8665F1DB1E9A5A82C1E2C6FF950FF8CA2A40C960592642F97EEA866E2EEFC2CD
 <tr>
 <td>构建溯源</td>
 <td><strong>无</strong> <code>_build_info.py</code>，文件名也无 build tag</td>
-<td>有 <code>_build_info.py</code>，文件名带 <code>20261130.g6e05bcfa.oneapi262</code></td>
+<td>有 <code>_build_info.py</code>，文件名带 <code>20261208.g0ce67f37.oneapi262</code></td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p>⚠️ <strong>A770 少的那一项是 <code>supports_group_norm_stats3d</code></strong>：comfy-kitchen 0.2.41 里依赖这项能力的 3D group-norm VAE 提速会回落 eager（<strong>按能力门控推断，未在 A770 实机复测</strong>）。这是社区 fork 尚<strong>未跟进</strong>的算子，<strong>不是安装错误</strong>，等它出新版即可。</p>
+<p>⚠️ <strong>A770 少的那一项是 <code>supports_group_norm_stats3d</code></strong>：comfy-kitchen 0.2.42 里依赖这项能力的 3D group-norm VAE 提速会回落 eager（<strong>按能力门控推断，未在 A770 实机复测</strong>）。这是社区 fork 尚<strong>未跟进</strong>的算子，<strong>不是安装错误</strong>，等它出新版即可。</p>
 <p>📌 <strong>所以 2.2 里那条 <code>_build_info</code> 命令在 A770 上跑不了</strong>（文件不存在）。A770 查版本用：</p>
 </blockquote>
 <pre><code class="language-text">python -c &quot;import omni_xpu_kernel as o; print(o.__version__, o.__xpu_target__)&quot;
@@ -521,7 +533,7 @@ SHA256: 8665F1DB1E9A5A82C1E2C6FF950FF8CA2A40C960592642F97EEA866E2EEFC2CD
 <pre><code class="language-text">python -c &quot;import omni_xpu_kernel as o; n=[x for x in dir(o.kitchen) if x.startswith('supports_')]; print(len(n), '项; False:', [x for x in n if not getattr(o.kitchen,x)()] or '无')&quot;
 :: 应输出: 16 项; False: 无
 </code></pre>
-<p><strong>版本号提示</strong>：A770 线本版为 <strong><code>0.2.0b3+torch215.dg2</code></strong>（<code>dg2</code> 目标、<strong>无构建号</strong>），B 系列线为 <code>0.2.0b3+torch215.bmg</code>（<code>bmg</code> 目标、带 <code>20261130.g6e05bcfa.oneapi262</code>）——两条线<strong>后缀不同、独立发版、不保证同步</strong>。区分两条线<strong>看 <code>torchNNN</code> 与 <code>dg2</code>/<code>bmg</code> 后缀，不要看 <code>bN</code> 数字</strong>。<code>dg2</code> 目标另有 <code>a770</code> / <code>arc-a770</code> 别名。</p>
+<p><strong>版本号提示</strong>：A770 线本版为 <strong><code>0.2.0b3+torch215.dg2</code></strong>（<code>dg2</code> 目标、<strong>无构建号</strong>），B 系列线为 <code>0.2.0b4+torch215.bmg</code>（<code>bmg</code> 目标、带 <code>20261208.g0ce67f37.oneapi262</code>）——两条线<strong>后缀不同、独立发版、不保证同步</strong>。区分两条线<strong>看 <code>torchNNN</code> 与 <code>dg2</code>/<code>bmg</code> 后缀，不要看 <code>bN</code> 数字</strong>。<code>dg2</code> 目标另有 <code>a770</code> / <code>arc-a770</code> 别名。</p>
 <p><strong>一个容易踩的坑（缺 <code>pi_level_zero.dll</code>）</strong>：A770 的 wheel 在启动时导入 <code>sycl9.dll</code>、<code>dnnl.dll</code>、<code>torch_xpu.dll</code>、<code>c10_xpu.dll</code>。torch 的 XPU pip 包会自动拉齐 SYCL / Unified Runtime 全家（<code>intel-sycl-rt</code>、<code>intel-cmplr-lib-ur</code>…），<strong>但一个残缺的 oneAPI 安装如果缺 <code>pi_level_zero.dll</code>，<code>_C</code> 会加载失败</strong>。ComfyUI 便携版环境已满足这一条，<strong>不需要单独装 oneAPI</strong>。</p>
 <h4 id="22-b-bmg">2.2 B 系列显卡安装（官方支持，bmg）</h4>
 <blockquote>
@@ -531,32 +543,61 @@ SHA256: 8665F1DB1E9A5A82C1E2C6FF950FF8CA2A40C960592642F97EEA866E2EEFC2CD
 <ul>
 <li>安装文件（本包 <code>B系列(bmg)/</code> 目录）：</li>
 </ul>
-<pre><code>omni_xpu_kernel-0.2.0b3+torch215.bmg-20261130.g6e05bcfa.oneapi262-cp313-cp313-win_amd64.whl
-SHA256: 70978300E829371033555FCB3C1A73DFC60D6EF65731ED5B107A426DBA3343F3
-        28,652,979 B / 109 条目
-        （20261130 全量重编：torch 2.15.0+xpu / CUTE + BMG AOT / 含 #796 FP32 D72
-          vision attention / 内置 dnnl.dll 77 MB）
+<pre><code>omni_xpu_kernel-0.2.0b4+torch215.bmg-20261208.g0ce67f37.oneapi262-cp313-cp313-win_amd64.whl
+SHA256: D227E16E2D507E178CA2DFE853746ADC5D85868E25C7E7C390CCB393E822B25D
+        28,846,485 B / 112 条目
+        （20261208 全量重编：torch 2.15.0+xpu / CUTE + BMG AOT / 含 #804 na3d 与
+          #806 ConvRot W4A4 DPAS / 内置 dnnl.dll 77 MB）
 </code></pre>
 <ul>
 <li>安装方法：</li>
 </ul>
-<pre><code class="language-text">python -m pip install omni_xpu_kernel-0.2.0b3+torch215.bmg-20261130.g6e05bcfa.oneapi262-cp313-cp313-win_amd64.whl
+<pre><code class="language-text">python -m pip install omni_xpu_kernel-0.2.0b4+torch215.bmg-20261208.g0ce67f37.oneapi262-cp313-cp313-win_amd64.whl
 </code></pre>
-<p><strong>文件名里那串 <code>20261130.g6e05bcfa.oneapi262</code> 是什么？</strong></p>
-<p>它是 <strong>PEP 427 build tag</strong>，由维护者加的构建标记：<code>20261130</code> = 编译日期，<code>g6e05bcfa</code> = 源码 commit 前 8 位（= 含 #796 的那次提交）。加上它是因为<strong>上游长期不改版本号</strong>（一直是 <code>0.2.0b3</code>），不加标记的话每次重编的产物都同名、互相覆盖，事后分不清是哪次编的。</p>
+<p><strong>文件名里那串 <code>20261208.g0ce67f37.oneapi262</code> 是什么？</strong></p>
+<p>它是 <strong>PEP 427 build tag</strong>，由维护者加的构建标记：<code>20261208</code> = 编译日期，<code>g0ce67f37</code> = 源码 commit 前 8 位（= merge 上游 #806 之后的本地 merge commit）。加上它是因为<strong>上游长期不改版本号</strong>，不加标记的话每次重编的产物都同名、互相覆盖，事后分不清是哪次编的。</p>
 <blockquote>
-<p>✅ 它<strong>只影响文件名</strong>：<code>pip</code> 解析出的版本仍是 <code>0.2.0b3+torch215.bmg</code>，包内 <code>dist-info</code> 目录名不变，所以 6.3 的版本核对命令照常用。</p>
+<p>✅ 它<strong>只影响文件名</strong>：<code>pip</code> 解析出的版本仍是 <code>0.2.0b4+torch215.bmg</code>，包内 <code>dist-info</code> 目录名是 <code>omni_xpu_kernel-0.2.0b4+torch215.bmg.dist-info</code>，所以 6.3 的版本核对命令照常用。</p>
 </blockquote>
 <p><strong>装完后可以查这份产物是何时、用哪套工具链编的</strong>：</p>
 <pre><code class="language-text">python -c &quot;from omni_xpu_kernel._build_info import BUILD_INFO as B; print(B['build_tag'], B['torch_version'], B['onednn'])&quot;
-:: 应输出: 20261130.g6e05bcfa.oneapi262 2.15.0+xpu 2026.2
+:: 应输出: 20261208.g0ce67f37.oneapi262 2.15.0+xpu 2026.2
 </code></pre>
 <p><strong>装完核对能力位</strong>（应为 17 项全 True）：</p>
 <pre><code class="language-text">python -c &quot;import omni_xpu_kernel as o; n=[x for x in dir(o.kitchen) if x.startswith('supports_')]; print(len(n), '项; False:', [x for x in n if not getattr(o.kitchen,x)()] or '无')&quot;
 :: 应输出: 17 项; False: 无
 </code></pre>
 <blockquote>
-<p>⭐ <strong><code>supports_group_norm_stats3d</code> 在 20261031 版就已补齐，本版保持不变</strong> —— <code>supports_*</code> 仍为 17 项全 True。20261026 及更早的 kernel 缺这个符号，导致 comfy-kitchen 0.2.41 的 VAE 提速项一直走 eager 回退；本版继续带着它，这条链路不会再退回去。</p>
+<p>⭐ <strong><code>supports_group_norm_stats3d</code> 从 20261031 版起就在，本版继续保持</strong> —— <code>supports_*</code> 仍是 17 项全 True。20261026 及更早的 kernel 缺这个符号，会让 comfy-kitchen 的 VAE 提速项一直走 eager 回退。</p>
+</blockquote>
+<p><strong>本版内核多出来的两条算子（都默认不打扰你）</strong></p>
+<table>
+<thead>
+<tr>
+<th>新增算子</th>
+<th>干什么</th>
+<th>什么情况下才会触发</th>
+<th>对现有工作流的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>na3d</strong>（#804）</td>
+<td>NATTEN 语义的 <strong>3D 邻域注意力</strong>：窗口 <code>k_t×k_h×k_w</code> 内 softmax，causal 轴只看前序 token</td>
+<td><strong>只有 LTX 2.4 video VAE</strong> 的窗口注意力层会调它</td>
+<td>跑 LTX 2.4 才有收益；B580 / B60 / B50 需设 <code>OMNI_XPU_NA3D_SKU=bmg</code>（见下），其余工作流零变化</td>
+</tr>
+<tr>
+<td><strong>ConvRot W4A4 DPAS</strong>（#806）</td>
+<td>4bit 权重 × 4bit 激活的 ConvRot 线性层走 XMX DPAS</td>
+<td>只有在<strong>加载 W4A4 模型</strong>（4bit 权重 + 4bit 激活）时才进这条路径</td>
+<td>你现在的 INT8 / GGUF 模型<strong>完全不经过它</strong>，装了也没副作用</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>💡 <strong>na3d 的 SKU 门控（本版的本地补丁）</strong>：上游把 na3d 硬限在 <strong>B70</strong>（<code>get_device_id == kArcProB70</code>）。本地改成读环境变量 <code>OMNI_XPU_NA3D_SKU</code>：B70 恒开；其它 BMG 型号需放行，最省心的写法就是 <strong><code>set OMNI_XPU_NA3D_SKU=bmg</code></strong> —— 它在内核与 provider 里都是<strong>直接判定放行</strong>（与 <code>all</code> 等价），一次覆盖 B580 / B60 / B50 全部，换卡不用改。也可只放行自己那张：<code>b580</code> / <code>b60</code> / <code>b50</code> / <code>b70</code>，或逗号多选（如 <code>b580,b60</code>）；两边按同一张表解析（<code>0xE20B</code>→b580、<code>0xE211</code>/<code>0xE210</code>→b60、<code>0xE212</code>→b50、<code>0xE223</code>→b70）。B580 实测对拍 <strong>15/15</strong>（最大绝对误差 0.01562，BF16 容差内），吞吐比 eager <strong>快 11.8–21.2×</strong>。<strong>不设这个变量 = 与上游行为完全一致</strong>（B580 上 na3d 不派发）。⚠️ 它是读<strong>进程环境块</strong>的：在 python 里 <code>os.environ</code> 改了不会同步到内核，必须由启动 bat（或 shell）传入后起新进程才生效。</p>
+<p>💡 <strong>W4A4 的门控是架构级，不是 SKU 级</strong>：<code>kitchen_convrot_w4a4.cpp</code> 判的是 <code>arch == intel_gpu_bmg_g21 || arch == intel_gpu_bmg_g31</code>，所以 <strong>B580（0xE20B / <code>bmg_g21</code>）也放行</strong>——实测 <code>supports_convrot_w4a4_dpas(torch.device('xpu:0')) → True</code>。提交信息里的「B70 调参」只是计算块按 B70 量过，门控本身不挡 B580。⚠️ <strong>光有内核还不够</strong>：要让它真正生效，kitchen provider 必须是 <code>0.2.42</code>（见第三部分第 4 节），否则 <code>convrot_w4a4</code> 仍留在 disabled 列表里。</p>
 </blockquote>
 <h3 id="3-comfyui-omnixpu">3. ComfyUI-OmniXPU 安装</h3>
 <h4 id="31-a770">3.1 A770 用户</h4>
@@ -564,20 +605,20 @@ SHA256: 70978300E829371033555FCB3C1A73DFC60D6EF65731ED5B107A426DBA3343F3
 <p>🔄 <strong>A770 节点后续升级</strong>：从这个项目找更新包 → <a href="https://github.com/Blackwood416/ComfyUI-OmniXPU">https://github.com/Blackwood416/ComfyUI-OmniXPU</a></p>
 </blockquote>
 <p><strong>安装</strong></p>
-<p>解压<strong>本包 <code>A770(dg2)/</code> 目录</strong>的 <code>ComfyUI-OmniXPU.dg2-20261130.zip</code> 到 <code>ComfyUI\custom_nodes\</code>（解压后即得 <code>ComfyUI-OmniXPU</code> 文件夹）<br />
+<p>解压<strong>本包 <code>A770(dg2)/</code> 目录</strong>的 <code>ComfyUI-OmniXPU.dg2.7132bf3-20261208.zip</code> 到 <code>ComfyUI\custom_nodes\</code>（解压后即得 <code>ComfyUI-OmniXPU</code> 文件夹）<br />
 重启 ComfyUI 后自动加载（日志出现 <code>[OmniXPU]</code> 即成功）。</p>
-<pre><code>ComfyUI-OmniXPU.dg2-20261130.zip
-SHA256: 4B7947116356BB1FC5E66F9A426BE9E2F66D65061235217EC0E8704BD978778F
-        184,141 B / 74 个文件 / 35 个 Component / CRLF 0 个
+<pre><code>ComfyUI-OmniXPU.dg2.7132bf3-20261208.zip
+SHA256: 1A6229B206F59497471C61E51A79208E6CBC3B3310D0215C1BD58C5864CC90B7
+        189,433 B / 76 个文件 / 36 个 Component / CRLF 0 个
         （含 vendor/kitchen 内置厨房后端 + 自测脚本 + UPSTREAM_README.md）
 </code></pre>
 <p><strong>它自带厨房后端，不需要再装 kitchen provider</strong></p>
-<p>ComfyUI 0.46.x 的 <code>requirements.txt</code> 固定 <code>comfy-kitchen==0.2.41</code>，而<strong>官方 PyPI 包不含 XPU 后端</strong>（只有 <code>ascend</code> / <code>cuda</code> / <code>eager</code> / <code>hip</code> / <code>triton</code>）。这份插件在 <code>vendor/kitchen/</code> 里内置了同一套后端（钉 <code>xiangyuT/comfy-kitchen-xpu@3a5728c</code>），<strong>插件 import 时</strong>把官方包缺的那 5 组模块 graft 进 <code>comfy_kitchen</code>，并把 <code>xpu</code> 提到 registry 分发优先级第一位：</p>
-<pre><code class="language-text">[OmniXPU] Kitchen XPU backend grafted onto comfy-kitchen 0.2.41: 14 modules, … capabilities
+<p>ComfyUI 0.47.x 的 <code>requirements.txt</code> 固定 <code>comfy-kitchen==0.2.42</code>，而<strong>官方 PyPI 包不含 XPU 后端</strong>（只有 <code>ascend</code> / <code>cuda</code> / <code>eager</code> / <code>hip</code> / <code>triton</code>）。这份插件在 <code>vendor/kitchen/</code> 里内置了同一套后端（钉 <code>xiangyuT/comfy-kitchen-xpu@3a5728c</code>），<strong>插件 import 时</strong>把官方包缺的那 5 组模块 graft 进 <code>comfy_kitchen</code>，并把 <code>xpu</code> 提到 registry 分发优先级第一位：</p>
+<pre><code class="language-text">[OmniXPU] Kitchen XPU backend grafted onto comfy-kitchen 0.2.42: 14 modules, … capabilities
 [OmniXPU] Kitchen backend priority: ['xpu', 'ascend', 'cuda', 'triton', 'eager']
 </code></pre>
 <blockquote>
-<p>📌 <strong>官方 0.2.41 上 graft 依然会打</strong>：插件里的门槛是 <code>patches/kitchen_backend.py</code> 的 <code>REQUIRED_KITCHEN = (0, 2, 40)</code>，<code>0.2.41 &gt;= 0.2.40</code> 成立（已读插件源码核对）。它做的是「官方包缺哪几个模块就补哪几个」，与具体版本号无关。</p>
+<p>📌 <strong>官方 0.2.42 上 graft 依然会打</strong>：插件里的门槛是 <code>patches/kitchen_backend.py</code> 的 <code>REQUIRED_KITCHEN = (0, 2, 40)</code>，<code>0.2.42 &gt;= 0.2.40</code> 成立（已读插件源码核对）。它做的是「官方包缺哪几个模块就补哪几个」，与具体版本号无关。</p>
 </blockquote>
 <table>
 <thead>
@@ -592,7 +633,7 @@ SHA256: 4B7947116356BB1FC5E66F9A426BE9E2F66D65061235217EC0E8704BD978778F
 <td>走 vendor graft，两组件（内核 + 插件）即可</td>
 </tr>
 <tr>
-<td>装了 <code>comfy_kitchen_xpu_runtime-0.2.41</code></td>
+<td>装了 <code>comfy_kitchen_xpu_runtime-0.2.42</code></td>
 <td>graft 检测到已有 xpu 后端 → <strong>自动跳过</strong>，改走正式 provider 分发层（两者不打架）</td>
 </tr>
 <tr>
@@ -620,7 +661,7 @@ set UR_L0_USE_IMMEDIATE_COMMANDLISTS=1
 ::    仅建议 D128 长序列 / H3 类负载开启（实测判据见下方表格）
 :: set OMNI_ATTN_BACKEND=esimd
 </code></pre>
-<p>再给 <code>python main.py</code> 那行加上 aimdo 开关（可选，见第三部分第 6 节）：</p>
+<p>再给 <code>python main.py</code> 那行加上 aimdo 开关（可选，见第三部分第 5 节）：</p>
 <pre><code class="language-text">python main.py --enable-dynamic-vram ...
 </code></pre>
 <blockquote>
@@ -666,189 +707,64 @@ set UR_L0_USE_IMMEDIATE_COMMANDLISTS=1
 <p>🔄 <strong>B 系列节点后续升级</strong>：官方节点来自 llm-scaler-omni 项目 → <a href="https://github.com/intel/llm-scaler/tree/main/omni/ComfyUI-OmniXPU">https://github.com/intel/llm-scaler/tree/main/omni/ComfyUI-OmniXPU</a></p>
 </blockquote>
 <p><strong>安装</strong></p>
-<p>解压<strong>本包 <code>B系列(bmg)/</code> 目录</strong>的 <code>ComfyUI-OmniXPU.bmg-20261130.zip</code> 到 <code>ComfyUI\custom_nodes\</code>（解压后即得 <code>ComfyUI-OmniXPU</code> 文件夹）<br />
+<p>解压<strong>本包 <code>B系列(bmg)/</code> 目录</strong>的 <code>ComfyUI-OmniXPU.bmg-20261208.zip</code> 到 <code>ComfyUI\custom_nodes\</code>（解压后即得 <code>ComfyUI-OmniXPU</code> 文件夹）<br />
 重启 ComfyUI 后自动加载（日志出现 <code>[OmniXPU]</code> 即成功）。</p>
 <p><strong>B 系列启动文件（bat）相关设置</strong></p>
 <p>在启动 bat 的 <code>python main.py ...</code> 之前加入环境变量（<strong>按你的显卡选一组</strong>）：</p>
 <pre><code class="language-text">:: OMNIXPU加速相关（B系列 / bmg）
-set OMNIXPU_ENABLE=1
-set OMNIXPU_DEBUG=0
+::   OMNIXPU_ENABLE / OMNIXPU_DEBUG 不用写——适配器默认全开，写 =1 是空操作
 
-:: 注意力后端：默认 CUTE FMHA（b2 内核起支持，长序列自注意力更快，
+:: 注意力后端：默认 CUTE FMHA（长序列自注意力更快，
 ::   d128/H3/Wan 形状自动命中，其余自动回退 torch SDPA）
 set OMNI_ATTN_BACKEND=cute
+
+:: na3d（3D 邻域注意力）的 SKU 解锁：只有 LTX 2.4 的 video VAE 用得上。
+::   bmg = 所有 BMG 型号放行（与 all 等价，内核和 provider 都是直接判过）。
+::   只放行自己那张卡可改写成 b580 / b60 / b50 / b70，或逗号多选。
+::   不写 = 只有 Arc Pro B70 派发（B70 恒开，写不写都一样）。
+::   不跑 LTX 2.4 就当它不存在。
+set OMNI_XPU_NA3D_SKU=bmg
 
 :: 手动强制回退 PyTorch SDPA（仅故障排查 / A/B 对比 / 低版本内核时用）：
 :: set OMNI_ATTN_BACKEND=torch
 </code></pre>
+<blockquote>
+<p>📌 <strong>na3d 的开关是给 LTX 2.4 用户的</strong>：<code>OMNI_XPU_NA3D_SKU</code> 只影响那一条算子的资格判定，不跑 LTX 2.4 的 video VAE 时写了也不会被调用，<strong>不带来任何副作用</strong>。另外：它读的是<strong>进程环境块</strong>，在 python 里 <code>os.environ</code> 改了不会同步到内核，必须由启动 bat 传入后起新进程才生效。</p>
+<p>⚠️ <strong>别顺手打开 <code>OMNI_XPU_B580_POLICY_CANDIDATE</code></strong>：它是内核侧的一个实验开关，要求物理 SKU 真的是 <code>b580</code>（<code>bmg_device_policy.h:185</code> 硬校验）。写在 <strong>B70</strong> 上会直接抛 <code>runtime_error</code>，被 <code>attention.py</code> catch 掉后<strong>该 contract 本进程全禁、VAE 静默退回 PyTorch</strong>——不崩，但你会以为“加速没效”。<strong>默认不写</strong>；确认自己是 B580 且正在做 A/B 时才考虑。</p>
+</blockquote>
 <h4 id="33-bat">3.3 通用启动文件思路（可选）：bat 自动判定显卡，走对应分支</h4>
 <p>上面 A770 与 B 系列是两套手动变量（B 系列 <code>cute</code>；A770 默认 <code>torch</code>、要提速再开 <code>esimd</code>），分享或换机时容易配错。更省心的做法是把它合并成<strong>一份通用启动 bat</strong>：启动开头先检测显卡型号，按结果自动设置对应的一组变量，一套文件通吃：</p>
 <ul>
 <li><strong>判定方式</strong>：bat 里调 PowerShell 读显卡型号（WMI <code>Win32_VideoController</code>），按名称特征分流——<code>Arc B5xx</code>（如 B580）→ <strong>bmg</strong>；<code>Arc A3xx–A7xx</code>（如 A770）→ <strong>dg2</strong>；两者都不匹配（核显 / 其他 / 未知）→ <strong>兜底</strong>。</li>
-<li><strong>各分支动作</strong>：bmg → 设上面 B 系列那组（<code>OMNI_ATTN_BACKEND=cute</code> 等）；dg2 → 设 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS=1</code>（ESIMD 按需再开）；兜底 → 保留 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS=1</code>（无 Level Zero 设备时被忽略，无副作用）、<strong>不设</strong> <code>OMNI_ATTN_BACKEND</code>（即保持默认 torch SDPA、不打 attention 补丁，最保守、不会出错）。</li>
+<li><strong>各分支动作</strong>：bmg → 设上面 B 系列那组（<code>OMNI_ATTN_BACKEND=cute</code>，并设 <code>OMNI_XPU_NA3D_SKU=bmg</code>）；dg2 → 设 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS=1</code>（ESIMD 按需再开）；兜底 → 保留 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS=1</code>（无 Level Zero 设备时被忽略，无副作用）、<strong>不设</strong> <code>OMNI_ATTN_BACKEND</code>（即保持默认 torch SDPA、不打 attention 补丁，最保守、不会出错）。</li>
 <li><strong>效果</strong>：A770 / B 系列 / 其他显卡用户拿到同一份 bat 都能直接跑，无需手工改型号；检测不到时自动走兜底而不是报错；想固定某档也可手动指定、跳过检测。</li>
 <li>提示：完整实现代码段较长，需要时可按此思路自行扩展启动 bat（或参考维护者发布的示例 bat 中的 GPU 分支段）。</li>
 </ul>
-<h3 id="4-comfyui-model-sparse-attention-b">4. ComfyUI 原生稀疏注意力（Model Sparse Attention，选装，<strong>仅 B 系列用户</strong>）</h3>
-<blockquote>
-<p>⚠️ <strong>本版起不再提供 <code>ComfyUI-SolAttn</code> 插件包。</strong> ComfyUI 0.35.0+ 已<strong>内置</strong>稀疏注意力节点；上游（intel/llm-scaler）已把旧的 <code>ComfyUI-SolAttn_xpu</code> 自定义节点与 <strong>Patch Sol-Attn</strong> 工作流入口<strong>标记为 deprecated</strong>。</p>
-<p>分工是：<strong>ComfyUI 拥有节点、模型 patch、稀疏选择与 MiniMax-H3 布局</strong>；ComfyUI-OmniXPU 让合格的 XPU 调用得以进入；Kitchen 负责分发；<code>omni_xpu_kernel</code> 提供原生算子。<strong>不再需要</strong>独立 Sol 节点、Triton 安装，或 <code>SOL_ATTN_XPU_EXPERIMENTAL=1</code> 开关。</p>
-<p>⚠️ <strong>仅限 B 系列（BMG）</strong>：底层仍是内核的 <code>cute.sol_attn</code> 算子，<strong>A770（DG2）不支持</strong>（A770 用户请跳过本小节）。</p>
-</blockquote>
-<p><strong>稀疏注意力是什么</strong>：训练无关的稀疏注意力——只计算部分 token 对，加速<strong>长序列</strong>自注意力（高分辨率生图 / 长视频 / H3 等）。不匹配的注意力形状自动回退 dense（安全）。</p>
-<h4 id="41">4.1 用哪个节点、怎么接线</h4>
-<p>在节点搜索里找 <strong>Model Sparse Attention</strong>（分类 <strong>model/patch</strong>，API class ID <code>BlockSparseAttention</code>）。</p>
-<ol>
-<li>从模型自带的维护模板起步，加载匹配的 diffusion model / text encoder / VAE。</li>
-<li><strong>先</strong>接模型 LoRA 与采样 / shift 节点。</li>
-<li><strong>再</strong>加 <strong>Model Sparse Attention</strong>，把它的 <code>model</code> 输出接到 sampler / guider 的模型输入。</li>
-<li>选定 method 并<strong>显式设置参数</strong>；模板原有的 conditioning / latent / 输出连线保持不动。</li>
-</ol>
-<p>MiniMax-H3 的模型路径：</p>
-<pre><code class="language-text">Model loader → 可选模型 LoRA → MiniMaxH3SigmaShift
-             → Model Sparse Attention → guider/sampler
-</code></pre>
-<blockquote>
-<p>稀疏节点是<strong>按传入模型的采样配置</strong>换算 start/end 百分比的，所以 <strong>shift 必须在稀疏节点之前</strong>。要跑 dense 对照，就把稀疏节点旁路掉、把未 patch 的模型直接接给 guider/sampler（用基座模型的 dense 配方比对；在 VSA 权重上关掉稀疏节点同时也会去掉它学到的 coarse 分支）。</p>
-</blockquote>
-<h4 id="42">4.2 三种方法的配方（完整配方，不是可互换的内核开关）</h4>
-<p>以下为 MiniMax-H3 在 864×480 与 1344×768、5 秒输入上验证过的起始配置：</p>
-<table>
-<thead>
-<tr>
-<th>设置</th>
-<th>SOL</th>
-<th>SLA</th>
-<th>VSA</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>UI <code>method</code> / API <code>selection</code></td>
-<td><code>sol-attn</code></td>
-<td><code>sla</code></td>
-<td><code>vsa</code></td>
-</tr>
-<tr>
-<td>模型</td>
-<td>MiniMax-H3 基座</td>
-<td>基座 + 匹配的 Turbo-SLA LoRA（strength 1.0）</td>
-<td>匹配的 FastH3 VSA checkpoint（含 learned coarse gates）</td>
-</tr>
-<tr>
-<td>步数</td>
-<td>20</td>
-<td>4</td>
-<td>4</td>
-</tr>
-<tr>
-<td>采样器 / 调度器</td>
-<td><code>res_multistep</code> / <code>simple</code></td>
-<td><code>euler</code> / <code>simple</code></td>
-<td><code>euler</code> / <code>simple</code></td>
-</tr>
-<tr>
-<td>引导</td>
-<td><code>BasicGuider</code>（单条件）</td>
-<td><code>BasicGuider</code>（单条件）</td>
-<td><code>BasicGuider</code>（单条件）</td>
-</tr>
-<tr>
-<td>视频 / 音频 shift</td>
-<td>12 / 3</td>
-<td>6 / 3</td>
-<td>12 / 3</td>
-</tr>
-<tr>
-<td>选择参数</td>
-<td><code>tau=1.3</code></td>
-<td><code>keep_percent=15.0</code></td>
-<td><code>keep_percent=10.0</code></td>
-</tr>
-<tr>
-<td><code>start_percent</code> / <code>end_percent</code></td>
-<td>0.2 / 1.0</td>
-<td>0.0 / 1.0</td>
-<td>0.0 / 1.0</td>
-</tr>
-<tr>
-<td><code>extra_tokens</code></td>
-<td>256</td>
-<td>256</td>
-<td>0</td>
-</tr>
-<tr>
-<td><code>sink_conditioning</code></td>
-<td><code>exact_kv_and_rows</code></td>
-<td><code>exact_kv_and_rows</code></td>
-<td>VSA 原生前缀处理</td>
-</tr>
-<tr>
-<td><code>min_tokens</code></td>
-<td>12288</td>
-<td>12288</td>
-<td>12288</td>
-</tr>
-<tr>
-<td><code>dense_blocks</code></td>
-<td>空</td>
-<td>空</td>
-<td>空</td>
-</tr>
-</tbody>
-</table>
-<p><strong>权重怎么选</strong></p>
-<ul>
-<li><strong>SOL</strong>：自适应阈值、<strong>无需稀疏训练</strong>。<code>tau</code> 越大越稀疏，但它是阈值<strong>不是精确保留比例</strong>。</li>
-<li><strong>SLA</strong>：必须配<strong>为它训练过的权重</strong>——<code>minimax_h3_fl2v_turbo_4step_v0.1_768p_sla_comfyui_bf16.safetensors</code>（放 <code>models/loras</code>）+ <code>minimax_h3_fl2va_pruned_int8_convrot.safetensors</code>。</li>
-<li><strong>VSA</strong>：必须配<strong>匹配的 FastH3 checkpoint</strong>（含 <code>to_gate_compress</code> 层；<strong>只报 missing-gate 警告 ≠ 配置成功</strong>）。实测的 INT8 转换件：<code>minimax_h3_fastvideo_vsa_datafree_1300step_4step_int8_convrot.safetensors</code>，放 <code>models/diffusion_models</code>。</li>
-<li>⚠️ <strong>不要</strong>在任意 dense 权重上选 SLA / VSA 只为压步数。</li>
-</ul>
-<p><strong>参数含义与易错点</strong></p>
-<ul>
-<li><code>keep_percent</code> 单位是<strong>百分比</strong>：15% 要写 <code>15.0</code>，不是 <code>0.15</code>。</li>
-<li>VSA 用 4×4×4 视频立方体、<strong>忽略 <code>extra_tokens</code></strong>（保持 0）；它的原生前缀处理与 sink 选择器相互独立。</li>
-<li>SOL / SLA 的音视频配方保持 <code>sink_conditioning=exact_kv_and_rows</code>。</li>
-<li>序列长度由<strong>实际输入</strong>推导；<strong>短于 <code>min_tokens</code>、被排除的 block、以及稀疏窗口外的步，仍然走 dense</strong>（这是预期行为，不是没生效）。</li>
-<li>节点默认窗口从 0.2 起、默认 SLA keep 是 10% —— 上面训练过的配方要显式设成表里的值。</li>
-</ul>
-<h4 id="43-4">4.3 从旧工作流迁移（4 步）</h4>
-<ol>
-<li>先<strong>备份</strong>原工作流；把 <strong>Patch Sol-Attn</strong> 换成 <strong>Model Sparse Attention</strong>，按 4.1 重连模型路径。⚠️ 旧节点 ID 与保存的 widget 列表<strong>不自动兼容</strong>。</li>
-<li>老 SOL 配方选 <code>method=sol-attn</code>，逐项复核 <code>tau</code> / 稀疏窗口 / <code>min_tokens</code> / sinks / augmentation。⚠️ <strong>不要</strong>搬运旧的 CUDA 向 widget（<code>int8_qk</code>、<code>use_tma</code>）——原生后端自己选实现。<strong>输出不承诺等价。</strong></li>
-<li>迁移完把旧插件<strong>移出</strong> <code>custom_nodes</code>（备份放到该目录之外），并<strong>删掉</strong>启动 bat 里遗留的 <code>SOL_ATTN</code> / <code>SOL_ATTN_XPU_EXPERIMENTAL</code> 设置。</li>
-<li>重启 ComfyUI，用迁移后的工作流实跑一段验证。</li>
-</ol>
-<h4 id="44">4.4 确认稀疏真的在跑</h4>
-<ul>
-<li><code>OMNIXPU_ENABLE</code> 与 <code>OMNIXPU_SPARSE_ATTENTION</code> 保持开启（<strong>两个默认都开</strong>）；<strong>OmniXPU Status</strong> 节点应报 <code>sparse_attention_adapter</code> applied。注意把 <code>OMNIXPU_SPARSE_ATTENTION=0</code> 只是关掉 XPU 资格适配器，<strong>它不是一个方法选择器</strong>。</li>
-<li>首次运行把稀疏节点的 <code>verbose</code> 打开，去 <code>BlockSparseAttention</code> 日志里看究竟是"稀疏执行"还是"为何仍是 dense"；<strong>窗口外的 dense 调用是预期</strong>。</li>
-<li>节点找不到 → 查 ComfyUI 版本与内置节点 import 日志；adapter 被 skipped → 查配套的 Kitchen provider 与原生稀疏 API 是否完整（上游资格契约若再变，可能还要更新 adapter）。</li>
-<li>⚠️ <strong>只看节点导入成功不算数</strong>——要整段输出画面连贯、尺寸 / 时长符合预期、音频可用，才算过。</li>
-</ul>
-<blockquote>
-<p>📄 上游权威说明：<code>omni/docs/SPARSE_ATTENTION.md</code>（llm-scaler 仓库内）。</p>
-</blockquote>
-<h3 id="5-comfyui-kitchen-xpu-provider">5. ComfyUI Kitchen XPU 安装（选装；provider 架构）</h3>
+<h3 id="4-comfyui-kitchen-xpu-b-provider">4. ComfyUI Kitchen XPU 安装（仅 B 系列用户；provider 架构）</h3>
 <blockquote>
 <p>🔄 <strong>后续升级</strong>：从这个项目找更新包 → https://github.com/xiangyuT/comfy-kitchen-xpu</p>
 <p>⚠️ <strong>provider 架构说明</strong>：kitchen 走 <strong>xiangyuT provider 架构</strong>——官方 <code>comfy-kitchen</code> 由 ComfyUI <code>requirements.txt</code> 自动安装（官方 PyPI 版，不含 xpu 后端），XPU 实现打包为独立 <strong>provider 发行 <code>comfy_kitchen_xpu_runtime</code></strong>，由 ComfyUI-OmniXPU 启动时（prestartup）按契约路由激活。<strong>不再互相覆盖，与 ComfyUI 依赖管理兼容</strong>。</p>
-<p>⚠️ <strong>本版为 0.2.41，必须配 ComfyUI 0.46.x</strong>：ComfyUI 的 <code>requirements.txt</code> 固定官方 <code>comfy-kitchen==0.2.41</code>，provider 内部写死了可接受的版本（<code>compatible_versions: ["0.2.41"]</code>）。<strong>三方必须同时对齐</strong>：ComfyUI 的 pin ↔ 官方包版本 ↔ provider 锚。若你的 ComfyUI 不是 0.46.x（官方包不是 0.2.41），请勿使用本 provider，否则会在启动日志看到 <code>compatible_versions</code> 不匹配的拒绝提示（见第四部分）。</p>
+<p>⚠️ <strong>本版为 0.2.42，必须配 ComfyUI 0.47.x</strong>：ComfyUI 的 <code>requirements.txt</code> 固定官方 <code>comfy-kitchen==0.2.42</code>，provider 内部写死了可接受的版本（<code>compatible_versions: ["0.2.42"]</code>）。<strong>三方必须同时对齐</strong>：ComfyUI 的 pin ↔ 官方包版本 ↔ provider 锚。若你的 ComfyUI 不是 0.47.x（官方包不是 0.2.42），请勿使用本 provider，否则会在启动日志看到 <code>compatible_versions</code> 不匹配的拒绝提示（见第四部分）。</p>
 <p>kitchen <strong>不分显卡系列</strong>：provider wheel 本版位于 <strong><code>B系列(bmg)/</code></strong>（<strong>本版起从包根目录移入</strong>），manifest 里 <code>xpu_targets: ["bmg", "dg2"]</code>，两种架构都认——所以 <strong>A770 也能装同一份</strong>（<code>A770(dg2)/</code> 里没有单独的 kitchen 包）。但 A770 <strong>默认不需要</strong>它，见下一条；官方 comfy-kitchen 由 ComfyUI 自动装好，无需手动处理。</p>
-<p>💡 <strong>A770 说明：不必装这个 provider</strong>。A770 的插件（<code>ComfyUI-OmniXPU.dg2-20261130.zip</code>）已经把同一套 XPU 后端<strong>内置在 <code>vendor/kitchen/</code></strong>（钉 <code>xiangyuT/comfy-kitchen-xpu@3a5728c</code>），插件 import 时 graft 进官方 <code>comfy_kitchen</code> 并把 <code>xpu</code> 提到分发优先级第一位（见 3.1）。装了本 provider 也不会冲突：graft 检测到已有 xpu 后端后<strong>自动跳过自己</strong>，改走正式分发层。所以对 A770 而言，<strong>provider 是可选项</strong>——先用插件自带的，发现版本跟不上了再换 provider。</p>
+<p>💡 <strong>A770 说明：不必装这个 provider</strong>。A770 的插件（<code>ComfyUI-OmniXPU.dg2.7132bf3-20261208.zip</code>）已经把同一套 XPU 后端<strong>内置在 <code>vendor/kitchen/</code></strong>（钉 <code>xiangyuT/comfy-kitchen-xpu@3a5728c</code>），插件 import 时 graft 进官方 <code>comfy_kitchen</code> 并把 <code>xpu</code> 提到分发优先级第一位（见 3.1）。装了本 provider 也不会冲突：graft 检测到已有 xpu 后端后<strong>自动跳过自己</strong>，改走正式分发层。所以对 A770 而言，<strong>provider 是可选项</strong>——先用插件自带的，发现版本跟不上了再换 provider。</p>
 </blockquote>
 <p><strong>安装方法（装 provider wheel）</strong></p>
-<pre><code class="language-text">python -m pip install comfy_kitchen_xpu_runtime-0.2.41-20261111.oneapi262-py3-none-any.whl
+<pre><code class="language-text">python -m pip install comfy_kitchen_xpu_runtime-0.2.42-20261208.oneapi262-py3-none-any.whl
 </code></pre>
-<p><strong>生效前提</strong>：ComfyUI-OmniXPU 为 20261130 版（含 <code>runtime_bootstrap.py</code>，本包已带）+ 官方 comfy-kitchen 0.2.41（ComfyUI 0.46.x 自动装好）；安装后 <strong>重启 ComfyUI</strong>，启动日志出现 provider active（bootstrap 路由）即生效。</p>
+<p><strong>生效前提</strong>：ComfyUI-OmniXPU 为 20261208 版（含 <code>runtime_bootstrap.py</code>，本包已带）+ 官方 comfy-kitchen 0.2.42（ComfyUI 0.47.x 自动装好）；安装后 <strong>重启 ComfyUI</strong>，启动日志出现 provider active（bootstrap 路由）即生效。</p>
 <blockquote>
-<p>🔄 <strong>上一次打包（20261111，对齐 ComfyUI 0.45.2）；本版沿用同一份，未重打</strong>：fork revision <code>3b476408</code> → <strong><code>bf4392731fd6f1c602488834a0fd9e8051405093</code></strong>（merge 上游 kitchen <strong>0.2.41</strong>，零冲突），对应官方 <code>comfy-kitchen 0.2.41</code>；<code>torch_version</code> 仍是 <strong><code>2.15.0+xpu</code></strong>；<code>xpu_targets</code> 仍为 <strong><code>["bmg", "dg2"]</code></strong>（架构无关的纯 Python 包）。</p>
-<p>📌 <strong>0.2.41 在 XPU 侧只改了一个文件</strong>：<code>backends/xpu/w4a8_int8.py</code>（+33 / −5）。内容是给 <strong>W4A8（INT4 权重）decode 的 1–8 行小批量</strong>加一条预量化快路径 —— 满足条件时不再先把 INT4 反量化成 INT8 权重，而是直接调 <code>_int8.w4a8_linear_prequantized(...)</code>。⚠️ <strong>它现在会硬性校验 kernel 是否导出这个符号</strong>：缺 <code>supports_w4a8_linear_prequantized()</code> 或返回 False 时<strong>直接抛 <code>RuntimeError</code></strong>（不是静默回退）。本版 kernel <code>0.2.0b3+torch215.bmg-20261111</code> 已导出该符号（实测 <code>supports_w4a8_linear_prequantized() → True</code>），两边配套、不会触发；但顺序要求更硬了 —— <strong>必须先装本版 kernel wheel，再装本 provider</strong>（provider 的 decode/stats 路由同样仍依赖 kernel 新暴露的算子，含 <code>group_norm_stats3d</code>）。</p>
-<p>💡 kitchen provider 起，<code>sol_attn</code>（内核 CUTE sidecar）也纳入 kitchen 分发——即 ComfyUI <strong>原生</strong> Model Sparse Attention 的 <code>sol-attn</code> 方法可以在 kitchen 这一层被调度（见第 4 节）。</p>
+<p>🔄 <strong>本版重打了</strong>：fork revision <code>bf4392731fd6</code> → <strong><code>8c867d59d58b60bb2234b72ffb80b38ac571833e</code></strong>（merge 上游 kitchen <strong>0.2.42</strong> 的 #22 <code>f0c819d</code>，零冲突），对应官方 <code>comfy-kitchen 0.2.42</code>；构建标记 <strong><code>20261208.oneapi262</code></strong>；<code>torch_version</code> 仍是 <strong><code>2.15.0+xpu</code></strong>；<code>xpu_targets</code> 仍为 <strong><code>["bmg", "dg2"]</code></strong>（架构无关的纯 Python 包）；<strong>208,213 B / 71 条目 / vendored 63 个文件</strong>。</p>
+<p>📌 <strong>0.2.42 在 XPU 侧只动了两个文件</strong>（包内实读对比上一版）：<code>backends/xpu/convrot_w4a4.py</code>（4,287 → <strong>5,060 B</strong>）与 <code>backends/xpu/__init__.py</code>（56,895 → <strong>61,046 B</strong>）。两件事：</p>
+<ol>
+<li><strong>W4A4 派发补齐</strong>：新增 <code>supports_convrot_w4a4_dpas(device)</code> / <code>try_convrot_w4a4_dpas(...)</code> 探测；<code>convrot_w4a4</code> 的函数组由「两个能力位都真才导入」改成<strong>无条件导入</strong>。配合内核 #806，<code>convrot_w4a4</code> 才会真正从 ComfyUI 的 disabled 量化格式列表里消失。</li>
+<li><strong>na3d 也跟上了</strong>：<code>__init__.py</code> 里镜像了内核的 SKU 判定（<code>_na3d_sku_unlocked</code> / <code>_na3d_sku_rule</code>，读同一个 <code>OMNI_XPU_NA3D_SKU</code>）。<strong>只装内核、不装这份 provider 的话，kitchen 这一层压根没有 na3d 能力项</strong>。</li>
+</ol>
+<p>⚠️ <strong>顺序要求更硬了</strong>：这份 provider 与<strong>本版内核</strong>（<code>0.2.0b4+torch215.bmg-20261208.g0ce67f37.oneapi262</code>）配套——它依赖内核新导出的 <code>supports_convrot_w4a4_dpas</code> / <code>try_convrot_w4a4_dpas</code> / <code>na3d</code>，以及此前就有的 <code>supports_w4a8_linear_prequantized</code>（W4A8 小批量预量化快路径；缺符号时<strong>直接抛 <code>RuntimeError</code></strong>，不是静默回退）。<strong>先装内核 wheel，再装本 provider。</strong></p>
+<p>💡 kitchen provider 起，<code>sol_attn</code>（内核 CUTE sidecar）也纳入 kitchen 分发——即 ComfyUI <strong>原生</strong> Model Sparse Attention 的 <code>sol-attn</code> 方法可以在 kitchen 这一层被调度。</p>
 </blockquote>
 <p><strong>ComfyUI 内核升级后还会失效吗？——不会自动跟随，但也不会崩</strong></p>
 <p>provider 架构下官方版与 XPU provider 各司其职，升级 ComfyUI 内核<strong>不会</strong>把 provider 冲掉；但 ComfyUI 抬高了 <code>comfy-kitchen</code> 的 pin 时，<strong>版本三角会被打破</strong>：provider 的版本锚不匹配 → 启动日志打印明确拒绝 → <strong>XPU 路由回落 PyTorch 慢路径（不崩，只是变慢）</strong>。此时需要安装与新官方包版本对齐的新 provider（联系包提供者）。</p>
-<p><strong>若升级后发现 xpu 路由未生效</strong>：确认 provider 已装（<code>pip show comfy-kitchen-xpu-runtime</code>）+ 官方包版本与 provider 锚一致（0.2.41）+ OmniXPU 为 20261111 版 + 重启 ComfyUI。</p>
+<p><strong>若升级后发现 xpu 路由未生效</strong>：确认 provider 已装（<code>pip show comfy-kitchen-xpu-runtime</code>）+ 官方包版本与 provider 锚一致（0.2.42）+ OmniXPU 为 20261208 版 + 重启 ComfyUI。</p>
 <p><strong>不安装 ComfyUI Kitchen XPU 的损失</strong></p>
 <table>
 <thead>
@@ -877,22 +793,22 @@ set OMNI_ATTN_BACKEND=cute
 </tbody>
 </table>
 <p><strong>结论</strong>：只跑 FP16/FP8 模型可不装；<strong>跑 GGUF 量化模型收益最大</strong>（~37%），但需接受"每次内核升级要重新合并/patch/安装"的维护成本——收益与成本请自行权衡。</p>
-<h3 id="6-comfy-aimdo-xpu">6. comfy-aimdo XPU 安装（选装）</h3>
+<h3 id="5-comfy-aimdo-xpu">5. comfy-aimdo XPU 安装</h3>
 <blockquote>
 <p>🔄 <strong>A770（DG2）后续升级</strong>：从这个项目找更新包 → https://github.com/Blackwood416/comfy-aimdo-xpu</p>
 <p>🔄 <strong>B 系列（BMG）后续升级</strong>：从这个项目找更新包 → https://github.com/xiangyuT/comfy-aimdo-xpu/</p>
 <p>⚠️ <strong>20260912 起改用 provider 架构</strong>：<strong>不再</strong>用 <code>deploy.bat</code> 覆盖官方 <code>comfy_aimdo</code> 包——XPU 实现改为独立发行 <strong><code>comfy-aimdo-xpu-runtime</code></strong>，与官方 <code>comfy-aimdo</code> <strong>精确配对、各司其职</strong>：官方包由 pip 管理，XPU provider 常驻 <code>site-packages</code>，<strong>互不覆盖</strong>。旧的"解压 zip + 双击 deploy.bat"装法作废。</p>
-<p>⚠️ <strong>本版两线都有</strong>：B 系列（bmg）与 A770（dg2）各一份，<strong>按显卡装对应那份</strong>。A770 那份的 <code>torch_version</code> 同样是 <strong><code>2.15.0+xpu</code></strong>、锚接受五值（含 <code>0.6.0</code>）→ 与 ComfyUI 0.46.x 的 <code>comfy-aimdo==0.6.0</code> 也能命中。⚠️ 20261026 版那份 <code>0.5.6+xpu.1.gf39fb01</code> 是 <strong>torch 2.14 栈</strong>，本版环境（2.15）<strong>不能</strong>再用。</p>
-<p>🔄 <strong>B 系列那份（20261111 版起沿用至今，本版未变）</strong>：版本号与锚均为 <strong><code>0.6.0</code> / <code>["0.6.0"]</code></strong>；<code>torch_version</code> = <strong><code>2.15.0+xpu</code></strong>；<code>source.revision</code> = <strong><code>6472c2dd</code></strong>；<code>aimdo_xpu.dll</code> <strong>253,440 B / sha256 <code>A4D7FDB6…</code></strong>、89 个导出（新增 writable VBAR 三件：<code>aimdo_xpu_is_mapped_pinned_vbar</code> / <code>aimdo_xpu_copy_host_to_vbar</code> / <code>aimdo_xpu_needs_small_vbar_copy_workaround</code>）；vendored 11 个文件、包内 19 个条目。</p>
+<p>⚠️ <strong>本版两线都有</strong>：B 系列（bmg）与 A770（dg2）各一份，<strong>按显卡装对应那份</strong>。A770 那份的 <code>torch_version</code> 同样是 <strong><code>2.15.0+xpu</code></strong>、锚接受五值（含 <code>0.6.0</code>）→ 与 ComfyUI 0.47.x 的 <code>comfy-aimdo==0.6.0</code> 也能命中。⚠️ 20261026 版那份 <code>0.5.6+xpu.1.gf39fb01</code> 是 <strong>torch 2.14 栈</strong>，本版环境（2.15）<strong>不能</strong>再用。</p>
+<p>🔄 <strong>B 系列那份（本版重打：20261111 → 20261202 构建。文件名与版本号都没变，只能靠构建日期 / sha256 认人）</strong>：版本号与锚仍为 <strong><code>0.6.0</code> / <code>["0.6.0"]</code></strong>；<code>torch_version</code> = <strong><code>2.15.0+xpu</code></strong>；<code>source.revision</code> = <strong><code>0f13d141</code></strong>；<code>aimdo_xpu.dll</code> <strong>260,608 B / sha256 <code>33698A40…</code></strong>、89 个导出（与上一版逐个比对<strong>完全一致</strong>；writable VBAR 三件 <code>aimdo_xpu_is_mapped_pinned_vbar</code> / <code>aimdo_xpu_copy_host_to_vbar</code> / <code>aimdo_xpu_needs_small_vbar_copy_workaround</code> 仍在）；<code>model_vbar.py</code> <strong>30,796 B</strong>（+544 B，新增 <code>excluded</code> 分支：超水位请求不再白清 Torch 可复用缓存）；vendored 11 个文件、包内 19 个条目。</p>
 </blockquote>
 <h4 id="a770-provider">🔴 A770 必读：官方包不用动，只装 provider 就能拿到崩溃守卫</h4>
-<p>A770 这份 provider 沿着 <strong><code>0.6.1</code></strong> 版本线构建，而 <strong>ComfyUI 0.46.3 自带的官方包是 <code>comfy-aimdo==0.6.0</code></strong>。<strong>结论：官方包不用动，只装 provider 一个包即可</strong>—— 6.13 那道崩溃守卫不在官方包里，而在 provider 内部。</p>
-<pre><code class="language-text">python -m pip install --force-reinstall --no-deps comfy_aimdo_xpu_runtime-0.6.1+xpu.2.g9bdb4fd-cp39-abi3-win_amd64.whl
+<p>A770 这份 provider 沿着 <strong><code>0.6.1</code></strong> 版本线构建，而 <strong>ComfyUI 0.47.4 自带的官方包是 <code>comfy-aimdo==0.6.0</code></strong>。<strong>结论：官方包不用动，只装 provider 一个包即可</strong>—— 6.13 那道崩溃守卫不在官方包里，而在 provider 内部。</p>
+<pre><code class="language-text">python -m pip install --force-reinstall --no-deps comfy_aimdo_xpu_runtime-0.6.1+xpu.3.g94a755e-cp39-abi3-win_amd64.whl
 </code></pre>
 <p><strong>为什么官方包不用升（三条实测，可自行复核）</strong></p>
 <ol>
-<li><strong>官方包是纯上游</strong>：PyPI 的 <code>comfy-aimdo</code> 只服务 CUDA / ROCm，<strong>不含任何 XPU 代码</strong>。<code>0.6.0</code> 与 <code>0.6.1</code> 两版 <code>comfy_aimdo/model_vbar.py</code> <strong>逐字节相同</strong>（6,881 B / 6,696 字符）；<code>xpu</code> / <code>sycl</code> / <code>UR_L0</code> / <code>AIMDO_XPU</code> 关键字出现次数<strong>全是 0</strong>。<code>0.6.0 → 0.6.1</code> 唯一的功能改动在 <code>malloc_graph.py</code>（2,755 → 2,949 B：异常路径先恢复 stream 再 <code>raise</code>）。</li>
-<li><strong>XPU 实现与守卫都在 provider 里</strong>：<code>_vendor/comfy_aimdo/model_vbar.py</code> <strong>35,756 B</strong>，含 <code>_windows_batched_l0_active()</code> / <code>_windows_native_cache_trim_allowed()</code>；连 <code>malloc_graph.py</code> 也是 7,240 字符的 XPU 特化版，<strong>已经包含 0.6.1 那处异常处理</strong>。</li>
+<li><strong>官方包是纯上游</strong>：PyPI 的 <code>comfy-aimdo</code> 只服务 CUDA / ROCm，<strong>不含任何 XPU 代码</strong>。<code>0.6.0</code> 与 <code>0.6.1</code> 两版 <code>comfy_aimdo/model_vbar.py</code> <strong>逐字节相同</strong>（6,881 B / 185 行）；<code>xpu</code> / <code>sycl</code> / <code>UR_L0</code> / <code>AIMDO_XPU</code> 关键字出现次数<strong>全是 0</strong>。<code>0.6.0 → 0.6.1</code> 唯一的功能改动在 <code>malloc_graph.py</code>（2,755 → 2,949 B：异常路径先恢复 stream 再 <code>raise</code>）。</li>
+<li><strong>XPU 实现与守卫都在 provider 里</strong>：<code>_vendor/comfy_aimdo/model_vbar.py</code> <strong>36,047 B</strong>，含 <code>_windows_batched_l0_active()</code> / <code>_windows_native_cache_trim_allowed()</code>；连 <code>malloc_graph.py</code> 也是 7,240 字符的 XPU 特化版，<strong>已经包含 0.6.1 那处异常处理</strong>。</li>
 <li><strong>运行时由插件接管</strong>：插件加载 provider 时执行 <code>package.__path__ = [str(provider.canonical_root), *list(package.__path__)]</code>（<code>runtime_bootstrap.py:485</code>）——把 provider 的 <code>_vendor/comfy_aimdo/</code> <strong>排在官方包前面</strong>。此后 <code>import comfy_aimdo.model_vbar</code> 命中的必然是 provider 那份，<strong>与官方包装的是 <code>0.6.0</code> 还是 <code>0.6.1</code> 无关</strong>。</li>
 </ol>
 <blockquote>
@@ -920,34 +836,34 @@ set OMNI_ATTN_BACKEND=cute
 </tr>
 <tr>
 <td><strong>A770</strong>（DG2）</td>
-<td><code>comfy_aimdo_xpu_runtime-0.6.1+xpu.2.g9bdb4fd-cp39-abi3-win_amd64.whl</code></td>
+<td><code>comfy_aimdo_xpu_runtime-0.6.1+xpu.3.g94a755e-cp39-abi3-win_amd64.whl</code></td>
 <td>本包 <code>A770(dg2)/</code></td>
 </tr>
 </tbody>
 </table>
 <pre><code>【B 系列】
 comfy_aimdo_xpu_runtime-0.6.0+torch215.bmg.oneapi262-cp39-abi3-win_amd64.whl
-SHA256: 78B5BC2B1FF2A913DDB29077E125E5FCE136B26E43BE10698D5BC8DAA6FF04E0
-        143,350 B / 19 条目 / aimdo_xpu.dll 253,440 B / 89 个导出
-        xpu_targets [&quot;bmg&quot;] · 锚 [&quot;0.6.0&quot;] · rev 6472c2dd
+SHA256: 4DA3D64E0D1E27EFAD4DA36A7A4FB3BB864663683213AAA62857B9EEC1C668C5
+        147,007 B / 19 条目 / aimdo_xpu.dll 260,608 B / 89 个导出
+        xpu_targets [&quot;bmg&quot;] · 锚 [&quot;0.6.0&quot;] · rev 0f13d141（20261202 构建）
 
 【A770】
-comfy_aimdo_xpu_runtime-0.6.1+xpu.2.g9bdb4fd-cp39-abi3-win_amd64.whl
-SHA256: E5221B4BDFE3534DE62D9966005C1E310ACDF1A3D7CD12503077527F9448517B
-        152,723 B / 19 条目 / aimdo_xpu.dll 265,216 B / 93 个导出
-        xpu_targets [&quot;dg2&quot;] · 锚 [&quot;0.5.5&quot;,&quot;0.5.6&quot;,&quot;0.6.0&quot;,&quot;0.6.1&quot;,&quot;0.6.1+xpu.2.g9bdb4fd&quot;] · rev 9bdb4fd0
+comfy_aimdo_xpu_runtime-0.6.1+xpu.3.g94a755e-cp39-abi3-win_amd64.whl
+SHA256: 5001366CF737391164ADE24ED894F4BD5E7AB5F05039FC4A6C2F99CDC0FA1546
+        154,462 B / 19 条目 / aimdo_xpu.dll 268,800 B / 93 个导出
+        xpu_targets [&quot;dg2&quot;] · 锚 [&quot;0.5.5&quot;,&quot;0.5.6&quot;,&quot;0.6.0&quot;,&quot;0.6.1&quot;,&quot;0.6.1+xpu.3.g94a755e&quot;] · rev 94a755ed
 </code></pre>
 <blockquote>
-<p>⚠️ <strong>两份的差别不止架构</strong>：B 系列锚<strong>只有 <code>0.6.0</code></strong>（严格对齐 0.46.x 的 pin）；A770 那份锚<strong>接受五值</strong>（<code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.2.g9bdb4fd</code>，向后兼容旧 ComfyUI），<code>aimdo_xpu.dll</code> 也更大（265,216 vs 253,440 B、导出 93 vs 89）。<strong>torch 版本不对会被明确拒绝（跳过）</strong>；<strong>架构装错默认不会报错</strong>（<code>xpu_targets</code> 只在设了 <code>OMNI_IMAGE_XPU_TARGET</code> 时才校验，见 6.2），所以认架构请看 <code>provider.json</code> 或 <code>pip show</code> 的 Version。内核 wheel 同理分 <code>bmg</code> / <code>dg2</code>，别混装。</p>
+<p>⚠️ <strong>两份的差别不止架构</strong>：B 系列锚<strong>只有 <code>0.6.0</code></strong>（严格对齐 0.47.x 的 pin）；A770 那份锚<strong>接受五值</strong>（<code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.3.g94a755e</code>，向后兼容旧 ComfyUI），<code>aimdo_xpu.dll</code> 也更大（268,800 vs 260,608 B、导出 93 vs 89）。<strong>torch 版本不对会被明确拒绝（跳过）</strong>；<strong>架构装错默认不会报错</strong>（<code>xpu_targets</code> 只在设了 <code>OMNI_IMAGE_XPU_TARGET</code> 时才校验，见 6.2），所以认架构请看 <code>provider.json</code> 或 <code>pip show</code> 的 Version。内核 wheel 同理分 <code>bmg</code> / <code>dg2</code>，别混装。</p>
 </blockquote>
 <p><strong>包名含义（两份命名规则不同，别看错）</strong></p>
 <ul>
 <li><strong>B 系列</strong>：<code>0.6.0</code> = provider 版本 · <strong><code>+torch215.bmg</code></strong> = 维护者加的本地版本段（<code>torch215</code> 是 torch 锚、<code>bmg</code> 是适用架构）。⚠️ 它<strong>只影响文件名</strong>——wheel 内 <code>METADATA</code> 的 <code>Version</code> 仍是 <code>0.6.0</code>，所以 pip 认为"与已装版本相同"。</li>
-<li><strong>A770</strong>：<strong><code>+xpu.2.g9bdb4fd</code></strong> 是 fork 里的<strong>真版本号</strong>（<code>vcs-versioning</code> 生成，<code>METADATA</code> 与 <code>__version__</code> 都写着 <code>0.6.1+xpu.2.g9bdb4fd</code>）——<code>xpu.2</code> 是重建计数、<code>g9bdb4fd</code> 是源码 commit 前 8 位。按 PEP 440 它<strong>大于</strong> <code>0.6.0</code>，pip 会正常当作升级。</li>
+<li><strong>A770</strong>：<strong><code>+xpu.3.g94a755e</code></strong> 是 fork 里的<strong>真版本号</strong>（<code>vcs-versioning</code> 生成，<code>METADATA</code> 与 <code>__version__</code> 都写着 <code>0.6.1+xpu.3.g94a755e</code>）——<code>xpu.3</code> 是重建计数、<code>g94a755e</code> 是源码 commit 前 8 位。按 PEP 440 它<strong>大于</strong> <code>0.6.0</code>，pip 会正常当作升级。</li>
 <li>共同点：<code>cp39-abi3</code> = ABI 下限（最低 Python 3.9，不是"只能装 3.9"）· <code>win_amd64</code> = 平台。</li>
 </ul>
 <blockquote>
-<p>⚠️ <strong><code>--force-reinstall</code> 只有 B 系列必须</strong>：B 系列 wheel 的 <code>METADATA</code> <code>Version</code> 仍是 <code>0.6.0</code>，pip 会说 <code>already installed with the same version as the provided wheel</code> —— 直接 <code>pip install</code> 会<strong>什么都不做</strong>。A770 那份版本号带 <code>+xpu.2.g9bdb4fd</code>，普通 <code>pip install</code> 就会装；只有<strong>重复覆盖同一 dg2 版本</strong>时才需要加。</p>
+<p>⚠️ <strong><code>--force-reinstall</code> 只有 B 系列必须</strong>：B 系列 wheel 的 <code>METADATA</code> <code>Version</code> 仍是 <code>0.6.0</code>，pip 会说 <code>already installed with the same version as the provided wheel</code> —— 直接 <code>pip install</code> 会<strong>什么都不做</strong>。A770 那份版本号带 <code>+xpu.3.g94a755e</code>，普通 <code>pip install</code> 就会装；只有<strong>重复覆盖同一 dg2 版本</strong>时才需要加。</p>
 <p>📌 <strong>认架构请看 <code>provider.json</code> 的 <code>xpu_targets</code>，不要只看文件名</strong>——<code>bmg</code> 字样在文件名里出现过，但历史上也发过不带架构字段的构建。</p>
 </blockquote>
 <p><strong>安装方法</strong></p>
@@ -955,7 +871,7 @@ SHA256: E5221B4BDFE3534DE62D9966005C1E310ACDF1A3D7CD12503077527F9448517B
 python -m pip install --force-reinstall --no-deps comfy_aimdo_xpu_runtime-0.6.0+torch215.bmg.oneapi262-cp39-abi3-win_amd64.whl
 
 :: A770（只装 provider 一个包；官方 comfy-aimdo 保持 0.6.0 不动）
-python -m pip install --force-reinstall --no-deps comfy_aimdo_xpu_runtime-0.6.1+xpu.2.g9bdb4fd-cp39-abi3-win_amd64.whl
+python -m pip install --force-reinstall --no-deps comfy_aimdo_xpu_runtime-0.6.1+xpu.3.g94a755e-cp39-abi3-win_amd64.whl
 </code></pre>
 <p>参数说明：</p>
 <ul>
@@ -982,13 +898,13 @@ python -m pip install --force-reinstall --no-deps comfy_aimdo_xpu_runtime-0.6.1+
 <tr>
 <td>1</td>
 <td><strong>ComfyUI-OmniXPU 插件</strong></td>
-<td>版本已认识 <code>comfy_aimdo.xpu</code> 这个 provider 契约（本包 20261130 版即满足）</td>
+<td>版本已认识 <code>comfy_aimdo.xpu</code> 这个 provider 契约（本包 20261208 版即满足）</td>
 <td>装了等于没装，<strong>而且不报错</strong></td>
 </tr>
 <tr>
 <td>2</td>
 <td><strong>官方 <code>comfy-aimdo</code></strong></td>
-<td><strong>两条线都保持 ComfyUI 自带的 <code>0.6.0</code></strong>（0.46.x 的 pin）。B 系列锚 <code>["0.6.0"]</code>、A770 锚五值（含 <code>0.6.0</code>）→ 都命中；<strong>不需要升 <code>0.6.1</code></strong>（守卫在 provider 里，见上「A770 必读」）</td>
+<td><strong>两条线都保持 ComfyUI 自带的 <code>0.6.0</code></strong>（0.47.x 的 pin）。B 系列锚 <code>["0.6.0"]</code>、A770 锚五值（含 <code>0.6.0</code>）→ 都命中；<strong>不需要升 <code>0.6.1</code></strong>（守卫在 provider 里，见上「A770 必读」）</td>
 <td>启动打印 <code>is incompatible</code>，provider 被拒</td>
 </tr>
 <tr>
@@ -1011,18 +927,18 @@ python -m pip install --force-reinstall --no-deps comfy_aimdo_xpu_runtime-0.6.1+
 </tr>
 </tbody>
 </table>
-<p><strong>关于第 2 条（重要）</strong>：不要用 <code>pip install -U comfy-aimdo</code>，也不要用别人给的任意版本。官方包和 provider 是<strong>精确配对</strong>的：provider 内部写死了 <code>compatible_versions</code>，命中不了就会被拒（拒绝是"响亮"的，会打印原因并退回纯官方包，不会半残运行）。<strong>本版三方已对齐</strong>：ComfyUI 0.46.x 的 <code>requirements.txt</code> 里是 <code>comfy-aimdo==0.6.0</code>；<code>B系列(bmg)/</code> 那份的锚是 <code>["0.6.0"]</code>、<code>A770(dg2)/</code> 那份的锚是 <code>["0.5.5", "0.5.6", "0.6.0", "0.6.1", "0.6.1+xpu.2.g9bdb4fd"]</code> —— <strong>两条线都能命中 <code>0.6.0</code>，所以官方包两线都不需要动</strong>。</p>
+<p><strong>关于第 2 条（重要）</strong>：不要用 <code>pip install -U comfy-aimdo</code>，也不要用别人给的任意版本。官方包和 provider 是<strong>精确配对</strong>的：provider 内部写死了 <code>compatible_versions</code>，命中不了就会被拒（拒绝是"响亮"的，会打印原因并退回纯官方包，不会半残运行）。<strong>本版三方已对齐</strong>：ComfyUI 0.47.x 的 <code>requirements.txt</code> 里是 <code>comfy-aimdo==0.6.0</code>；<code>B系列(bmg)/</code> 那份的锚是 <code>["0.6.0"]</code>、<code>A770(dg2)/</code> 那份的锚是 <code>["0.5.5", "0.5.6", "0.6.0", "0.6.1", "0.6.1+xpu.3.g94a755e"]</code> —— <strong>两条线都能命中 <code>0.6.0</code>，所以官方包两线都不需要动</strong>。</p>
 <p><strong>⚠️ 这里纠正本指南此前的一个错误说法</strong></p>
 <p>以前的版本写「A770 必须把官方包升到 <code>0.6.1</code>，否则 6.13 的修复不生效」。<strong>这是错的</strong>，已按 A770 作者反馈更正：</p>
 <ul>
 <li>官方 <code>0.6.0</code> 与 <code>0.6.1</code> 的 <code>model_vbar.py</code> <strong>逐字节相同</strong>——升官方包<strong>不会</strong>给 <code>model_vbar.py</code> 带来任何变化，因为官方两版都没有 XPU 代码。</li>
-<li>守卫（<code>_windows_batched_l0_active()</code> / <code>_windows_native_cache_trim_allowed()</code>）在 <strong>provider 的 <code>_vendor/comfy_aimdo/model_vbar.py</code>（35,756 B）</strong> 里，插件加载 provider 时把该目录前置到 <code>comfy_aimdo.__path__</code>（<code>runtime_bootstrap.py:485</code>），之后所有 <code>comfy_aimdo.*</code> 子模块都从 provider 加载。</li>
+<li>守卫（<code>_windows_batched_l0_active()</code> / <code>_windows_native_cache_trim_allowed()</code>）在 <strong>provider 的 <code>_vendor/comfy_aimdo/model_vbar.py</code>（36,047 B）</strong> 里，插件加载 provider 时把该目录前置到 <code>comfy_aimdo.__path__</code>（<code>runtime_bootstrap.py:485</code>），之后所有 <code>comfy_aimdo.*</code> 子模块都从 provider 加载。</li>
 </ul>
 <p><strong>所以：官方包留在 <code>0.6.0</code>，装 provider 就有完整修复。</strong></p>
 <blockquote>
 <p>⚠️ <strong>两条线都别升官方包</strong>：A770 升了纯属白忙而且让对齐脚本报警；B 系列升了会<strong>被 provider 明确拒绝</strong>（锚只有 <code>["0.6.0"]</code>）。两个系列的 provider 版本号不同，但<strong>官方包版本相同</strong>——这才是本版的正确姿势。</p>
 </blockquote>
-<p><strong>关于第 3 条</strong>：B 系列的目录名 <code>torch2.15</code>、A770 的文件名 <code>+xpu.2.g9bdb4fd</code>，两份 manifest 的 <code>torch_version</code> 都写死 <code>2.15.0+xpu</code> —— 对不上就别装。核对：</p>
+<p><strong>关于第 3 条</strong>：B 系列的目录名 <code>torch2.15</code>、A770 的文件名 <code>+xpu.3.g94a755e</code>，两份 manifest 的 <code>torch_version</code> 都写死 <code>2.15.0+xpu</code> —— 对不上就别装。核对：</p>
 <pre><code class="language-text">python -c &quot;import torch; print(torch.__version__)&quot;
 :: 期望输出: 2.15.0+xpu
 </code></pre>
@@ -1053,11 +969,11 @@ python -m pip install --force-reinstall --no-deps comfy_aimdo_xpu_runtime-0.6.1+
 <p><strong>验证（启动前自检，30 秒）</strong></p>
 <pre><code class="language-text">python -c &quot;import importlib.metadata as m;print('官方包', m.version('comfy-aimdo'), '| provider', m.version('comfy-aimdo-xpu-runtime'))&quot;
 :: B 系列期望: 官方包 0.6.0 | provider 0.6.0
-:: A770 期望: 官方包 0.6.0 | provider 0.6.1+xpu.2.g9bdb4fd
+:: A770 期望: 官方包 0.6.0 | provider 0.6.1+xpu.3.g94a755e
 </code></pre>
 <blockquote>
 <ul>
-<li><strong>B 系列</strong>：官方包必须是 <code>0.6.0</code>（这也是 ComfyUI 0.46.x 的 pin）。看到 <code>0.6.1</code> 就说明被别的 pip 操作带跑了 → provider 会被拒，装回 <code>0.6.0</code>。</li>
+<li><strong>B 系列</strong>：官方包必须是 <code>0.6.0</code>（这也是 ComfyUI 0.47.x 的 pin）。看到 <code>0.6.1</code> 就说明被别的 pip 操作带跑了 → provider 会被拒，装回 <code>0.6.0</code>。</li>
 <li><strong>A770</strong>：官方包<strong>也应该是 <code>0.6.0</code></strong>（保持 pin）。显示 <code>0.6.1</code> 不是错误、但没必要—— 6.13 的守卫在 provider 里，与这个号无关；反倒是 <code>check_provider_alignment.py</code> 会因此报不一致。</li>
 <li>provider 一栏显示 <code>0.6.0</code> 时请再看架构：B 系列的 wheel 文件名带 <code>+torch215.bmg.oneapi262</code>，但 <code>METADATA</code> 里的 <code>Version</code> 就是 <code>0.6.0</code>，属正常（见本节「包名含义」）。</li>
 </ul>
@@ -1091,7 +1007,7 @@ arbitrating Unified Runtime USM allocations; PyTorch caching allocator retained
 <tbody>
 <tr>
 <td><code>runtime provider rejected: comfy_aimdo.xpu: official comfy-aimdo 0.6.0 is incompatible; provider accepts ['…']</code></td>
-<td>provider 的版本锚与<strong>已装</strong>官方 <code>comfy-aimdo</code> 版本不配对（B 系列锚只有 <code>["0.6.0"]</code>；A770 锚接受 <code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.2.g9bdb4fd</code>）——通常是官方包被别的 pip 操作改动过，或装了别处给的那份 provider</td>
+<td>provider 的版本锚与<strong>已装</strong>官方 <code>comfy-aimdo</code> 版本不配对（B 系列锚只有 <code>["0.6.0"]</code>；A770 锚接受 <code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.3.g94a755e</code>）——通常是官方包被别的 pip 操作改动过，或装了别处给的那份 provider</td>
 </tr>
 <tr>
 <td><code>PyTorch '2.14.0+xpu' does not match provider '2.15.0+xpu'</code></td>
@@ -1111,7 +1027,7 @@ arbitrating Unified Runtime USM allocations; PyTorch caching allocator retained
 </tr>
 <tr>
 <td><strong>A770</strong> 跑大模型 / 显存超卖时进程硬崩：<code>0xC0000005</code> 访问冲突，栈里常出现 <code>ze_intel_gpu64.dll+0x…</code>、<code>hostbuf_file_reader_read</code>、<code>hostbuf_read_file_slice</code>、<code>ModelVBAR.fault</code></td>
-<td>provider 没被激活（未装 / 装成 B 系列那份被拒），守卫逻辑没加载——<strong>与官方包版本无关</strong>（见 6.13）</td>
+<td>provider 没被激活（未装 / 装成 B 系列那份被拒），守卫逻辑没加载——<strong>与官方包版本无关</strong>（见 6.13）。<strong>先确认</strong> <code>pip show comfy-aimdo-xpu-runtime</code> 有输出且 Version 含 <code>+xpu.3.g94a755e</code>；应急可设 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS=1</code></td>
 </tr>
 <tr>
 <td><code>source repository is not the registered contract</code></td>
@@ -1130,25 +1046,33 @@ arbitrating Unified Runtime USM allocations; PyTorch caching allocator retained
 <blockquote>
 <p><strong>A770 补充</strong>：本节不需要升官方包，所以卸载 provider 后官方包仍是 <code>0.6.0</code>（ComfyUI 原配）。<strong>只有你当初自己多升了一步到 <code>0.6.1</code></strong> 时，才需要复原：<code>python -m pip install --force-reinstall --no-deps comfy-aimdo==0.6.0</code>（ComfyUI 启动不校验 pin，不还原也能跑，只是对齐脚本会一直报不一致）。</p>
 </blockquote>
-<h3 id="7-comfyui-gguf-xpu-gguf">7. ComfyUI-GGUF-XPU 安装（选装，GGUF 用户强烈建议）</h3>
+<h3 id="6-comfyui-gguf-xpu-gguf">6. ComfyUI-GGUF-XPU 安装（选装，GGUF 用户强烈建议）</h3>
 <blockquote>
-<p>🔄 <strong>后续升级</strong>：从这个项目找更新包 → https://github.com/xiangyuT/ComfyUI-GGUF-XPU</p>
+<p>🔄 <strong>后续升级</strong>：从这个项目找更新包 → https://github.com/ggg233m/ComfyUI-GGUF-XPU
+⚠️ 本包<strong>不是</strong>该仓库的原样发布：内容取自它的本地工作副本，按本地使用情况做过适当修改后重新打包。</p>
 <p>GGUF 模型（Q4_0/Q8_0 等）想走 kernel 加速，加载器必须用 <strong>ComfyUI-GGUF-XPU 的 <code>UnetLoaderGGUF</code> 节点</strong>（走 <code>kitchen → omni_xpu_kernel.gguf</code>）。实测比普通加载方式快 ~37%。</p>
 </blockquote>
 <p><strong>安装文件的下载与部署</strong></p>
 <ul>
-<li>安装文件（本包根目录）：<code>ComfyUI-GGUF-XPU-20260912.zip</code></li>
-<li><strong>本版（20261130）无变化</strong>：沿用 20260912 版压缩包（文件名日期即上次变更日期，属惯例）。上版变更供参考：<code>loader.py</code> 的 <code>IMG_ARCH_LIST</code> 补入 <strong><code>krea2</code></strong>（Krea2 GGUF 图像模型不再被当成未知架构），并沿用 20260905 版起含的 Qwen3-VL 视觉塔加载补丁</li>
+<li>安装文件（本包根目录）：<code>ComfyUI-GGUF-XPU-20261208.zip</code></li>
+<li><strong>本版有实质变更</strong>（<code>20260912</code> → <strong><code>20261208</code></strong>，29 文件 / 402,332 B），不再「沿用旧包」。三件新东西：<ul>
+<li>🆕 <strong><code>xpu_dequant/</code> 原生 SYCL 反量化内核</strong>：<code>gguf_dequant_xpu_dg2.pyd</code>（Xe-HPG AOT，约 9 ms，只跑 DG2）与 <code>gguf_dequant_xpu_spir64.pyd</code>（通用 SPIR-V，首次调用 JIT 约 590 ms，任意 Intel GPU）。加载器按设备二选一（DG2 走 AOT、其它走 SPIR-V），<strong>两个都加载不了才回退 CPU</strong>，并打一条 warning 明说「dequantization will fall back to CPU and be much slower」。</li>
+<li>🆕 <strong><code>MiniMaxH3ReferenceToVideoScopedGGUF</code> 节点</strong>（<code>h3_reference.py</code>）：H3 参考图生视频 + GGUF 文本编码器，带单槽条件缓存（二采输入与一采完全一致时跳过重复的 32B 编码）。</li>
+<li>🆕 <strong>i18n</strong>：<code>locales/en|zh/nodeDefs.json</code>，节点中英文名走 ComfyUI 本地化。</li>
+</ul>
+</li>
+<li>开关：SYCL 反量化默认开，想退回纯 PyTorch 路径设 <code>set COMFYUI_GGUF_XPU_SYCL=0</code>（见源码 <code>dequant.py</code>）。</li>
+<li>上手前的三点提醒：① <code>xpu_dequant\build_xpu_dequant.bat</code> 是<strong>重编 pyd 用的</strong>，普通用户不用碰；② 这个节点包<strong>不需要 oneAPI</strong>（pyd 是预编译的）；③ 旧版 <code>20260912</code> 的 <code>krea2</code> 架构名与 Qwen3-VL 视觉塔加载补丁<strong>仍然保留</strong>，不是替代关系。</li>
 <li>安装方法：解压到 <code>ComfyUI\custom_nodes\</code>（解压后即得 <code>ComfyUI-GGUF-XPU</code> 文件夹），重启 ComfyUI</li>
 </ul>
 <p><strong>重要提醒：与官方原版 ComfyUI-GGUF 不冲突</strong></p>
 <p>两个插件都注册同名节点 <code>UnetLoaderGGUF</code>，同时安装时谁生效取决于加载顺序（字母序靠后的覆盖靠前的）。</p>
 <hr />
-<h3 id="8-comfy-mono-decode-xpu-qwen35-9b-w4a8-decode">8. comfy-mono-decode-xpu 安装（选装，仅 Qwen3.5-9B W4A8 decode 有收益）</h3>
+<h3 id="7-comfy-mono-decode-xpu-qwen35-9b-w4a8-decode">7. comfy-mono-decode-xpu 安装（选装，仅 Qwen3.5-9B W4A8 decode 有收益）</h3>
 <blockquote>
 <p>📌 <strong>先说结论</strong>：这是本版新增的组件。它<strong>不装完全不影响出图</strong>；装了<strong>编译失败也不影响出图</strong>（<code>install.py</code> 设计上永不失败，<code>MONO_DECODE_XPU=0</code> 一行关掉）。<strong>所以本节的定位是「进阶可选」，不是必装项。</strong></p>
 </blockquote>
-<h4 id="81">8.1 它到底是什么（先分清，再动手）</h4>
+<h4 id="71">7.1 它到底是什么（先分清，再动手）</h4>
 <p><strong>它是 ComfyUI 自定义节点插件，不是 provider whl。</strong> 这件事必须先说清，因为它的安装方式和前面四件完全不同：</p>
 <table>
 <thead>
@@ -1171,7 +1095,7 @@ arbitrating Unified Runtime USM allocations; PyTorch caching allocator retained
 </tr>
 <tr>
 <td>版本号可依</td>
-<td>有（<code>0.2.41</code> / <code>0.6.0</code> / <code>0.2.0b3+…</code>）</td>
+<td>有（<code>0.2.42</code> / <code>0.6.0</code> / <code>0.2.0b3+…</code>）</td>
 <td><strong>没有</strong>——<code>pyproject.toml</code> 里 <code>version = "0.1.0"</code> 从未变过，<strong>只能按 commit 对齐</strong></td>
 </tr>
 <tr>
@@ -1209,15 +1133,15 @@ arbitrating Unified Runtime USM allocations; PyTorch caching allocator retained
 </tr>
 </tbody>
 </table>
-<h4 id="82">8.2 前置条件（缺一个就别装）</h4>
+<h4 id="72">7.2 前置条件（缺一个就别装）</h4>
 <ul>
-<li><strong>ComfyUI-OmniXPU ≥ 20261130 版</strong>（含上游 #793）。老插件也能跑，但文本编码器的数值口径与本指南不同。</li>
-<li><strong>B 系列</strong>：内核为本包这份 <code>0.2.0b3+torch215.bmg-20261130.g6e05bcfa</code>（它导出 <code>int8.w4a8_linear_prequantized</code>）；<strong>A770</strong>：社区 fork 的 <code>dg2.1</code> 内核同样导出该符号。</li>
-<li><strong>kitchen</strong>：与 ComfyUI 0.46.x 的 <code>0.2.41</code> 对齐（B 系列走 provider，A770 走插件 graft，两条都行）。</li>
+<li><strong>ComfyUI-OmniXPU ≥ 20261208 版</strong>（含上游 #793）。老插件也能跑，但文本编码器的数值口径与本指南不同。</li>
+<li><strong>B 系列</strong>：内核为本包这份 <code>0.2.0b4+torch215.bmg-20261208.g0ce67f37</code>（它导出 <code>int8.w4a8_linear_prequantized</code>）；<strong>A770</strong>：社区 fork 的 <code>dg2.1</code> 内核同样导出该符号。</li>
+<li><strong>kitchen</strong>：与 ComfyUI 0.47.x 的 <code>0.2.42</code> 对齐（B 系列走 provider，A770 走插件 graft，两条都行）。</li>
 <li><strong>torch 2.15.0+xpu + Python 3.13</strong>：本包的 <code>.pyd</code> 是按这两个精确编的（<code>cp313</code>），换 minor 就 <code>DLL load failed</code>。</li>
 <li><strong>只有在你想自己重编时才需要</strong>：VS 2022 + oneAPI 2026.2 的 <code>icx.exe</code>。</li>
 </ul>
-<h4 id="83">8.3 安装（用本包的预编译包，推荐）</h4>
+<h4 id="73">7.3 安装（用本包的预编译包，推荐）</h4>
 <p><strong>B 系列</strong>：</p>
 <pre><code class="language-text">:: 1) 解压本包 B系列(bmg)/ 里的 zip 到 custom_nodes
 ::    解压后应得到 ComfyUI\custom_nodes\comfy-mono-decode-xpu\
@@ -1226,16 +1150,16 @@ comfy-mono-decode-xpu-0.1.0+torch215.bmg.1-win-cp313.zip
 :: 2) 确认原生扩展在位（34,080,768 B）
 dir ComfyUI\custom_nodes\comfy-mono-decode-xpu\comfy_mono_decode_xpu\_C.cp313-win_amd64.pyd
 
-:: 3) 重启 ComfyUI，看四行日志（见 8.4）
+:: 3) 重启 ComfyUI，看四行日志（见 7.4）
 </code></pre>
 <p><strong>A770</strong>：</p>
-<pre><code class="language-text">comfy-mono-decode-xpu-0.1.0+torch215.dg2.3-win-cp313.zip
-:: 解压后 _C.pyd 为 41,974,272 B（dg2 目标）
+<pre><code class="language-text">comfy-mono-decode-xpu-0.1.0+torch215.dg2.4-win-cp313.zip
+:: 解压后 _C.pyd 为 41,920,000 B（dg2 目标）
 </code></pre>
 <blockquote>
 <p>⚠️ <strong>不要 <code>pip install</code> 这个目录</strong>。上游是 source-only + 原地编译：<code>pip install</code> 既不会给你编好的 <code>.pyd</code>，还会在 site-packages 里留一份残缺副本，反而让 ComfyUI 加载错的那一个。</p>
 </blockquote>
-<h4 id="84">8.4 装完怎么判定它真的在跑</h4>
+<h4 id="74">7.4 装完怎么判定它真的在跑</h4>
 <p>它不注册节点，界面上<strong>完全无感</strong>，只能看日志。启动后应有这四行（本版实机原文）：</p>
 <pre><code class="language-text">[mono_decode_xpu] w4a8 linear installed=True
 [mono_decode_xpu] rotate+quant installed=1
@@ -1247,7 +1171,7 @@ dir ComfyUI\custom_nodes\comfy-mono-decode-xpu\comfy_mono_decode_xpu\_C.cp313-wi
 <li>⚠️ <strong><code>rotate+quant installed=0</code> 的假 bug</strong>：如果绕过了 OmniXPU 的 <code>prestartup_script.py</code>（例如在独立 python 里手工 <code>import comfy_kitchen</code> 验证），kitchen 会退到 eager 后端，这一项就会是 0。<strong>这不是编译失败</strong>，正常启动链下不会出现——判据是和 ② 那步的 kitchen xpu 后端日志一起看。</li>
 <li>做 A/B 对比用 <code>MONO_DECODE_XPU_LAYER=0</code>（关主件、保留其余三件），比同一工作流的 s/it。</li>
 </ul>
-<h4 id="85">8.5 关掉它 / 回滚</h4>
+<h4 id="75">7.5 关掉它 / 回滚</h4>
 <pre><code class="language-text">:: 整体关闭（推荐，可随时恢复）
 set MONO_DECODE_XPU=0
 
@@ -1256,7 +1180,7 @@ set MONO_DECODE_XPU_LAYER=0
 set MONO_DECODE_XPU_W4=0
 </code></pre>
 <p>彻底回滚就是删掉 <code>custom_nodes\comfy-mono-decode-xpu\</code> 整个目录，重启 ComfyUI。<strong>它没有往 site-packages 写任何东西，删目录即干净。</strong></p>
-<h4 id="86">8.6 想自己编（只有你确实需要时）</h4>
+<h4 id="76">7.6 想自己编（只有你确实需要时）</h4>
 <pre><code class="language-text">cd ComfyUI\custom_nodes\comfy-mono-decode-xpu
 &lt;ComfyUI根&gt;\python\python.exe install.py --target bmg
 :: A770 用 --target dg2
@@ -1264,10 +1188,10 @@ set MONO_DECODE_XPU_W4=0
 <ul>
 <li>需要 VS 2022 + oneAPI 2026.2。<code>install.py</code> 会自己初始化 <code>setvars.bat</code>，但<strong>不会替你装编译器</strong>。</li>
 <li>单次编译约 <strong>14.5 分钟</strong>（本机实测），产物直接落 <code>comfy_mono_decode_xpu\_C.cp313-win_amd64.pyd</code>。</li>
-<li><strong><code>install.py</code> 永不失败</strong>：没编译器时它打印提示、<code>exit 0</code>，ComfyUI 照常启动、decode 走原路径。所以<strong>「ComfyUI-Manager 装成功了」不等于「编出来了」</strong>——唯一判据是 8.3 第 2 步那个 <code>.pyd</code> 是否存在。</li>
+<li><strong><code>install.py</code> 永不失败</strong>：没编译器时它打印提示、<code>exit 0</code>，ComfyUI 照常启动、decode 走原路径。所以<strong>「ComfyUI-Manager 装成功了」不等于「编出来了」</strong>——唯一判据是 7.3 第 2 步那个 <code>.pyd</code> 是否存在。</li>
 <li>⚠️ 本包<strong>不含</strong>任何 <code>build_*_win.bat</code>：上游仓库里也没有 Windows bat，上面这条命令就是官方入口。</li>
 </ul>
-<h4 id="87">8.7 常见症状</h4>
+<h4 id="77">7.7 常见症状</h4>
 <table>
 <thead>
 <tr>
@@ -1285,12 +1209,12 @@ set MONO_DECODE_XPU_W4=0
 <tr>
 <td><code>DLL load failed while importing _C</code></td>
 <td>torch / Python 不是 2.15.0+xpu / 3.13</td>
-<td>核对 8.2；这是 ABI 不匹配，不是文件损坏</td>
+<td>核对 7.2；这是 ABI 不匹配，不是文件损坏</td>
 </tr>
 <tr>
 <td>四行日志在，但工作流没变快</td>
 <td>工作流不是 Qwen3.5-9B W4A8 decode，或 batch &gt; 1</td>
-<td>用 8.4 的 A/B 开关确认 <code>layer</code> 是否命中；不匹配属预期</td>
+<td>用 7.4 的 A/B 开关确认 <code>layer</code> 是否命中；不匹配属预期</td>
 </tr>
 <tr>
 <td><code>rotate+quant installed=0</code></td>
@@ -1303,7 +1227,7 @@ set MONO_DECODE_XPU_W4=0
 <h3 id="_6">验证清单（按顺序）</h3>
 <p><strong>① 内核就位</strong>：</p>
 <pre><code class="language-text">python -c &quot;import omni_xpu_kernel as o; print(o.__version__, o.__xpu_target__, o.is_available())&quot;
-:: B 系列期望: 0.2.0b3+torch215.bmg bmg True
+:: B 系列期望: 0.2.0b4+torch215.bmg bmg True
 :: A770 期望:   0.2.0b3+torch215.dg2.1 dg2 True
 </code></pre>
 <p><strong>② kitchen xpu 后端生效</strong>：</p>
@@ -1315,101 +1239,13 @@ python -m pip show comfy-kitchen-xpu-runtime   :: 有输出 = provider 已装
 dir ComfyUI\custom_nodes\ComfyUI-OmniXPU\vendor\kitchen\backends\xpu\__init__.py
 </code></pre>
 <ul>
-<li>重启 ComfyUI：B 系列看 <strong>provider active</strong> / bootstrap 路由行；A770 看 <code>[OmniXPU] Kitchen XPU backend grafted onto comfy-kitchen 0.2.41: N modules, M capabilities</code> + <code>[OmniXPU] Kitchen backend priority: [...]</code>（见 3.1）</li>
+<li>重启 ComfyUI：B 系列看 <strong>provider active</strong> / bootstrap 路由行；A770 看 <code>[OmniXPU] Kitchen XPU backend grafted onto comfy-kitchen 0.2.42: N modules, M capabilities</code> + <code>[OmniXPU] Kitchen backend priority: [...]</code>（见 3.1）</li>
 <li>⚠️ xpu backend 在 OmniXPU prestartup / import 阶段才挂载：独立 python 下 <code>import comfy_kitchen</code> 看到的是官方版（无 xpu），<strong>两条线都属正常</strong>，勿按旧版方式独立验证</li>
 <li><strong>实测铁证（推荐）</strong>：随便跑一个 INT8 量化模型的工作流，日志里出现</li>
 </ul>
 <pre><code class="language-text">Native ops: int8_tensorwise , emulated ops: ...
 </code></pre>
 <p>即说明 kitchen xpu 后端<strong>真的在服务 INT8 路径</strong>。原因：ComfyUI 官方 <code>supports_int8_compute()</code> 对 Intel XPU 是硬编码 <code>return False</code>，而 ComfyUI-OmniXPU 的 <code>quantized_matmul_adapter</code> 只在<strong>六个 int8 算子全部由 xpu 后端认领</strong>时才把 <code>int8_tensorwise</code> 从"emulated"翻回"Native"——<strong>这行出现就等于 runtime 自证</strong>，比只看 provider 装没装硬得多。</p>
-<p><strong>③ 节点生效</strong>（重启 ComfyUI 后看启动日志）：</p>
-<p><strong>B 系列（bmg）</strong>——启动日志<strong>范例</strong>（adapter 顺序来自 20261009 版实测；<strong>版本行已按本版 b3 填写，请以你实际启动日志为准</strong>）：</p>
-<pre><code>[OmniXPU] omni_xpu_kernel 0.2.0b3+torch215.bmg - available: sdp, norm, rotary, linear_fp8, int8, layout
-[OmniXPU] quantized_matmul_adapter: applied
-[OmniXPU] sparse_attention_adapter: applied
-[OmniXPU] attention[cute]: rebound 59 by-value imports across sys.modules
-[OmniXPU] attention_adapter: applied
-[OmniXPU] rotary_adapter: skipped (LTX split-half RoPE function not available)
-[OmniXPU] norm: H120 FP16 native route enabled (target=bmg)
-[OmniXPU] norm: BMG GroupNorm route enabled (target=bmg)
-[OmniXPU] norm: SeedVR BMG GroupNorm route enabled (target=bmg)
-[OmniXPU] norm: patched Krea2 local RMSNorm.forward
-[OmniXPU] norm_adapter: applied
-[OmniXPU] norm: patched MiniMax H3 segmented RMS modulation
-[OmniXPU] h3_rms_modulation_adapter: applied
-[OmniXPU] fp8_model_adapter: applied
-[OmniXPU] INT8 FFN: routed eligible lumina.FeedForward, omnigen2.LuminaFeedForward, krea2.SwiGLU through fused kernels
-[OmniXPU] int8_ffn_adapter: applied
-[OmniXPU] dynamic_vram_boundary_trim: applied
-[OmniXPU] lora_memory_adapter: applied
-[OmniXPU] seedvr_ada_reshape_patch: applied
-[OmniXPU] seedvr_capacity_adapter: applied
-[OmniXPU] seedvr_cat_pad_adapter: applied
-[OmniXPU] large_video_preprocess_adapter: applied
-[OmniXPU] legacy_interpolate_fix: skipped (disabled by env)
-[OmniXPU] legacy_median_fix: skipped (disabled by env)
-Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ... 'capabilities': [..., 'int8_linear', ..., 'sol_attn', ...]}
-</code></pre>
-<blockquote>
-<p>💡 <strong>判读</strong>：<code>rotary_adapter: skipped</code> 与两条 <code>legacy_*_fix: skipped</code> 都是<strong>预期</strong>（前者是 LTX 的 split-half RoPE 函数不存在，后两者被 env 主动关掉）——<strong>skipped 不等于故障</strong>，要看具体理由。真正要留意的是本该 <code>applied</code> 的适配器变成 <code>skipped</code>。</p>
-</blockquote>
-<p><strong>A770（dg2）</strong>——社区 fork 是<strong>另一套 adapter 集（本版 35 个 Component）</strong>，顺序即插件 <code>patches/__init__.py</code> 里 <code>COMPONENTS</code> 的定义顺序；内核 <code>0.2.0b3+torch215.dg2</code>。<strong>不会出现 B 系列那套 <code>aimdo_memory_compiler</code> / <code>compiler_compat</code> / <code>qwen_image21_cache</code></strong>：</p>
-<pre><code>[OmniXPU] omni_xpu_kernel 0.2.0b3+torch215.dg2.1 - available: sdp, norm, rotary, linear_fp8, int8, layout
-[OmniXPU] Kitchen XPU backend grafted onto comfy-kitchen 0.2.41: 14 modules, … capabilities
-[OmniXPU] Kitchen backend priority: ['xpu', 'ascend', 'cuda', 'triton', 'eager']
-[OmniXPU] quantized_matmul_adapter: applied
-[OmniXPU] sparse_attention_adapter: skipped (complete native XPU Sol API is unavailable)   ← DG2 无 sol_attn，预期
-[OmniXPU] attention[torch]: rebound … by-value imports across sys.modules
-[OmniXPU] attention_adapter: applied
-[OmniXPU] rotary_adapter: applied
-[OmniXPU] a770_rms_rope_bridge: applied          ← A770 专属：RMS-RoPE 融合桥
-[OmniXPU] norm_adapter: applied
-[OmniXPU] h3_rms_modulation_adapter: skipped (disabled by env)   ← 默认关，见 6.9
-[OmniXPU] fp8_model_adapter: applied
-[OmniXPU] int8_ffn_adapter: applied
-[OmniXPU] int4_gemm_adapter: applied             ← A770 专属
-[OmniXPU] dynamic_vram_boundary_trim: applied
-[OmniXPU] lora_memory_adapter: applied
-[OmniXPU] seedvr_ada_reshape_patch: applied
-[OmniXPU] seedvr_vae_decode_fix: applied
-[OmniXPU] seedvr_capacity_adapter: applied
-[OmniXPU] seedvr_cat_pad_adapter: applied
-[OmniXPU] large_video_preprocess_adapter: applied
-[OmniXPU] a770_kitchen_compat: applied           ← 注册 convrot 反量化与内核 kitchen 算子
-[OmniXPU] a770_int8_native_gate: applied         ← A770 专属
-[OmniXPU] a770_int8_direct_cast: skipped (disabled by env)       ← 实验项，默认关
-[OmniXPU] legacy_interpolate_fix: skipped (disabled by env)
-[OmniXPU] legacy_median_fix: skipped (disabled by env)
-[OmniXPU] sdp_cache_lifecycle: applied
-[OmniXPU] h3_sampling_prefetch: applied
-[OmniXPU] cast_buffer_lifetime: applied          ← 需要 aimdo 生效，否则 skipped (AIMDO not enabled)
-[OmniXPU] host_kv_cache_guard: applied
-[OmniXPU] qwen21_cache_compat: applied
-[OmniXPU] minimax_compat: applied
-[OmniXPU] moss_image_compat: applied
-[OmniXPU] qwen3vl_compat: applied
-[OmniXPU] writable_weight_adapter: applied
-[OmniXPU] xpu_ram_staging_adapter: applied
-Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
-</code></pre>
-<blockquote>
-<p>⚠️ A770 线由社区<strong>独立发版</strong>，adapter 集与版本号都会随社区版本变化——<strong>以上是"正常情况下应该长这样"的范例，最终以你实际启动日志为准</strong>，不要拿 B 系列的名单去核对。</p>
-<p><strong>带 <code>a770_</code> 前缀的三条</strong>（<code>a770_rms_rope_bridge</code> / <code>a770_kitchen_compat</code> / <code>a770_int8_native_gate</code>）是 A770 专属兼容桥，B 系列不会有。其中 <code>a770_kitchen_compat</code> 在<strong>已有 Kitchen XPU 后端</strong>（插件 graft 或 provider）时会把 <code>int8_linear</code> 让给后端，但仍会注册 convrot 反量化与内核 kitchen 算子，所以通常仍是 <code>applied</code>。</p>
-<p><code>Found comfy_kitchen backend xpu</code> 里 <strong><code>available: True</code></strong> 是路由生效的铁证（若版本三角不匹配，这里会是 <code>available: False</code> 且附带 <code>unavailable_reason</code>）。<strong>注意 A770 的 capabilities 里没有 <code>sol_attn</code></strong>（DG2 不支持），这是正常的，不是故障。</p>
-</blockquote>
-<p><strong>④ 工作流实测</strong>：GGUF 模型请用 <strong>UnetLoaderGGUF</strong> 节点（不要用 GGUFLoaderKJ——不走内核加速），对比速度应有明显提升。</p>
-<p><strong>⑤ mono-decode 生效</strong>（仅当你装了第 8 节那个组件）：</p>
-<pre><code class="language-text">:: 启动日志应有四行
-[mono_decode_xpu] w4a8 linear installed=True
-[mono_decode_xpu] rotate+quant installed=1
-[mono_decode_xpu] mono_mlp installed=True
-[mono_decode_xpu] layer installed=True
-</code></pre>
-<ul>
-<li><strong><code>layer installed=True</code> 才是主加速生效</strong>，其余三件是兜底路径。</li>
-<li>⚠️ <strong>一项都不出现</strong> = 目录没放对，不是没编出来。<strong><code>rotate+quant installed=0</code></strong> = kitchen 退到 eager（假 bug，见 8.4）。</li>
-<li>没装这个组件时，这一条<strong>跳过即可</strong>，不影响出图。</li>
-</ul>
 <h3 id="_7">常见问题表</h3>
 <table>
 <thead>
@@ -1428,12 +1264,12 @@ Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
 <tr>
 <td>kitchen xpu 路由没生效</td>
 <td><strong>B 系列</strong>：provider 未装 / 官方包版本与锚不一致 / 未重启；<strong>A770</strong>：插件 <code>vendor/kitchen</code> 缺失或被 <code>OMNIXPU_KITCHEN_GRAFT=0</code> 关掉</td>
-<td>B 系列装 provider wheel + 确认官方 kitchen 0.2.41；A770 确认插件是 <code>dg2-20261130</code> 版（见 3.1）</td>
+<td>B 系列装 provider wheel + 确认官方 kitchen 0.2.42；A770 确认插件是 <code>dg2-20261208</code> 版（见 3.1）</td>
 </tr>
 <tr>
 <td>启动日志 <code>comfy_kitchen backend xpu: available False</code></td>
 <td><strong>B 系列</strong>：版本三角不匹配（ComfyUI pin ↔ 官方包 ↔ provider 锚）；<strong>A770</strong>：graft 被跳过（<code>comfy-kitchen &lt; 0.2.40</code> 或 env 关闭）</td>
-<td>B 系列三者对齐到 0.2.41；A770 升到 ComfyUI 0.46.x 并确认没有设 <code>OMNIXPU_KITCHEN_GRAFT=0</code></td>
+<td>B 系列三者对齐到 0.2.42；A770 升到 ComfyUI 0.47.x 并确认没有设 <code>OMNIXPU_KITCHEN_GRAFT=0</code></td>
 </tr>
 <tr>
 <td>节点没加载（无 <code>[OmniXPU]</code> 日志）</td>
@@ -1448,12 +1284,12 @@ Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
 <tr>
 <td>aimdo 装了但没生效（无 XPU 独占日志行）</td>
 <td>启动 bat 没显式加 <code>--enable-dynamic-vram</code></td>
-<td>见第三部分第 6 节前置条件表</td>
+<td>见第三部分第 5 节前置条件表</td>
 </tr>
 <tr>
 <td><code>runtime provider rejected: comfy_aimdo.xpu ... provider accepts ['…']</code></td>
-<td>provider 版本锚与已装官方包不配对（B 系列锚只有 <code>0.6.0</code>；A770 收 <code>0.5.5</code>/<code>0.5.6</code>/<code>0.6.0</code>/<code>0.6.1</code>/<code>0.6.1+xpu.2.g9bdb4fd</code>）</td>
-<td><strong>两项都对齐到 <code>0.6.0</code></strong>（ComfyUI 0.46.x 自带，两线都别动）；仍失败见 6.7</td>
+<td>provider 版本锚与已装官方包不配对（B 系列锚只有 <code>0.6.0</code>；A770 收 <code>0.5.5</code>/<code>0.5.6</code>/<code>0.6.0</code>/<code>0.6.1</code>/<code>0.6.1+xpu.3.g94a755e</code>）</td>
+<td><strong>两项都对齐到 <code>0.6.0</code></strong>（ComfyUI 0.47.x 自带，两线都别动）；仍失败见 6.7</td>
 </tr>
 <tr>
 <td>开启 aimdo 后卡死/极慢</td>
@@ -1473,7 +1309,7 @@ Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
 <tr>
 <td>找不到 <strong>Model Sparse Attention</strong> 节点</td>
 <td>ComfyUI 低于 0.35.0；或旧 <code>ComfyUI-SolAttn*</code> 残留干扰</td>
-<td>升到 0.46.x；把旧插件移出 <code>custom_nodes</code>（见第三部分 4.3）</td>
+<td>升到 0.47.x；把旧插件移出 <code>custom_nodes</code></td>
 </tr>
 <tr>
 <td><strong>A770</strong> 跑 H3 报 <code>UR_RESULT_ERROR_DEVICE_LOST</code></td>
@@ -1493,12 +1329,12 @@ Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
 <tr>
 <td><strong>A770</strong> 无 XPU 独占日志行、无 <code>DynamicVRAM support detected</code></td>
 <td>① 装错架构（装了 <code>bmg</code> 那份 provider）；② 官方包版本被别的 pip 操作改过；③ bat 没显式加 <code>--enable-dynamic-vram</code></td>
-<td>换装本包 <code>A770(dg2)/</code> 的 <code>0.6.1+xpu.2.g9bdb4fd</code> 那份 + 显式加启动参数（见 6.7 / 6.9）</td>
+<td>换装本包 <code>A770(dg2)/</code> 的 <code>0.6.1+xpu.3.g94a755e</code> 那份 + 显式加启动参数（见 6.7 / 6.9）</td>
 </tr>
 <tr>
 <td><strong>A770</strong> 厨房加速"看起来开了"但没提速</td>
 <td>插件只注册了 xpu 后端、没置顶 registry 优先级（旧版插件的坑）</td>
-<td>换用本版 <code>dg2-20261130</code> 插件；启动日志应出现 <code>Kitchen backend priority: ['xpu', …]</code>（见 3.1）</td>
+<td>换用本版 <code>dg2-20261208</code> 插件；启动日志应出现 <code>Kitchen backend priority: ['xpu', …]</code>（见 3.1）</td>
 </tr>
 <tr>
 <td><strong>A770</strong> 3D VAE 的 group-norm 仍走 eager</td>
@@ -1518,7 +1354,7 @@ Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
 <tr>
 <td>CUTE 已绑定但某些工作流没变快</td>
 <td><code>attention.py</code> 的 torch minor 白名单没跟上（本版已补 <code>(2,15)</code>）；上游只到 <code>(2,14)</code></td>
-<td>确认插件是 20261130 版；自查 <code>_torch_supports_versioned_routes()</code> 应为 <code>True</code>（见 6.5）</td>
+<td>确认插件是 20261208 版；自查 <code>_torch_supports_versioned_routes()</code> 应为 <code>True</code>（见 6.5）</td>
 </tr>
 </tbody>
 </table>
@@ -1646,8 +1482,8 @@ Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
 <h3 id="comfyui">ComfyUI 内核升级后的标准动作（重要）</h3>
 <p>每次升级 ComfyUI 内核后，按顺序执行：</p>
 <ol>
-<li><strong>检查 kitchen</strong>：启动日志里 <code>comfy_kitchen backend xpu</code> 是否 <code>available: True</code> → B 系列没有就对齐版本三角并重装 provider wheel（第 5 节）；A770 看 graft 日志 <code>Kitchen XPU backend grafted …</code> 是否在（3.1）</li>
-<li><strong>检查 aimdo</strong>：<code>pip show comfy-aimdo</code> <strong>两线都须仍为 <code>0.6.0</code></strong>（ComfyUI 0.46.3 的 pin，都别动）—— 它是纯上游基线包，本身不含任何 XPU 代码；真正要查的是 <code>pip show comfy-aimdo-xpu-runtime</code> 有输出、且是对应架构那份（B 系列 <code>0.6.0</code>、A770 <code>0.6.1+xpu.2.g9bdb4fd</code>）。6.13 的崩溃守卫写在 provider 的 <code>_vendor/comfy_aimdo/model_vbar.py</code> 里，<strong>装 provider 即生效，不需要升官方包</strong>（<strong>A770 见 6.7</strong>）</li>
+<li><strong>检查 kitchen</strong>：启动日志里 <code>comfy_kitchen backend xpu</code> 是否 <code>available: True</code> → B 系列没有就对齐版本三角并重装 provider wheel（第 4 节）；A770 看 graft 日志 <code>Kitchen XPU backend grafted …</code> 是否在（3.1）</li>
+<li><strong>检查 aimdo</strong>：<code>pip show comfy-aimdo</code> <strong>两线都须仍为 <code>0.6.0</code></strong>（ComfyUI 0.47.4 的 pin，都别动）—— 它是纯上游基线包，本身不含任何 XPU 代码；真正要查的是 <code>pip show comfy-aimdo-xpu-runtime</code> 有输出、且是对应架构那份（B 系列 <code>0.6.0</code>、A770 <code>0.6.1+xpu.3.g94a755e</code>）。6.13 的崩溃守卫写在 provider 的 <code>_vendor/comfy_aimdo/model_vbar.py</code> 里，<strong>装 provider 即生效，不需要升官方包</strong>（<strong>A770 见 6.7</strong>）</li>
 <li><strong>检查 torch</strong>：版本变了 → 内核 wheel 需要重新编译（联系包提供者）</li>
 <li><strong>检查节点</strong>：<code>[OmniXPU]</code> 日志的 adapter 是否 still applied</li>
 <li><strong>检查稀疏注意力</strong>（B 系列）：<strong>Model Sparse Attention</strong> 节点是否存在 + <code>sparse_attention_adapter</code> 是否 applied</li>
@@ -1686,12 +1522,21 @@ Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
 </tbody>
 </table>
 <blockquote>
-<p>📌 <strong>最近一次实测（B580 / torch 2.14 栈 / 20260928 版，升级上游 #732 后复测）</strong>：ZIT_REDzimageTurbo2.0 INT8-ConvRot（8 步）——<strong>整任务 75.29 s（~1.17 it/s）</strong>，DiT 加载 <strong>6850.19 MB</strong>（= 20260921 基线 6850 MB，<strong>显存占用无回归</strong>）。</p>
-<p>⚠️ <strong>本版（20261130）没有重跑上面这张表</strong>——那些数字来自 20260928 版基线，仍是目前最新的一组可比数据。本版 kernel 相对上一版<strong>只多了一条算子</strong>（#796 的 FP32 D72 vision attention），它作用在 <strong>Qwen3-VL / Qwen3.5 系 vision encoder</strong> 上：<strong>MiniMax H3 图像编辑</strong>（TE = Qwen3-VL-32B）与 <strong>Qwen-Image 2.1 图像编辑</strong>（TE = Qwen3-VL-8B）共用同一个 <code>Qwen35VisionAttention</code> 类，两者都会命中。<strong>但它不碰 DiT 主链</strong>——Qwen-Image 2.1 的 DiT（<code>model_type FLUX</code>）以及 Krea2 / Flux2 / Lumina 都不受影响，所以上表可以继续参照。</p>
-<p>✅ <strong>本版唯一带实测数值的结论</strong>：FP32 D72 那条新算子在 B580 上对 FP64 参考的误差是官方 FP32 SDPA 的 <strong>0.25×－0.69×</strong>，<code>Inf</code> / <code>NaN</code> / <code>FLT_MAX</code> 与 ±2¹²³ 级极值行为全部与参考一致——<strong>先保证数值不劣于官方路径</strong>。速度收益取决于 <strong>vision 序列长度</strong>（图像分辨率越高越长；上游在 B70 上实测 8 MP 时该调用 0.635 s → 0.297 s），本指南不给具体倍数。</p>
-<p>📌 <strong>新增的 <code>comfy-mono-decode-xpu</code> 本指南未做端到端实测</strong>：它只影响 Qwen3.5-9B 的 decode，与上面几个工作流无关。上游在 B70 上给出显著提升，但明确写了 <strong>B580 只做过功能验证、未做性能验证</strong>——所以本指南<strong>不给 B580 的性能承诺</strong>，只保证「装了能跑、关掉能退」。</p>
+<p>📌 <strong>最近一次可比基线（B580 / 20260928 版复测，升级上游 #732 后）</strong>：ZIT_REDzimageTurbo2.0 INT8-ConvRot（8 步）<strong>整任务 75.29 s（~1.17 it/s）</strong>，DiT 加载 <strong>6850.19 MB</strong>（= 20260921 基线 6850 MB，<strong>显存占用无回归</strong>）。</p>
+<p>⚠️ <strong>本版（20261208）没有重跑上面这张表</strong>——本版内核相对上一版只多了两条算子，且<strong>两条都不碰现有工作流的主链</strong>：</p>
+<ul>
+<li><strong>na3d</strong>（#804）只服务 <strong>LTX 2.4 video VAE</strong>——Krea2 / Flux2 / Qwen-Image / H3 / ZIT 的 DiT 主链都不调用它；</li>
+<li><strong>ConvRot W4A4 DPAS</strong>（#806）只在<strong>加载 W4A4 模型</strong>时进入计算路径——你现在跑的是 INT8（<code>int8_tensorwise</code>）与 GGUF，<strong>完全不经过它</strong>。</li>
+</ul>
+<p>所以上面那张表可以继续参照；这两条新算子对它们的成绩<strong>既没有影响，也没有收益</strong>。</p>
+<p>✅ <strong>本版带实测数值的两条新结论</strong>（都在 B580 上量的）：</p>
+<ul>
+<li><strong>na3d</strong>：对拍 <strong>15/15</strong> 通过（BF16 容差内，最大绝对误差 0.01562），吞吐比 eager <strong>快 11.8–21.2×</strong>（例：<code>(1,16,24,40,8,64)</code> / 窗口 <code>(3,5,5)</code> → 0.67 ms vs 14.21 ms = 21.24×）。<strong>必须设 <code>OMNI_XPU_NA3D_SKU=bmg</code>（或写具体型号）</strong> 才会派发。</li>
+<li><strong>W4A4 这条链的打通</strong>：<code>supports_convrot_w4a4_dpas(xpu:0) → True</code>（架构门控 <code>bmg_g21</code>）；装 <code>0.2.42</code> provider 后 <code>convrot_w4a4</code> 从 ComfyUI 的 disabled 量化格式列表里消失，<code>registry.get_capable_backend('convrot_w4a4_linear') = 'xpu'</code>。这是<strong>能力打通</strong>的证明，<strong>不是</strong>性能数据——本指南没跑 W4A4 模型，不给倍数。</li>
+</ul>
+<p>📌 <strong><code>comfy-mono-decode-xpu</code> 本指南仍未做端到端实测</strong>：它只影响 Qwen3.5-9B 的 decode，与上面几个工作流无关。上游在 B70 上给出显著提升，但 <strong>B580 只做过功能验证、未做性能验证</strong>——本指南<strong>不给 B580 的性能承诺</strong>，只保证「装了能跑、关掉能退」。</p>
 <p>该次的实测证据：<strong>kitchen xpu 后端在服务 INT8 路径</strong>（<code>Native ops: int8_tensorwise</code>），<strong>omni_xpu_kernel 在服务 norm 与 CUTE attention</strong>（<code>[OmniXPU] norm first use</code> / <code>attention CUTE #1..#3</code>）。两条<strong>不同加速链</strong>同时出现在一段日志里是正常的（见 FAQ Q3）。</p>
-<p>✅ <strong>20260921 版曾标注的最大风险点已排除</strong>：内核 INT8 路径传入 <code>input_act='rms_norm'</code> 曾被认为会硬崩；实测 xpu 后端有<strong>独立前置分支</strong>走原生 <code>kitchen.rms_norm_*_int8</code> 并置 <code>input_act=None</code> 后再入 <code>_INT8_LINEAR_INPUT_ACTS</code>（该枚举本就不含 <code>rms_norm</code>），<strong>不会崩</strong>。</p>
+<p>✅ <strong>稀疏注意力侧本版有 B580 实跑记录</strong>：H3 + <code>Model Sparse Attention</code>（<code>sol-attn</code>，<code>tau=1.2</code>，<code>start_percent=0.2</code>）在 B580 跑通，同卡对照 <strong>约 5–7×</strong>（去掉初始化后单步 ~44.7 s），日志确认 <code>sparse producer path: 77200 tokens, sinks (0, 46)/(32, 46)</code>。⚠️ 那条日志里 <code>dense_blocks</code> 写的是 <code>"0-2,-1"</code>——<strong><code>-1</code> 不生效</strong>（解析器只认非负整数，会被读成 <code>1</code>），H3 是 50 层，想排除最后三层要写 <code>0-2,47-49</code>（见 4.2 的易错点）。</p>
 <p>⏱️ 相对 20260921 基线的 71.79 s，75.29 s 属<strong>正常波动区间</strong>（同一工作流、同一模型、8 步；差异主要来自加载与首次运行开销），<strong>不是性能回归</strong>。</p>
 </blockquote>
 <h3 id="faq_1">FAQ</h3>
@@ -1699,8 +1544,8 @@ Found comfy_kitchen backend xpu: {'available': True, 'disabled': False, ...}
 A：架构不同（DG2 vs BMG），内核 wheel 不通用，<strong>注意力引擎也不同</strong>——A770 走 <strong>ESIMD/DPAS 侧车</strong>，B 系列走 <strong>CUTE / sol_attn</strong>（对照见 6.9）。<strong>两线分包</strong>：B 系列文件在 <code>B系列(bmg)/</code>，A 系列文件在 <code>A770(dg2)/</code>，各自的 kernel wheel 与插件 zip <strong>不要交叉装</strong>。
 两线的"第三件"也不一样：</p>
 <ul>
-<li><strong>kitchen</strong>：B 系列要单独装 <code>B系列(bmg)/</code> 的 <code>comfy_kitchen_xpu_runtime-0.2.41</code>（manifest <code>xpu_targets</code> 含 <code>bmg</code>+<code>dg2</code>，但请按线使用）；<strong>A770 不需要</strong>——插件自带 <code>vendor/kitchen</code>，import 时把 XPU 后端 graft 进官方 <code>comfy-kitchen</code>。</li>
-<li><strong>aimdo</strong>：两线各一份，<strong>版本号与锚不同</strong>——B 系列 <code>0.6.0+torch215.bmg.oneapi262</code>（锚只有 <code>["0.6.0"]</code>）、A770 <code>0.6.1+xpu.2.g9bdb4fd</code>（锚五值，含 <code>0.6.0</code>）。<strong>装错架构默认不会报错</strong>（<code>xpu_targets</code> 只在设了 <code>OMNI_IMAGE_XPU_TARGET</code> 时才校验，见 6.2），请按 <code>pip show</code> 的 Version 认线（见 6.7 / 6.9）。</li>
+<li><strong>kitchen</strong>：B 系列要单独装 <code>B系列(bmg)/</code> 的 <code>comfy_kitchen_xpu_runtime-0.2.42</code>（manifest <code>xpu_targets</code> 含 <code>bmg</code>+<code>dg2</code>，但请按线使用）；<strong>A770 不需要</strong>——插件自带 <code>vendor/kitchen</code>，import 时把 XPU 后端 graft 进官方 <code>comfy-kitchen</code>。</li>
+<li><strong>aimdo</strong>：两线各一份，<strong>版本号与锚不同</strong>——B 系列 <code>0.6.0+torch215.bmg.oneapi262</code>（锚只有 <code>["0.6.0"]</code>）、A770 <code>0.6.1+xpu.3.g94a755e</code>（锚五值，含 <code>0.6.0</code>）。<strong>装错架构默认不会报错</strong>（<code>xpu_targets</code> 只在设了 <code>OMNI_IMAGE_XPU_TARGET</code> 时才校验，见 6.2），请按 <code>pip show</code> 的 Version 认线（见 6.7 / 6.9）。</li>
 </ul>
 <p><strong>Q2：需要安装 oneAPI 吗？</strong>
 A：<strong>不需要</strong>。oneAPI 只是编译内核时的工具；runtime 的 DLL 依赖（sycl9 等）由 torch 2.15 环境自带。前提是 torch 必须是 2.15.0+xpu（与内核 wheel、aimdo provider 配对）。</p>
@@ -1723,15 +1568,15 @@ A：本版三层门槛：① 内核 <strong>b2+</strong>（含 <code>cute.sol_at
 <p><strong>Q11：Qwen-Image 能用稀疏注意力吗？</strong>
 A：可以试——bf16 + D128 + 长序列（实测 seq=4224）匹配，cross-attention（图像↔文本）部分预期 dense（不稀疏）。命中与否以节点 <code>verbose</code> 日志为准；不匹配自动回退，不会崩。</p>
 <p><strong>Q12：<code>comfy-mono-decode-xpu</code> 到底是插件还是 whl？我该按哪套流程装？</strong>
-A：<strong>插件</strong>（ComfyUI 自定义节点），不是 provider whl。判据：<code>pyproject.toml</code> 里有 <code>[tool.comfy]</code> 段（Registry 自定义节点元数据）、根 <code>__init__.py</code> 是节点入口且 <code>NODE_CLASS_MAPPINGS = {}</code>（<strong>不注册任何节点</strong>）、<strong>没有</strong> <code>provider.json</code> 和 <code>compatible_versions</code> 锚、产物是原地编出来的 <code>_C.cp313-win_amd64.pyd</code>。所以：<strong>解压 zip 到 <code>custom_nodes</code>，不要 <code>pip install</code></strong>，也不要用"查 wheel 版本"那套方法核对它——它 <code>version = "0.1.0"</code> 永远不变，只能按 commit 认。详见第 8 节。</p>
-<p><strong>Q13：B 系列 aimdo provider 是 0.6.0、A770 是 0.6.1+xpu.2.g9bdb4fd——官方包要跟着升吗？</strong></p>
+A：<strong>插件</strong>（ComfyUI 自定义节点），不是 provider whl。判据：<code>pyproject.toml</code> 里有 <code>[tool.comfy]</code> 段（Registry 自定义节点元数据）、根 <code>__init__.py</code> 是节点入口且 <code>NODE_CLASS_MAPPINGS = {}</code>（<strong>不注册任何节点</strong>）、<strong>没有</strong> <code>provider.json</code> 和 <code>compatible_versions</code> 锚、产物是原地编出来的 <code>_C.cp313-win_amd64.pyd</code>。所以：<strong>解压 zip 到 <code>custom_nodes</code>，不要 <code>pip install</code></strong>，也不要用"查 wheel 版本"那套方法核对它——它 <code>version = "0.1.0"</code> 永远不变，只能按 commit 认。详见第 7 节。</p>
+<p><strong>Q13：B 系列 aimdo provider 是 0.6.0、A770 是 0.6.1+xpu.3.g94a755e——官方包要跟着升吗？</strong></p>
 <p>A：<strong>provider 版本号不同是设计，但官方包两线都用 <code>0.6.0</code>，谁都不要动。</strong></p>
 <ul>
 <li>B 系列那份 provider 的锚<strong>只写 <code>["0.6.0"]</code></strong>，严格对齐 ComfyUI <code>requirements.txt</code> 的 <code>comfy-aimdo==0.6.0</code>；换成别的版本会被<strong>明确拒绝</strong>。</li>
-<li>A770 那份是社区 fork 自己的版本线（<code>+xpu.2.g9bdb4fd</code> 是 fork 里的真版本号），锚接受 <strong><code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.2.g9bdb4fd</code></strong> 五档——<code>0.6.0</code> 命中，<strong>所以官方包保持不动即可</strong>。</li>
+<li>A770 那份是社区 fork 自己的版本线（<code>+xpu.3.g94a755e</code> 是 fork 里的真版本号），锚接受 <strong><code>0.5.5</code> / <code>0.5.6</code> / <code>0.6.0</code> / <code>0.6.1</code> / <code>0.6.1+xpu.3.g94a755e</code></strong> 五档——<code>0.6.0</code> 命中，<strong>所以官方包保持不动即可</strong>。</li>
 <li><strong>版本配对的判据只有这一条</strong>：「provider 锚 ∋ 已装官方包版本」——它<strong>只管版本</strong>；能否真正激活还要 torch 精确等于 <code>2.15.0+xpu</code>、平台在清单支持列表内（见 6.2）。</li>
 </ul>
-<p><strong>顺带纠正一个旧说法</strong>：以前本指南写「A770 要升官方包到 <code>0.6.1</code>，因为 6.13 的崩溃修复在官方包里」——<strong>这是错的</strong>。官方 <code>comfy-aimdo</code> 是纯上游 CUDA/ROCm 包，<code>0.6.0</code> 与 <code>0.6.1</code> 的 <code>model_vbar.py</code> <strong>逐字节相同（6,881 B）</strong>、<strong>完全不含 XPU 代码</strong>；6.13 的守卫在 <strong>provider 的 <code>_vendor/comfy_aimdo/model_vbar.py</code>（35,756 B）</strong> 里，插件加载 provider 时把它<strong>前置</strong>到 <code>comfy_aimdo.__path__</code>（<code>runtime_bootstrap.py:485</code>），运行时命中的就是它。<strong>装 provider 就等于修复生效</strong>，升官方包既无必要、还会让对齐脚本报 pin 不一致。详见 6.13。</p>
+<p><strong>顺带纠正一个旧说法</strong>：以前本指南写「A770 要升官方包到 <code>0.6.1</code>，因为 6.13 的崩溃修复在官方包里」——<strong>这是错的</strong>。官方 <code>comfy-aimdo</code> 是纯上游 CUDA/ROCm 包，<code>0.6.0</code> 与 <code>0.6.1</code> 的 <code>model_vbar.py</code> <strong>逐字节相同（6,881 B）</strong>、<strong>完全不含 XPU 代码</strong>；6.13 的守卫在 <strong>provider 的 <code>_vendor/comfy_aimdo/model_vbar.py</code>（36,047 B）</strong> 里，插件加载 provider 时把它<strong>前置</strong>到 <code>comfy_aimdo.__path__</code>（<code>runtime_bootstrap.py:485</code>），运行时命中的就是它。<strong>装 provider 就等于修复生效</strong>，升官方包既无必要、还会让对齐脚本报 pin 不一致。详见 6.13。</p>
 <hr />
 <h2 id="_8">第六部分：内核升级后的组件检查与恢复</h2>
 <blockquote>
@@ -1782,7 +1627,7 @@ A：<strong>插件</strong>（ComfyUI 自定义节点），不是 provider whl�
 </tbody>
 </table>
 <blockquote>
-<p><strong>A770 补充</strong>：<strong>A770 不需要 kitchen provider</strong>——插件自带 <code>vendor/kitchen</code>，import 时把 XPU 后端 graft 进官方 <code>comfy-kitchen</code>（装了 provider 则自动让位）；<strong>aimdo provider 分线</strong>（B 系列 <code>0.6.0+torch215.bmg.oneapi262</code>、A770 <code>0.6.1+xpu.2.g9bdb4fd</code>，<strong>两线锚不同</strong>：B 系列只有 <code>["0.6.0"]</code>、A770 收 <code>["0.5.5","0.5.6","0.6.0","0.6.1","0.6.1+xpu.2.g9bdb4fd"]</code>，装错架构会被拒，见 6.7）。A770 的<strong>内核走 <code>dg2</code> 线、由社区独立发版</strong>，不跟随官方版本号（本版恰好都到了 <code>0.2.0b3</code>，属巧合，不代表以后同步）。A770 的恢复与升级见本包 <code>A770(dg2)/</code> 或社区 release 页，详见 6.9。</p>
+<p><strong>A770 补充</strong>：<strong>A770 不需要 kitchen provider</strong>——插件自带 <code>vendor/kitchen</code>，import 时把 XPU 后端 graft 进官方 <code>comfy-kitchen</code>（装了 provider 则自动让位）；<strong>aimdo provider 分线</strong>（B 系列 <code>0.6.0+torch215.bmg.oneapi262</code>、A770 <code>0.6.1+xpu.3.g94a755e</code>，<strong>两线锚不同</strong>：B 系列只有 <code>["0.6.0"]</code>、A770 收 <code>["0.5.5","0.5.6","0.6.0","0.6.1","0.6.1+xpu.3.g94a755e"]</code>，装错架构会被拒，见 6.7）。A770 的<strong>内核走 <code>dg2</code> 线、由社区独立发版</strong>，不跟随官方版本号（本版恰好都到了 <code>0.2.0b3</code>，属巧合，不代表以后同步）。A770 的恢复与升级见本包 <code>A770(dg2)/</code> 或社区 release 页，详见 6.9。</p>
 </blockquote>
 <h3 id="62-provider-comfyui-provider">6.2 provider 的「双锚」：ComfyUI 一抬依赖，provider 就可能失效</h3>
 <blockquote>
@@ -1801,7 +1646,7 @@ A：<strong>插件</strong>（ComfyUI 自定义节点），不是 provider whl�
 <tr>
 <td>① 官方包版本</td>
 <td>provider 清单里写死 <code>compatible_versions</code>，必须<strong>命中</strong>已装官方版本。<strong>单值 = 精确匹配；多值 = 允许其中任一个</strong>（本版 A770 的 aimdo 就是五值）</td>
-<td>kitchen <code>["0.2.41"]</code>；aimdo B 系列 <code>["0.6.0"]</code>、A770 <code>["0.5.5", "0.5.6", "0.6.0", "0.6.1", "0.6.1+xpu.2.g9bdb4fd"]</code></td>
+<td>kitchen <code>["0.2.42"]</code>；aimdo B 系列 <code>["0.6.0"]</code>、A770 <code>["0.5.5", "0.5.6", "0.6.0", "0.6.1", "0.6.1+xpu.3.g94a755e"]</code></td>
 </tr>
 <tr>
 <td>② PyTorch 版本</td>
@@ -1815,41 +1660,42 @@ A：<strong>插件</strong>（ComfyUI 自定义节点），不是 provider whl�
 </blockquote>
 <p><strong>为什么要有锚</strong>：provider 的 <code>_vendor/</code> 目录里装的是"某个官方版本对应的 XPU 实现"，而官方包提供的是 API 契约。官方换版本意味着契约可能变——这时<strong>明确拒绝</strong>比"看起来能跑"更安全。</p>
 <p><strong>关键：官方包版本由 ComfyUI 自己决定，而且变得很勤</strong></p>
-<pre><code class="language-text">ComfyUI\requirements.txt 固定了官方版本：
-    comfy-kitchen==0.2.41
+<pre><code class="language-text">ComfyUI\requirements.txt 固定了官方版本（本版实测 ComfyUI 0.47.4）：
+    comfy-kitchen==0.2.42
     comfy-aimdo==0.6.0
 </code></pre>
-<p><strong>0.45.2 那一跳 pin 动了半格</strong>：<code>comfy-kitchen</code> <code>0.2.40</code> → <strong><code>0.2.41</code></strong>，<code>comfy-aimdo</code> 保持 <code>0.6.0</code>。而 <strong>本版（对齐 ComfyUI 0.46.3）pin 一个都没动</strong>。下表把历次抬升摊开：</p>
+<p><strong>0.47.x 这一跳抬的又是 kitchen</strong>：<code>comfy-kitchen</code> <code>0.2.41</code> → <strong><code>0.2.42</code></strong>，而 <code>comfy-aimdo</code> 仍停在 <code>0.6.0</code>（从 0.43.x 抬到 0.6.0 之后就没动过）。于是出现一个<strong>混合态</strong>：aimdo provider 不用换、<strong>kitchen provider 必须换</strong>。</p>
 <table>
 <thead>
 <tr>
 <th>包</th>
-<th>变化前（20261026 版）</th>
-<th>中间态（20261031 起）</th>
-<th>本版及之后（0.45.2 起）</th>
+<th>20261031 版</th>
+<th>20261130 版</th>
+<th><strong>本版（ComfyUI 0.47.4）</strong></th>
 <th>说明</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>comfy-kitchen</td>
-<td>0.2.39</td>
 <td>0.2.40</td>
-<td><strong>0.2.41</strong></td>
-<td>0.43.x 那一跳抬到 0.2.40；<strong>0.45.x 这一跳抬到 0.2.41</strong></td>
+<td>0.2.41</td>
+<td><strong>0.2.42</strong></td>
+<td>0.43.x→0.2.40；0.45.x→0.2.41；<strong>0.47.x→0.2.42</strong></td>
 </tr>
 <tr>
 <td>comfy-aimdo</td>
-<td>0.5.6</td>
+<td>0.6.0</td>
 <td>0.6.0</td>
 <td><strong>0.6.0（未变）</strong></td>
-<td>只在 0.43.x 抬过一次，0.45.x 与 0.46.x 都没有动它</td>
+<td>只在 0.43.x 抬过一次，此后再没动</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p>✅ <strong>0.46.x 这一跳：pin 一个都没动</strong>（仍是 <code>comfy-kitchen==0.2.41</code> / <code>comfy-aimdo==0.6.0</code>）→ <strong>kitchen provider 与 B 系列 aimdo provider 都不用换</strong>。这是本指南历史上第一次「ComfyUI 升版本、provider 不用重打」。⚠️ 但 0.46.x 有一处<strong>行为</strong>变化：<code>dynamic_vram_supported()</code> 只认 NVIDIA / AMD，<strong>Intel 卡必须显式带 <code>--enable-dynamic-vram</code></strong>（见 6.12）。</p>
-<p>✅ <strong>这次又被验证一遍</strong>：0.43.x 那一跳抬的是 <code>comfy-kitchen==0.2.40</code> + <code>comfy-aimdo==0.6.0</code>；到了 <strong>0.45.x，<code>comfy-kitchen</code> 再抬到 <code>0.2.41</code>，kitchen provider 就得跟着重打一份</strong>（本包这份就是，见第三部分第 5 节 / 6.4）。而 <code>comfy-aimdo</code> 仍然停在 <code>0.6.0</code>，<strong>aimdo provider 一行没动、也无需重装</strong>。这再次说明：<strong>ComfyUI 每次抬依赖，provider 都要跟着重打</strong>，不存在「装一次管很久」。</p>
+<p>✅ <strong>本版的正确动作只有一件</strong>：把 kitchen provider 换成 <code>0.2.42-20261208</code> 那份。<strong>B 系列 aimdo provider 与 A770 内核都不用动</strong>——前者锚仍是 <code>["0.6.0"]</code>、后者未重编。</p>
+<p>⚠️ 但 0.47.x 起的那处<strong>行为</strong>变化照旧生效：<code>dynamic_vram_supported()</code> 只认 NVIDIA / AMD，<strong>Intel 卡必须显式带 <code>--enable-dynamic-vram</code></strong>（见 6.12）。</p>
+<p>⚠️ <strong>别只看版本号</strong>：这些是<strong>独立于 ComfyUI 版本号</strong>的提交（如 <code>Update comfy-kitchen version to 0.2.33</code>）。也就是说，<strong>不必等到"升级到新版本号"</strong>——一次普通的 <code>git pull</code> 就可能撞上。</p>
 <p>⚠️ <strong>别只看版本号</strong>：这些是<strong>独立于 ComfyUI 版本号</strong>的提交（如 <code>Update comfy-kitchen version to 0.2.33</code>）。也就是说，<strong>不必等到"升级到新版本号"</strong>——一次普通的 <code>git pull</code> 就可能撞上。</p>
 </blockquote>
 <p><strong>一旦失配长什么样（响亮失败，不崩）</strong>——下面是上游 pin 抬升过程中<strong>两次真实失配的原始日志</strong>（<strong>历史示例</strong>，取自 2026-09 期间；本版已全部对齐，正常不会出现）：</p>
@@ -1930,7 +1776,7 @@ A：<strong>插件</strong>（ComfyUI 自定义节点），不是 provider whl�
 </tbody>
 </table>
 <blockquote>
-<p>⚠️ <strong>最需要警惕的反而是最后一行</strong>：provider 失效会打 warning，而 OmniXPU 的 adapter 找不到 patch 目标时，只体现为日志里一行从 <code>xxx_adapter: applied</code> 变成 <code>xxx_adapter: skipped</code>——<strong>功能没了却不报错</strong>。升级后请主动核对启动日志里的 adapter 列表（见第四部分「验证③」）。</p>
+<p>⚠️ <strong>最需要警惕的反而是最后一行</strong>：provider 失效会打 warning，而 OmniXPU 的 adapter 找不到 patch 目标时，只体现为日志里一行从 <code>xxx_adapter: applied</code> 变成 <code>xxx_adapter: skipped</code>——<strong>功能没了却不报错</strong>。升级后请主动核对启动日志里的 adapter 列表（可用 <strong>OmniXPU Status</strong> 节点核对）。</p>
 </blockquote>
 <h3 id="63-omni_xpu_kernel">6.3 omni_xpu_kernel：通常不用管</h3>
 <ul>
@@ -1952,7 +1798,7 @@ A：<strong>插件</strong>（ComfyUI 自定义节点），不是 provider whl�
 <ul>
 <li><strong>旧版问题</strong>（≤20260901 的 0.2.31.post1 整包）：<code>requirements.txt</code> 固定官方 kitchen → 升级时被官方纯版覆盖（xpu 后端丢失）</li>
 <li><strong>新版机制</strong>（provider 架构）：官方 comfy-kitchen 由 pip 管理、XPU provider（<code>comfy_kitchen_xpu_runtime</code>）常驻 site-packages，二者解耦</li>
-<li><strong>⚠️ 但版本三角要跟着走</strong>：ComfyUI 抬高官方 pin（本版就是 0.2.40 → 0.2.41，ComfyUI 0.45.x 那一跳）时，provider 的 <code>compatible_versions</code> 锚会对不上 → provider 被明确拒绝、路由回落慢路径。<strong>这是"响亮失败"，不崩</strong></li>
+<li><strong>⚠️ 但版本三角要跟着走</strong>：ComfyUI 抬高官方 pin（本版就是 0.2.40 → 0.2.42，ComfyUI 0.45.x 那一跳）时，provider 的 <code>compatible_versions</code> 锚会对不上 → provider 被明确拒绝、路由回落慢路径。<strong>这是"响亮失败"，不崩</strong></li>
 <li><strong>检查</strong>：</li>
 </ul>
 <pre><code class="language-text">python -m pip show comfy-kitchen-xpu-runtime   :: 有输出 = provider 已装
@@ -1983,8 +1829,8 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-kitchen')
 <tbody>
 <tr>
 <td>本版新增</td>
-<td><code>adapters/aimdo_memory_compiler.py</code>（+4 行：完成态同步屏障）、<code>compiler_compat.py</code>（+1 行：<code>synchronize</code> 签名白名单）——<strong>#769 只改这 2 个代码文件，不新增文件（另 <code>README.md</code> +3/−1）</strong></td>
-<td><strong>A770 那份本版共 35 个 Component</strong>：含 <code>host_kv_cache.py</code>、<code>minimax_compat.py</code>、<code>moss_image_compat.py</code>、<code>qwen21_cache_compat.py</code>、<code>qwen3vl_compat.py</code>、<code>cast_buffer_lifetime.py</code>、<code>writable_weights.py</code>、<code>xpu_ram_staging.py</code>、<code>int4_gemm.py</code>、<code>int8_direct_cast.py</code>、<code>seedvr_cat_pad.py</code>、<code>kitchen_compat.py</code>、<code>rms_rope.py</code>、<code>nodes/sdp_cache.py</code>；<strong>另新增 <code>vendor/kitchen/</code>（14 个 py 的厨房后端快照）+ <code>patches/kitchen_backend.py</code>（graft 逻辑）</strong>，以及 <code>tests/</code>（7 个自测脚本）、<code>UPSTREAM_README.md</code></td>
+<td><code>adapters/quantized_matmul.py</code> 同步 #806（新增 <code>_cr_w4a4_available(device)</code> 探测，配合 provider 0.2.42 把 <code>convrot_w4a4</code> 从 disabled 列表解除）</td>
+<td><strong>A770 那份本版共 36 个 Component</strong>：新增 <code>a770_w4a8_encoder</code>（<code>adapters/w4a8_encoder.py</code> + <code>tests/test_w4a8_encoder.py</code>），另有 <code>host_kv_cache.py</code>、<code>minimax_compat.py</code>、<code>moss_image_compat.py</code>、<code>qwen21_cache_compat.py</code>、<code>qwen3vl_compat.py</code>、<code>cast_buffer_lifetime.py</code>、<code>writable_weights.py</code>、<code>xpu_ram_staging.py</code>、<code>int4_gemm.py</code>、<code>int8_direct_cast.py</code>、<code>seedvr_cat_pad.py</code>、<code>kitchen_compat.py</code>、<code>rms_rope.py</code>、<code>nodes/sdp_cache.py</code>；<strong>另带 <code>vendor/kitchen/</code>（14 个 py 的厨房后端快照）+ <code>patches/kitchen_backend.py</code>（graft 逻辑）</strong>，以及 <code>tests/</code>（7 个自测脚本）、<code>UPSTREAM_README.md</code></td>
 </tr>
 <tr>
 <td>注意力</td>
@@ -2020,27 +1866,27 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-kitchen')
 </table>
 <ul>
 <li><strong>验证</strong>：启动日志应见 <code>[OmniXPU] xxx_adapter: applied</code>（A770 另有 <code>a770_*</code> 前缀的专属桥）；若缺失或报 patch 目标找不到 → 内核 API 变了，需等插件更新</li>
-<li><strong>恢复 / 升级</strong>：重新解压本包对应的 zip 到 <code>custom_nodes\</code>——B 系列用 <code>B系列(bmg)\ComfyUI-OmniXPU.bmg-20261130.zip</code>，A770 用 <code>A770(dg2)\ComfyUI-OmniXPU.dg2-20261130.zip</code>（<strong>A770 的 zip 里 <code>vendor/kitchen</code> 必须完整</strong>，否则厨房加速会退化为纯 eager）<ul>
+<li><strong>恢复 / 升级</strong>：重新解压本包对应的 zip 到 <code>custom_nodes\</code>——B 系列用 <code>B系列(bmg)\ComfyUI-OmniXPU.bmg-20261208.zip</code>，A770 用 <code>A770(dg2)\ComfyUI-OmniXPU.dg2.7132bf3-20261208.zip</code>（<strong>A770 的 zip 里 <code>vendor/kitchen</code> 必须完整</strong>，否则厨房加速会退化为纯 eager）<ul>
 <li>🔴 <strong>升级前先把旧目录整个删掉，再解压</strong>：<code>custom_nodes\ComfyUI-OmniXPU</code> 直接覆盖解压<strong>不会删除</strong>旧版本里已废弃的文件。<strong>尤其是之前把 bmg 版和 A770(dg2) 版混装在同一目录过的人</strong>——会残留 5 个 bmg 专属文件和旧的 <code>__init__.py</code> / <code>qwen3vl_compat.py</code>，症状是启动时报一堆找不到的 patch 目标、或 adapter 走错分支。正确做法：先 <code>rmdir /s /q custom_nodes\ComfyUI-OmniXPU</code> → 再解压 → 重启。</li>
-<li>🆕 <strong><code>dg2-20261130</code> 还修了一个视觉塔崩溃</strong>：<code>Qwen35VisionModel.rot_pos_emb</code> 里 <code>freq_table[pos_ids]</code> 会触发 <code>UR_RESULT_ERROR_DEVICE_LOST (20)</code>（上游 <code>ComfyUI-OmniXPU#15</code>）。本版 A770 插件的 <code>adapters/qwen3vl_compat.py</code> 里加了 <code>safe_rot_pos_emb</code> 补丁；<strong>B 系列那份插件没有这个文件</strong>（官方线未受影响）。</li>
+<li>📌 <strong>上一版 <code>dg2-20261130</code> 修的视觉塔崩溃，本版继续保留</strong>：<code>Qwen35VisionModel.rot_pos_emb</code> 里 <code>freq_table[pos_ids]</code> 会触发 <code>UR_RESULT_ERROR_DEVICE_LOST (20)</code>（上游 <code>ComfyUI-OmniXPU#15</code>）。本版 A770 插件的 <code>adapters/qwen3vl_compat.py</code> 里仍有 <code>safe_rot_pos_emb</code> 补丁；<strong>B 系列那份插件没有这个文件</strong>（官方线未受影响）。</li>
 </ul>
 </li>
 </ul>
 <h3 id="66-comfyui-b">6.6 稀疏注意力（ComfyUI 原生节点）：升级后的验证与恢复（仅 B 系列）</h3>
 <ul>
-<li><strong>本版起不再随包提供 <code>ComfyUI-SolAttn</code> 插件</strong>——ComfyUI 0.35.0+ <strong>内置</strong> <strong>Model Sparse Attention</strong> 节点，上游已把旧的 <strong>Patch Sol-Attn</strong> 入口标记为 deprecated。装过旧插件的，按第三部分 4.3 迁移后<strong>把它移出 <code>custom_nodes</code></strong>。</li>
+<li><strong>本版起不再随包提供 <code>ComfyUI-SolAttn</code> 插件</strong>——ComfyUI 0.35.0+ <strong>内置</strong> <strong>Model Sparse Attention</strong> 节点，上游已把旧的 <strong>Patch Sol-Attn</strong> 入口标记为 deprecated。装过旧插件的，<strong>先备份原工作流</strong>，把 <strong>Patch Sol-Attn</strong> 换成内置 <strong>Model Sparse Attention</strong> 节点重连后，<strong>把它移出 <code>custom_nodes</code></strong>。</li>
 <li><strong>ComfyUI 升级影响</strong>：内置节点随 ComfyUI 一起走，<strong>不需要重装任何东西</strong>；但<strong>稀疏资格的判定契约可能变</strong>——ComfyUI-OmniXPU 的 <code>sparse_attention_adapter</code> 会随之失效（静默 skipped）。</li>
 <li><strong>验证（ComfyUI 升级后）</strong>：<ol>
 <li>节点存在：节点搜索里能找到 <strong>Model Sparse Attention</strong>，无 import 报错</li>
 <li>adapter 生效：<strong>OmniXPU Status</strong> 节点报 <code>sparse_attention_adapter: applied</code></li>
-<li>底层能力在位：kitchen xpu backend 的 capabilities 里有 <code>sol_attn</code>（见第四部分验证③）</li>
+<li>底层能力在位：kitchen xpu backend 的 capabilities 里有 <code>sol_attn</code>（见第四部分验证②）</li>
 <li><strong>实跑</strong>：把稀疏节点 <code>verbose</code> 打开，日志里能看到稀疏执行；<strong>整段输出画面连贯、尺寸 / 时长 / 音频可用</strong></li>
 <li>启动 bat 里<strong>没有</strong>遗留的 <code>SOL_ATTN</code> / <code>SOL_ATTN_XPU_EXPERIMENTAL</code>（旧设置应删掉）</li>
 </ol>
 </li>
 <li><strong>恢复</strong>：<ul>
 <li>adapter 被 skipped → 等 ComfyUI-OmniXPU 更新（上游改资格契约时必须跟）</li>
-<li>节点缺失 → 确认 ComfyUI ≥ 0.35.0（本版基准 0.46.x）</li>
+<li>节点缺失 → 确认 ComfyUI ≥ 0.35.0（本版基准 0.47.x）</li>
 <li>万不得已回退旧插件路线：把备份的插件放回 <code>custom_nodes</code> 并恢复 <code>SOL_ATTN_XPU_EXPERIMENTAL=1</code>（<strong>不推荐</strong>，上游已弃用）</li>
 </ul>
 </li>
@@ -2048,7 +1894,7 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-kitchen')
 <h3 id="67-comfy-aimdoprovider">6.7 comfy-aimdo：provider 架构（两线各一份）</h3>
 <ul>
 <li><strong>旧版问题</strong>（<code>deploy.bat</code> 覆盖 <code>site-packages\comfy_aimdo</code>）：官方包一旦更新，覆盖内容即失效，需重新 deploy</li>
-<li><strong>新版机制</strong>：官方 <code>comfy-aimdo</code> 由 pip 管理（ComfyUI 0.46.x 对应 <strong>0.6.0</strong>），XPU provider（<code>comfy-aimdo-xpu-runtime</code>）独立常驻 → 二者解耦，升级互不影响</li>
+<li><strong>新版机制</strong>：官方 <code>comfy-aimdo</code> 由 pip 管理（ComfyUI 0.47.x 对应 <strong>0.6.0</strong>），XPU provider（<code>comfy-aimdo-xpu-runtime</code>）独立常驻 → 二者解耦，升级互不影响</li>
 <li>⚠️ <strong>本版两线各一份</strong>，按显卡装对应那份：</li>
 </ul>
 <table>
@@ -2060,13 +1906,13 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-kitchen')
 <th><code>xpu_targets</code></th>
 <th><code>torch_version</code></th>
 <th>锚定官方版本</th>
-<th>与 0.46.x 的 pin（0.6.0）</th>
+<th>与 0.47.x 的 pin（0.6.0）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>B 系列（bmg）</td>
-<td><code>B系列(bmg)/comfy_aimdo_xpu_runtime-0.6.0+torch215.bmg.oneapi262-cp39-abi3-win_amd64.whl</code>（rev <code>6472c2dd</code>）</td>
+<td><code>B系列(bmg)/comfy_aimdo_xpu_runtime-0.6.0+torch215.bmg.oneapi262-cp39-abi3-win_amd64.whl</code>（rev <code>0f13d141</code>，20261202 构建）</td>
 <td>0.6.0</td>
 <td><code>["bmg"]</code></td>
 <td><code>2.15.0+xpu</code></td>
@@ -2075,32 +1921,32 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-kitchen')
 </tr>
 <tr>
 <td>A770（dg2）</td>
-<td><code>A770(dg2)/comfy_aimdo_xpu_runtime-0.6.1+xpu.2.g9bdb4fd-cp39-abi3-win_amd64.whl</code>（rev <code>9bdb4fd0</code>）</td>
-<td>0.6.1+xpu.2.g9bdb4fd</td>
+<td><code>A770(dg2)/comfy_aimdo_xpu_runtime-0.6.1+xpu.3.g94a755e-cp39-abi3-win_amd64.whl</code>（rev <code>94a755ed</code>）</td>
+<td>0.6.1+xpu.3.g94a755e</td>
 <td><code>["dg2"]</code></td>
 <td><code>2.15.0+xpu</code></td>
-<td><code>["0.5.5", "0.5.6", "0.6.0", "0.6.1", "0.6.1+xpu.2.g9bdb4fd"]</code></td>
+<td><code>["0.5.5", "0.5.6", "0.6.0", "0.6.1", "0.6.1+xpu.3.g94a755e"]</code></td>
 <td>✅ 命中 <code>0.6.0</code>（<strong>官方包保持不动</strong>）</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>✅ <strong>两线都能激活</strong>：ComfyUI 0.46.x 把官方包 pin 到 <code>0.6.0</code>；B 系列锚严格等于 <code>["0.6.0"]</code>，A770 锚是五值集合、<strong>同样含 <code>0.6.0</code></strong>；两份的 <code>torch_version</code> 都精确等于 <code>2.15.0+xpu</code>。</li>
+<li>✅ <strong>两线都能激活</strong>：ComfyUI 0.47.x 把官方包 pin 到 <code>0.6.0</code>；B 系列锚严格等于 <code>["0.6.0"]</code>，A770 锚是五值集合、<strong>同样含 <code>0.6.0</code></strong>；两份的 <code>torch_version</code> 都精确等于 <code>2.15.0+xpu</code>。</li>
 <li>
-<p>✅ <strong>A770 不需要额外配平</strong>：那份 provider 虽按 <code>0.6.1</code> 版本线构建，但 XPU 实现与 6.13 的 VBAR 守卫<strong>全在 provider 自己的 <code>_vendor/comfy_aimdo/</code>（<code>model_vbar.py</code> 35,756 B）里</strong>，插件加载 provider 时整体接管官方模块。官方包保持 <code>0.6.0</code> 即可，<strong>不要升 <code>0.6.1</code></strong>（详见 6.13）。</p>
+<p>✅ <strong>A770 不需要额外配平</strong>：那份 provider 虽按 <code>0.6.1</code> 版本线构建，但 XPU 实现与 6.13 的 VBAR 守卫<strong>全在 provider 自己的 <code>_vendor/comfy_aimdo/</code>（<code>model_vbar.py</code> 36,047 B）里</strong>，插件加载 provider 时整体接管官方模块。官方包保持 <code>0.6.0</code> 即可，<strong>不要升 <code>0.6.1</code></strong>（详见 6.13）。</p>
 <ul>
-<li>本版 B 系列 wheel 的 <code>provider.json</code> <strong>实读核实</strong>：<code>provider_distribution.version 0.6.0</code> / <code>compatible_versions ["0.6.0"]</code> / <code>source.revision 6472c2dd…</code> / <code>xpu_targets ["bmg"]</code> / <code>platforms ["linux","win32"]</code> / <code>native_artifacts</code> 1 个（<code>aimdo_xpu.dll</code> <strong>253,440 B</strong>，sha256 <code>A4D7FDB6…</code>，<strong>89 个导出</strong>，含 writable VBAR 三件）/ vendored 11 个文件 / 包内 19 条目。</li>
-<li>A770 那份同样实读：<code>provider_distribution.version 0.6.1+xpu.2.g9bdb4fd</code> / <code>compatible_versions</code> 五值 / <code>source.revision 9bdb4fd0…</code> / <code>xpu_targets ["dg2"]</code> / <code>aimdo_xpu.dll</code> <strong>265,216 B</strong>，sha256 <code>7C2D09E8…</code>，<strong>93 个导出</strong>（同样有 writable VBAR 三件）/ vendored 11 个文件 / 包内 19 条目。⚠️ 它的 <code>source.repository</code> 仍是 <code>xiangyuT/comfy-aimdo-xpu</code>（fork 保留上游 URL），而 A770 插件的 provider 契约校验的正是这个字符串——<strong>两者一致，不会报 <code>source repository is not the registered contract</code></strong>。</li>
+<li>本版 B 系列 wheel 的 <code>provider.json</code> <strong>实读核实</strong>：<code>provider_distribution.version 0.6.0</code> / <code>compatible_versions ["0.6.0"]</code> / <code>source.revision 0f13d141…</code> / <code>xpu_targets ["bmg"]</code> / <code>platforms ["linux","win32"]</code> / <code>native_artifacts</code> 1 个（<code>aimdo_xpu.dll</code> <strong>260,608 B</strong>，sha256 <code>33698A40…</code>，<strong>89 个导出</strong>，含 writable VBAR 三件）/ vendored 11 个文件 / 包内 19 条目。</li>
+<li>A770 那份同样实读：<code>provider_distribution.version 0.6.1+xpu.3.g94a755e</code> / <code>compatible_versions</code> 五值 / <code>source.revision 94a755ed…</code> / <code>xpu_targets ["dg2"]</code> / <code>aimdo_xpu.dll</code> <strong>268,800 B</strong>，sha256 <code>7C2D09E8…</code>，<strong>93 个导出</strong>（同样有 writable VBAR 三件）/ vendored 11 个文件 / 包内 19 条目。⚠️ 它的 <code>source.repository</code> 仍是 <code>xiangyuT/comfy-aimdo-xpu</code>（fork 保留上游 URL），而 A770 插件的 provider 契约校验的正是这个字符串——<strong>两者一致，不会报 <code>source repository is not the registered contract</code></strong>。</li>
 </ul>
-<p>唯一要小心的是<strong>别装错架构</strong>：<code>xpu_targets</code> 不同（B 系列 <code>["bmg"]</code>、A770 <code>["dg2"]</code>），而<strong>这一条默认不是门禁</strong>（插件只在设了 <code>OMNI_IMAGE_XPU_TARGET</code> 时比对，见 6.2），装错不会报错。实际后果更值得留意：B 系列那份的 <code>_vendor/comfy_aimdo/model_vbar.py</code> 只有 <strong>30,252 B、不含 6.13 的批处理命令列表守卫</strong>（那是 A770 那份 35,756 B 版本才有），装到 A770 上等于主动放弃 <code>0xC0000005</code> 修复。</p>
+<p>唯一要小心的是<strong>别装错架构</strong>：<code>xpu_targets</code> 不同（B 系列 <code>["bmg"]</code>、A770 <code>["dg2"]</code>），而<strong>这一条默认不是门禁</strong>（插件只在设了 <code>OMNI_IMAGE_XPU_TARGET</code> 时比对，见 6.2），装错不会报错。实际后果更值得留意：B 系列那份的 <code>_vendor/comfy_aimdo/model_vbar.py</code> 只有 <strong>30,796 B、不含 6.13 的批处理命令列表守卫</strong>（那是 A770 那份 36,047 B 版本才有），装到 A770 上等于主动放弃 <code>0xC0000005</code> 修复。</p>
 <p>⚠️ <strong>不要靠改版本号 / 改 manifest 字段 / 降级官方包来"凑"通过</strong>——锚的作用正是拦住"官方契约 ≠ 实现"，<code>xpu_targets</code> 则标明"这份实现属于哪条线"（默认不拦，需显式开 <code>OMNI_IMAGE_XPU_TARGET</code> 才校验，见 6.2）。
 - <strong>检查</strong>：</p>
 </li>
 </ul>
 <pre><code class="language-text">python -m pip show comfy-aimdo-xpu-runtime   :: 有输出 = provider 已装
-::   看 Version 判断装的是哪条线：0.6.0 = B 系列；0.6.1+xpu.2.g9bdb4fd = A770
+::   看 Version 判断装的是哪条线：0.6.0 = B 系列；0.6.1+xpu.3.g94a755e = A770
 python -c &quot;import importlib.metadata as m; print(m.version('comfy-aimdo'))&quot;
-::   B 系列应为 0.6.0（ComfyUI 0.46.x 自带的那份，别动）
+::   B 系列应为 0.6.0（ComfyUI 0.47.x 自带的那份，别动）
 ::   A770 也应为 0.6.0（保持 ComfyUI 的 pin，别动；升 0.6.1 只会让对齐脚本报警，与 6.13 的守卫无关）
 </code></pre>
 <ul>
@@ -2149,18 +1995,18 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-aimdo'))&
 <ol>
 <li><strong>先跑一次 provider 对齐自检</strong>（见 6.2）→ 一屏看清两个 provider 的锚是否还成立，再决定要不要动别的地方</li>
 <li><strong>查 torch 版本</strong> → 决定 kernel 是否需要重编译</li>
-<li><strong>检查 kitchen 后端</strong>（必做）→ B 系列：<code>pip show comfy-kitchen-xpu-runtime</code> + 官方包版本是否与锚一致（0.2.41）+ OmniXPU provider active；A770：看启动日志有没有 <code>Kitchen XPU backend grafted onto comfy-kitchen 0.2.41 …</code> + <code>Kitchen backend priority: ['xpu', …]</code></li>
+<li><strong>检查 kitchen 后端</strong>（必做）→ B 系列：<code>pip show comfy-kitchen-xpu-runtime</code> + 官方包版本是否与锚一致（0.2.42）+ OmniXPU provider active；A770：看启动日志有没有 <code>Kitchen XPU backend grafted onto comfy-kitchen 0.2.42 …</code> + <code>Kitchen backend priority: ['xpu', …]</code></li>
 <li><strong>看 OmniXPU 启动日志</strong> → adapter applied 是否完整</li>
 <li><strong>查稀疏注意力</strong>（B 系列）→ 内置 <strong>Model Sparse Attention</strong> 节点存在 + <code>sparse_attention_adapter</code> applied + 实跑输出可用；确认 <code>custom_nodes</code> 里没有旧 <code>ComfyUI-SolAttn*</code> 残留</li>
-<li><strong>检查 aimdo</strong> → <code>pip show comfy-aimdo</code>：<strong>两线都须为 <code>0.6.0</code></strong>（ComfyUI 的 pin，都别动）+ <code>pip show comfy-aimdo-xpu-runtime</code> 有输出且是对应架构那份（B 系列 <code>0.6.0</code>、A770 <code>0.6.1+xpu.2.g9bdb4fd</code>）+ bat 有 <code>--enable-dynamic-vram</code> + 实测工作流</li>
+<li><strong>检查 aimdo</strong> → <code>pip show comfy-aimdo</code>：<strong>两线都须为 <code>0.6.0</code></strong>（ComfyUI 的 pin，都别动）+ <code>pip show comfy-aimdo-xpu-runtime</code> 有输出且是对应架构那份（B 系列 <code>0.6.0</code>、A770 <code>0.6.1+xpu.3.g94a755e</code>）+ bat 有 <code>--enable-dynamic-vram</code> + 实测工作流</li>
 <li><strong>A770 加查</strong> → 内核仍是社区 fork 的独立发版（本版 <code>0.2.0b3+torch215.dg2</code>，<strong>不会自动跟随官方</strong>）+ bat 里有 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS=1</code> + ESIMD 开关是否仍符合 3.1 判据 + 新插件是否还在（升级 ComfyUI 后 <code>vendor/kitchen</code> 的 graft 是否仍打得上）</li>
 </ol>
 <hr />
 <h3 id="69-a770dg2">6.9 A770（DG2）专项说明</h3>
 <blockquote>
 <p>A770 与 B 系列在<strong>内核、注意力引擎、adapter 集、第三件（kitchen/aimdo）</strong>上都是两条独立路线。本节集中 A770 的差异点与开关。</p>
-<p>✅ <strong>本版（20261130）两线都发</strong>：A 系列四件在 <code>A770(dg2)/</code>，与 B 系列同一套 <strong>torch 2.15 / ComfyUI 0.46.x</strong> 底座（详见 2.1 / 3.1 / 第 8 节）。下面所有数字均为<strong>包内实读</strong>；运行情况由<strong>社区作者在 A770 实机验证</strong>，本指南维护者未做第三方复测。</p>
-<p>📌 <strong>本版 A770 侧的变化</strong>：内核 <code>dg2.1</code> <strong>与上一版逐字节相同</strong>（同一 sha256，未重编）——所以它那套在 0.44.x 上的验证结论<strong>继续有效</strong>；真正新的是<strong>插件</strong>（20261130 版）与 <strong>aimdo provider 0.6.1+xpu.2</strong>。这两件<strong>社区作者已在 A770 + ComfyUI 0.46.3 + oneAPI 2026.2 + torch 2.15.0+xpu 上跑完全套 8 工作流回归</strong>，本指南未做第三方复测（口径与 6.13 一致）。</p>
+<p>✅ <strong>本版（20261208）两线都发</strong>：A 系列四件在 <code>A770(dg2)/</code>，与 B 系列同一套 <strong>torch 2.15 / ComfyUI 0.47.x</strong> 底座（详见 2.1 / 3.1 / 第 7 节）。下面所有数字均为<strong>包内实读</strong>；运行情况由<strong>社区作者在 A770 实机验证</strong>，本指南维护者未做第三方复测。</p>
+<p>📌 <strong>本版 A770 侧的变化</strong>：内核 <code>dg2.1</code> <strong>与上一版逐字节相同</strong>（同一 sha256，未重编）——所以它那套验证结论<strong>继续有效</strong>；真正新的是<strong>插件</strong>（20261208 版，多了 <code>a770_w4a8_encoder</code>）、<strong>mono-decode <code>dg2.4</code></strong> 与 <strong>aimdo provider <code>0.6.1+xpu.3.g94a755e</code></strong>。这三件<strong>社区作者已在 A770 + ComfyUI 0.47.4 + oneAPI 2026.2 + torch 2.15.0+xpu 上跑完全套 8 工作流回归</strong>，本指南未做第三方复测（口径与 6.13 一致）。</p>
 </blockquote>
 <p><strong>① 两线差异速查</strong></p>
 <table>
@@ -2175,7 +2021,7 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-aimdo'))&
 <tr>
 <td>内核 wheel</td>
 <td><code>0.2.0b3+torch215.dg2</code>（27,260,501 B / 112 条目 / <strong>16 项</strong>能力位 / 无 build tag / 本版未重编）</td>
-<td><code>0.2.0b3+torch215.bmg-20261130.g6e05bcfa.oneapi262</code>（28,652,979 B / 109 条目 / <strong>17 项</strong>）</td>
+<td><code>0.2.0b4+torch215.bmg-20261208.g0ce67f37.oneapi262</code>（28,846,485 B / 112 条目 / <strong>17 项</strong>）</td>
 </tr>
 <tr>
 <td>编译目标</td>
@@ -2199,8 +2045,8 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-aimdo'))&
 </tr>
 <tr>
 <td>插件规模</td>
-<td><strong>35 个 Component / 74 个文件</strong>（184,141 B）</td>
-<td><strong>22 个 Component / 39 个文件</strong>（105,907 B）</td>
+<td><strong>36 个 Component / 76 个文件</strong>（189,433 B）</td>
+<td><strong>22 个 Component / 39 个文件</strong>（105,663 B）</td>
 </tr>
 <tr>
 <td>专属 adapter</td>
@@ -2210,16 +2056,16 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-aimdo'))&
 <tr>
 <td>kitchen 后端</td>
 <td><strong>插件自带 <code>vendor/kitchen</code> graft</strong>（钉 <code>xiangyuT/comfy-kitchen-xpu@3a5728c</code>），<strong>不需要</strong> provider</td>
-<td><code>B系列(bmg)/</code> 的 <code>comfy_kitchen_xpu_runtime-0.2.41</code>（provider 架构）</td>
+<td><code>B系列(bmg)/</code> 的 <code>comfy_kitchen_xpu_runtime-0.2.42</code>（provider 架构）</td>
 </tr>
 <tr>
 <td>aimdo provider</td>
-<td><code>A770(dg2)/…0.6.1+xpu.2.g9bdb4fd…</code>（锚<strong>五值</strong>，含 <code>0.6.0</code> ✅ 对齐 0.46.x）</td>
+<td><code>A770(dg2)/…0.6.1+xpu.3.g94a755e…</code>（锚<strong>五值</strong>，含 <code>0.6.0</code> ✅ 对齐 0.47.x）</td>
 <td><code>B系列(bmg)/…0.6.0+torch215.bmg.oneapi262…</code>（锚 <code>["0.6.0"]</code> ✅ 严格对齐）</td>
 </tr>
 <tr>
 <td>已知缺口</td>
-<td><code>supports_group_norm_stats3d</code> 为 False（16 vs 17）→ kitchen 0.2.41 的 3D group-norm VAE 提速项会回落 eager（由能力门控推断，<strong>未在 A770 实机复测</strong>）</td>
+<td><code>supports_group_norm_stats3d</code> 为 False（16 vs 17）→ kitchen 0.2.42 的 3D group-norm VAE 提速项会回落 eager（由能力门控推断，<strong>未在 A770 实机复测</strong>）</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -2366,7 +2212,7 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-aimdo'))&
 <ul>
 <li>内核更新：https://github.com/Blackwood416/omni-xpu-kernel/releases</li>
 <li>插件更新：https://github.com/Blackwood416/ComfyUI-OmniXPU</li>
-<li>⚠️ <strong>插件与 kitchen 后端的版本关系是"内嵌"的</strong>：本版插件把 <code>xiangyuT/comfy-kitchen-xpu@3a5728c</code> 钉在 <code>vendor/kitchen/</code>，<strong>与 B 系列 provider 0.2.41（<code>bf4392731fd6</code>）不是同一份源码快照</strong>。所以"B 系列升了 kitchen provider"并不意味着 A770 的厨房后端也升了——A770 要等插件更新；反过来，若强行给 A770 装 provider，graft 会自动让位、改用 provider 那份（此时就跟 B 系列同步了）。</li>
+<li>⚠️ <strong>插件与 kitchen 后端的版本关系是"内嵌"的</strong>：本版插件把 <code>xiangyuT/comfy-kitchen-xpu@3a5728c</code> 钉在 <code>vendor/kitchen/</code>，<strong>与 B 系列 provider 0.2.42（<code>8c867d5</code>）不是同一份源码快照</strong>。所以"B 系列升了 kitchen provider"并不意味着 A770 的厨房后端也升了——A770 要等插件更新；反过来，若强行给 A770 装 provider，graft 会自动让位、改用 provider 那份（此时就跟 B 系列同步了，<strong>W4A4 与 na3d 的 kitchen 侧能力也随之到位</strong>）。</li>
 </ul>
 <h3 id="610-pyzes-comfyui">6.10 <code>pyzes</code>：一个会让 ComfyUI 直接起不来的多余包</h3>
 <blockquote>
@@ -2489,7 +2335,7 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-aimdo'))&
 </code></pre>
 <p><strong>为什么这个坑特别难发现</strong>：<code>sycl9.dll</code> 自带内建 loader，走的是另一条路径，所以 <strong>torch 完全感觉不到异常</strong>。实测把 alias 删掉再跑 <code>torch.xpu.device_count()</code>，依然返回 <code>[1, 1, 1]</code>、<code>is_available</code> 依然 True、两个 loader 句柄都是 NULL —— 全程不报错。<strong>"torch 能跑"不能证明这一层是好的。</strong></p>
 <p><strong>插件的处理</strong>：<code>prestartup_script.py</code> 在 <code>apply_runtime_providers()</code> 之前检查 <code>python\Library\bin\</code>，若只有 <code>ur_loader_shared.dll</code> 而没有 <code>ur_loader.dll</code>，就复制一份同名的过去。<strong>幂等</strong>，不会覆盖已有的。</p>
-<p><strong>判据（B 系列 20261130 版：每次启动都会有一行）</strong>：</p>
+<p><strong>判据（B 系列 20261208 版：每次启动都会有一行）</strong>：</p>
 <pre><code class="language-text">[OmniXPU] ur_loader.dll alias ready
 </code></pre>
 <blockquote>
@@ -2512,7 +2358,7 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-aimdo'))&
 </ul>
 <h3 id="612-aimdo-ur-hook-opt-in">6.12 AIMDO UR hook：从「自动降级」改成「显式 opt-in + 实测」</h3>
 <p>20261111 版的插件里有一段<strong>启发式</strong>：探测 <code>sycl9.dll</code> 是不是静态链接了 UR loader，一旦命中就<strong>自动</strong>把 AIMDO 的 UR hook 关掉、退回 Level Zero 事后回收路径。它是为当时一次真实的 <code>_activate_aimdo</code> 失败加的，但<strong>判据本身不可靠</strong>——<code>sycl9.dll</code> 现在确实静态链接 loader，而 AIMDO 早已改成在 Level Zero 的 adapter DDI 表（<code>urGetUSMProcAddrTable</code> / <code>urGetPhysicalMemProcAddrTable</code>）上装仲裁，<strong>那条路径照样能用</strong>。也就是说：旧逻辑会在<strong>本来正常的机器</strong>上把 hook 关掉。</p>
-<p><strong>现在（20261130 版）的行为</strong>：</p>
+<p><strong>现在（20261208 版）的行为</strong>：</p>
 <ul>
 <li><strong>默认什么都不做</strong>，hook 该装就装。</li>
 <li>只有你显式设 <code>OMNIXPU_AIMDO_UR_FALLBACK=1</code>（也接受 <code>true</code> / <code>yes</code> / <code>on</code> / <code>force</code>）才关；也可以直接用 <code>AIMDO_XPU_DISABLE_UR_HOOK=1</code> 交给 AIMDO 自己处理。</li>
@@ -2537,11 +2383,11 @@ python -c &quot;import importlib.metadata as m; print(m.version('comfy-aimdo'))&
 </code></pre>
 <blockquote>
 <p>⚠️ <strong>这是「换一条路」，不是「修好」</strong>。DynamicVRAM 的权重卸载不受影响，但分配仲裁粒度变粗。只当排障手段用。</p>
-<p>⚠️ <strong>最容易误判的一点（0.46.x 专属）</strong>：<code>dynamic_vram_supported()</code> 只认 NVIDIA / AMD，<strong>Intel 卡必须显式带 <code>--enable-dynamic-vram</code></strong>。不带的话 <code>aimdo_enabled</code> 恒为 False，上面这些日志<strong>一条都不会出现</strong>（探针按设计静默跳过），你会误以为补丁没生效。</p>
+<p>⚠️ <strong>最容易误判的一点（0.47.x 专属）</strong>：<code>dynamic_vram_supported()</code> 只认 NVIDIA / AMD，<strong>Intel 卡必须显式带 <code>--enable-dynamic-vram</code></strong>。不带的话 <code>aimdo_enabled</code> 恒为 False，上面这些日志<strong>一条都不会出现</strong>（探针按设计静默跳过），你会误以为补丁没生效。</p>
 </blockquote>
 <h3 id="613-a770-0xc0000005-vbar-ur_l0_use_immediate_commandlists">6.13 A770 专属：<code>0xC0000005</code> VBAR 崩溃与 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS</code></h3>
 <blockquote>
-<p>🎯 <strong>一句话</strong>：A770（DG2）在 <strong>Windows + oneAPI 2026.2 + DynamicVRAM 换页正忙</strong>的时候，进程可能直接<strong>访问冲突硬崩</strong>（不是抛异常给你 catch，是整个进程被带走）。这是 Level Zero <strong>批处理命令列表</strong>与 <code>torch.xpu.empty_cache()</code> 撞车。<strong>守卫写在 A770 那份 provider 里</strong>（<code>_vendor/comfy_aimdo/model_vbar.py</code>，35,756 B），<strong>装 provider 就生效</strong>——官方 <code>comfy-aimdo</code> 保持 ComfyUI 自带的 <code>0.6.0</code> 即可，<strong>不用升</strong>（见第三部分第 6 节「A770 必读」）。</p>
+<p>🎯 <strong>一句话</strong>：A770（DG2）在 <strong>Windows + oneAPI 2026.2 + DynamicVRAM 换页正忙</strong>的时候，进程可能直接<strong>访问冲突硬崩</strong>（不是抛异常给你 catch，是整个进程被带走）。这是 Level Zero <strong>批处理命令列表</strong>与 <code>torch.xpu.empty_cache()</code> 撞车。<strong>守卫写在 A770 那份 provider 里</strong>（<code>_vendor/comfy_aimdo/model_vbar.py</code>，36,047 B），<strong>装 provider 就生效</strong>——官方 <code>comfy-aimdo</code> 保持 ComfyUI 自带的 <code>0.6.0</code> 即可，<strong>不用升</strong>（见第三部分第 5 节「A770 必读」）。</p>
 </blockquote>
 <p><strong>症状长什么样</strong></p>
 <p>WinError 级提示是 <code>0xC0000005</code>（access violation），调用栈特征（出现任一条就基本能定）：</p>
@@ -2619,12 +2465,12 @@ ModelVBAR.fault
 </table>
 <p><strong>本包的实际状态（这条最关键，别重复劳动）</strong></p>
 <ul>
-<li><strong>A770 插件已经帮你设了</strong>：<code>ComfyUI-OmniXPU.dg2-20261130.zip</code> 的 <code>prestartup_script.py</code> 里有 <code>_ensure_windows_immediate_commandlists()</code>——在 <strong>import torch 之前</strong>执行，条件是「Windows 平台 + 总开关未关 + 你没显式设过 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS</code> + 没设 <code>SYCL_UR_USE_LEVEL_ZERO_V2=1</code>」，满足就自动置 <code>=1</code>，并打日志：</li>
+<li><strong>A770 插件已经帮你设了</strong>：<code>ComfyUI-OmniXPU.dg2.7132bf3-20261208.zip</code> 的 <code>prestartup_script.py</code> 里有 <code>_ensure_windows_immediate_commandlists()</code>——在 <strong>import torch 之前</strong>执行，条件是「Windows 平台 + 总开关未关 + 你没显式设过 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS</code> + 没设 <code>SYCL_UR_USE_LEVEL_ZERO_V2=1</code>」，满足就自动置 <code>=1</code>，并打日志：</li>
 </ul>
 <pre><code class="language-text">[OmniXPU] Defaulted UR_L0_USE_IMMEDIATE_COMMANDLISTS=1 for Windows XPU stability (set explicitly to override)
 </code></pre>
 <ul>
-<li><strong>B 系列那份插件没有这段</strong>（<code>ComfyUI-OmniXPU.bmg-20261130.zip</code> 里搜不到这个变量），也不需要有：B 系列的 provider 锚在 <code>0.6.0</code> 线，不涉及这个组合。<strong>不要</strong>为了"统一"去手工给 B 系列设这个变量——immediate 命令列表在 BMG 上未经本版验证。</li>
+<li><strong>B 系列那份插件没有这段</strong>（<code>ComfyUI-OmniXPU.bmg-20261208.zip</code> 里搜不到这个变量），也不需要有：B 系列的 provider 锚在 <code>0.6.0</code> 线，不涉及这个组合。<strong>不要</strong>为了"统一"去手工给 B 系列设这个变量——immediate 命令列表在 BMG 上未经本版验证。</li>
 <li><strong>插件置 <code>=1</code> 是"换路径"，provider 里的守卫是"兜底"</strong>：如果你因为某种原因被拉回批处理路径（例如手工设了 <code>=0</code>、或换了别的启动方式），provider 的 <code>_release_native_cache()</code> 守卫会拦住崩溃。<strong>这两层都在插件 + provider 这一套里，与官方包版本无关</strong>——不需要任何额外动作。</li>
 </ul>
 <p><strong>验收</strong></p>
@@ -2633,7 +2479,7 @@ ModelVBAR.fault
 <li><strong>这行不出现不等于失败</strong>：你自己设过该变量、或设了 <code>SYCL_UR_USE_LEVEL_ZERO_V2=1</code>、或总开关 <code>OMNIXPU_*</code> 关掉了，都不会打印；</li>
 <li>若看到 <code>0.6.1</code> 那条"建议设 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS=1</code>"的一次性提示 → 说明<strong>守卫在工作</strong>，而你仍在批处理路径上（插件没生效或被人为关掉），照着设一下即可。</li>
 </ul>
-<p><strong>上游实测（A770 16 GB / Win11 / oneAPI 2026.2 / torch 2.15.0+xpu / ComfyUI 0.46.3）</strong></p>
+<p><strong>上游实测（A770 16 GB / Win11 / oneAPI 2026.2 / torch 2.15.0+xpu / ComfyUI 0.47.4）</strong></p>
 <ul>
 <li><code>pytest tests/test_windows_copy_cache.py tests/test_linux_native_cache.py</code> → <strong>29/29 passed</strong></li>
 <li>显存超卖复现（<code>qwen3.5_9b_int8_convrot</code> + 参考图，<code>--reserve-vram 14</code>）：默认（自动置 1）<strong>6/6 通过</strong>；显式 <code>UR_L0_USE_IMMEDIATE_COMMANDLISTS=0</code>（守卫接管）<strong>6/6 通过</strong></li>
@@ -2669,48 +2515,54 @@ ModelVBAR.fault
 </tr>
 </tbody>
 </table>
-<p><strong>参考</strong>：https://github.com/Blackwood416/comfy-aimdo-xpu/releases/tag/v0.6.1%2Bxpu.2</p>
+<p><strong>参考</strong>：https://github.com/Blackwood416/comfy-aimdo-xpu/releases</p>
 <hr />
 <h2 id="_9">附录：文件清单对照</h2>
-<pre><code class="language-text">IntelGPU-ComfyUI-系统优化指南-20261130/     ← 本版含 B 系列（BMG）+ A 系列（DG2）两条线
+<pre><code class="language-text">IntelGPU-ComfyUI-系统优化指南-20261208/     ← 本版含 B 系列（BMG）+ A 系列（DG2）两条线
 │
 ├── 本指南.md                        ← 你现在看的（torch 2.15 栈 / oneAPI 2026.2 编译）
 │
 ├─【包根目录 —— 自适应件 + 文档】
-├── ComfyUI-GGUF-XPU-20260912.zip    ← GGUF 加速节点（本版无代码变化，沿用；选装）
-│     └─ SHA256: 6E4B7198801E58DB83672FE683B64106ADFE27084243818B17E34C7E2A5655B3
+├── ComfyUI-GGUF-XPU-20261208.zip    ← GGUF 加速节点（**本版有更新**，选装但强烈建议）
+│     └─ SHA256: C34D5E92D68B4461B192BDAD0245D3F3E44C2A50DF900CA9E90BAA3C3C5DCA38
+│        402,332 B / 29 个文件
+│        🆕 xpu_dequant/ 原生 SYCL 反量化内核两份：dg2 AOT（804,352 B）+ spir64 通用 SPIR-V（487,424 B）
+│        🆕 h3_reference.py（MiniMaxH3ReferenceToVideoScopedGGUF，带单槽条件缓存）
+│        🆕 locales/en|zh/nodeDefs.json（i18n）；tests/test_gguf_quants.py + conftest.py + pytest.ini
+│        📌 两份 pyd 是**同源码两个编译目标**，加载器按设备二选一；都加载不了才回退 CPU（会打 warning）
 └── check_provider_alignment.py      ← 对齐自检脚本（升级 ComfyUI / 换 torch 后跑一次；本版未改动）
         └─ SHA256: 4E68240C9950D2F8E333FF6A7FAE749ADD8A0EF3C576A42BACAF57A8923BF39B
 │
 ├── B系列(bmg)/                      ← 【B 系列（BMG：B580 / B60 / B70）专用 + kitchen provider · 5 件】
-│   ├── omni_xpu_kernel-0.2.0b3+torch215.bmg-20261130.g6e05bcfa.oneapi262-cp313-cp313-win_amd64.whl
-│   │     └─ SHA256: 70978300E829371033555FCB3C1A73DFC60D6EF65731ED5B107A426DBA3343F3
-│   │        （28,652,979 B / 109 条目；oneAPI 2026.2 全量重编，含 Windows CUTE + BMG AOT；
-│   │          本版新增 #796 FP32 D72 vision attention（cute.supports_fp32_d72_bhld / sdp_bhld_fp32_d72）；
+│   ├── omni_xpu_kernel-0.2.0b4+torch215.bmg-20261208.g0ce67f37.oneapi262-cp313-cp313-win_amd64.whl
+│   │     └─ SHA256: D227E16E2D507E178CA2DFE853746ADC5D85868E25C7E7C390CCB393E822B25D
+│   │        （28,846,485 B / 112 条目；oneAPI 2026.2 全量重编，含 Windows CUTE + BMG AOT；
+│   │          本版新增 #804 na3d（邻域 3D 注意力，只服务 LTX 2.4 VAE）与 #806 ConvRot W4A4 DPAS；
+│   │          _C.pyd 13,532,160 B / cute_fmha_torch.pyd 8,307,200 B / lgrf_sdp.pyd 573,440 B；
 │   │          内置 dnnl.dll 77,463,616 B（oneDNN 2026.1 = 3.13.2）；
-│   │          kitchen supports_* 17 项全 True；build tag 三段：日期.commit.oneapi262）
-│   ├── comfy_kitchen_xpu_runtime-0.2.41-20261111.oneapi262-py3-none-any.whl
-│   │     └─ SHA256: 4A6D13E24DDD6041854483802A46D11A78A2D96EC0CD90C1B1662BBF6C92C0D6
-│   │        206,628 B / 71 条目；锚 [&quot;0.2.41&quot;]；fork rev bf4392731fd6；torch_version = 2.15.0+xpu
+│   │          kitchen.supports_* 17 项全 True；build tag 三段：日期.commit.oneapi262）
+│   ├── comfy_kitchen_xpu_runtime-0.2.42-20261208.oneapi262-py3-none-any.whl
+│   │     └─ SHA256: 58DF8727F46E0AAF35D9F5F5E5C2F9DB78E96B508A608302A3C82BA564857812
+│   │        208,213 B / 71 条目；锚 [&quot;0.2.42&quot;]；fork rev 8c867d5；torch_version = 2.15.0+xpu
 │   │        xpu_targets = [&quot;bmg&quot;,&quot;dg2&quot;]（架构无关的纯 Python 包，A770 也可取用同一份）
 │   │        ⚠️ 包内 0 个 .pyd/.dll —— oneapi262 只是批次标记，不要求 2026.2 runtime
-│   │        📌 文件名仍是 20261111：0.2.41 自那版起没变、本版未重打（ComfyUI 0.46.x 的 pin 也未变）
-│   ├── ComfyUI-OmniXPU.bmg-20261130.zip
-│   │     └─ SHA256: BE5D64230C23665AF893D9ABB3680821F35B936FD8687DA70939A743F4B7AA12
-│   │        105,907 B / 39 个文件 / 22 个 Component
-│   │        新增 adapters/vision_attention.py（FP32 D72）、adapters/h3_text_encoder.py（INT8 ConvRot，默认关）、
-│   │             adapters/qwen35_gdn.py（GDN prefill FP32 归一化，默认开）
+│   │        🆕 含 supports_convrot_w4a4_dpas() 与 na3d 资格规则（读 OMNI_XPU_NA3D_SKU）；convrot_w4a4.py 4,287 → 5,060 B
+│   ├── ComfyUI-OmniXPU.bmg-20261208.zip
+│   │     └─ SHA256: 9667E47F1420261CF2867C2B6398B9501E60928F9D9B5A08D5B536807B192305
+│   │        105,663 B / 39 个文件 / 22 个 Component
+│   │        🆕 adapters/quantized_matmul.py 增加 _cr_w4a4_available()（解锁 convrot_w4a4）
 │   │        ⚠️ 含 1 处本地补丁：attention.py 的 bmg/ptl-h 白名单补 (2,15)
 │   ├── comfy_aimdo_xpu_runtime-0.6.0+torch215.bmg.oneapi262-cp39-abi3-win_amd64.whl
-│   │     └─ SHA256: 78B5BC2B1FF2A913DDB29077E125E5FCE136B26E43BE10698D5BC8DAA6FF04E0
-│   │        ← aimdo XPU provider（锚 [&quot;0.6.0&quot;]；rev 6472c2dd；torch_version 2.15.0+xpu）
-│   │           aimdo_xpu.dll 253,440 B / 89 个导出；vendored 11；本版未变（对齐 0.46.x 的 0.6.0 pin）
+│   │     └─ SHA256: 4DA3D64E0D1E27EFAD4DA36A7A4FB3BB864663683213AAA62857B9EEC1C668C5
+│   │        ← aimdo XPU provider（锚 [&quot;0.6.0&quot;]；rev 0f13d141；torch_version 2.15.0+xpu）
+│   │           aimdo_xpu.dll 260,608 B / 89 个导出；vendored 11；**本版重打（20261202 构建）**
 │   └── comfy-mono-decode-xpu-0.1.0+torch215.bmg.1-win-cp313.zip
 │         └─ SHA256: A98279DCD7525170579DF272CF8EF7518E9BAF950828743BB1E3F12DBEEE3A23
 │            9,861,538 B / 71 个文件（含 csrc 源码 / docs / tests / licenses）
 │            ← 自定义节点插件（**不是 provider whl**，无 provider.json、无版本锚）
 │               _C.cp313-win_amd64.pyd 34,080,768 B，AOT 目标 bmg，Python 3.13 + torch 2.15
-│               装法：解压到 custom_nodes；**不要 pip install**（详见正文第 8 节）
+│               装法：解压到 custom_nodes；**不要 pip install**（详见正文第 7 节）
+│               📌 **本版未变**：上游只动了 skills 文档，运行期代码与该 pyd 逐字节相同
 │
 └── A770(dg2)/                       ← 【A 系列（DG2：Arc A770）专用；不含 kitchen provider · 4 件】
     ├── omni_xpu_kernel-0.2.0b3+torch215.dg2.1-cp313-cp313-win_amd64.whl
@@ -2718,35 +2570,38 @@ ModelVBAR.fault
     │        （27,260,501 B / 112 条目；社区 fork 独立源码树；**与上一版逐字节相同，本版未重编**；
     │          dg2 专用 convrot / s8u4 GEMM 源文件 + 6 个 DG2 DPAS 内核头；
     │          ESIMD 侧车 lgrf_sdp 1,158,656 B；内置 dnnl.dll 77,463,616 B；
-    │          kitchen supports_* 16 项 —— 仍缺 group_norm_stats3d；无 _build_info.py）
-    ├── comfy-mono-decode-xpu-0.1.0+torch215.dg2.3-win-cp313.zip
-    │     └─ SHA256: AF6924A09F6653EBB595E29E2CE85724961E7E2204108DFD1B67FEE661625CF8
-    │        11,730,850 B / 71 个文件；_C.cp313-win_amd64.pyd 41,974,272 B（dg2 目标）
-    │        自带 build_dg2_win.bat（dg2 专用编译入口）
-    ├── ComfyUI-OmniXPU.dg2-20261130.zip
-    │     └─ SHA256: 4B7947116356BB1FC5E66F9A426BE9E2F66D65061235217EC0E8704BD978778F
-    │        184,141 B / 74 个文件 / 35 个 Component / 33 个 adapter
-    │        自带 vendor/kitchen（钉 xiangyuT/comfy-kitchen-xpu）→ 无需 kitchen provider
+    │          kitchen.supports_* 16 项 —— 仍缺 group_norm_stats3d；无 _build_info.py）
+    ├── comfy-mono-decode-xpu-0.1.0+torch215.dg2.4-win-cp313.zip
+    │     └─ SHA256: 67773EF29D8B4390307B7F430D5E5CB1E097ACEC52D28FAAABDD2949D058B486
+    │        11,544,173 B / 71 个文件；_C.cp313-win_amd64.pyd 41,920,000 B（dg2 目标）
+    ├── ComfyUI-OmniXPU.dg2.7132bf3-20261208.zip
+    │     └─ SHA256: 1A6229B206F59497471C61E51A79208E6CBC3B3310D0215C1BD58C5864CC90B7
+    │        189,433 B / 76 个文件 / 36 个 Component / CRLF 0 个
+    │        自带 vendor/kitchen（钉 xiangyuT/comfy-kitchen-xpu@3a5728c）→ 无需 kitchen provider
+    │        🆕 adapters/w4a8_encoder.py + tests/test_w4a8_encoder.py；
+    │           quantized_matmul / config / patches / vendor-kitchen（含 w4a8_int8.py）同步 W4A4
     │        含 host-pin（opt-in）、cast_buffer_lifetime、host_kv_cache、qwen3vl/minimax/moss 兼容层
-    └── comfy_aimdo_xpu_runtime-0.6.1+xpu.2.g9bdb4fd-cp39-abi3-win_amd64.whl
-          └─ SHA256: E5221B4BDFE3534DE62D9966005C1E310ACDF1A3D7CD12503077527F9448517B
-             ← aimdo XPU provider（rev 9bdb4fd0；torch_version 2.15.0+xpu；xpu_targets [&quot;dg2&quot;]）
-               152,723 B / 19 条目 / aimdo_xpu.dll 265,216 B / 93 个导出 / vendored 11
-               锚 [&quot;0.5.5&quot;,&quot;0.5.6&quot;,&quot;0.6.0&quot;,&quot;0.6.1&quot;,&quot;0.6.1+xpu.2.g9bdb4fd&quot;] → 命中 0.46.x 的 0.6.0
+    └── comfy_aimdo_xpu_runtime-0.6.1+xpu.3.g94a755e-cp39-abi3-win_amd64.whl
+          └─ SHA256: 5001366CF737391164ADE24ED894F4BD5E7AB5F05039FC4A6C2F99CDC0FA1546
+             ← aimdo XPU provider（rev 94a755ed；torch_version 2.15.0+xpu；xpu_targets [&quot;dg2&quot;]）
+               154,462 B / 19 条目 / aimdo_xpu.dll 268,800 B / 93 个导出 / vendored 11
+               锚 [&quot;0.5.5&quot;,&quot;0.5.6&quot;,&quot;0.6.0&quot;,&quot;0.6.1&quot;,&quot;0.6.1+xpu.3.g94a755e&quot;] → 命中 0.47.4 的 0.6.0
 </code></pre>
 <blockquote>
-<p>📌 <strong>A 系列（A770 / DG2）四件都在 <code>A770(dg2)/</code></strong>：内核 <code>0.2.0b3+torch215.dg2.1</code>（未变）+ mono-decode <code>0.1.0+torch215.dg2.3</code> + 插件 <code>ComfyUI-OmniXPU.dg2-20261130.zip</code> + aimdo <code>0.6.1+xpu.2.g9bdb4fd</code>。<strong>A770 不装 kitchen provider</strong>（插件自带 graft）。四件的运行情况由社区作者在 A770 实机验证，本指南维护者未复测。A770 的安装与排错见正文 2.1 / 3.1 / 6.9 / 第 8 节。</p>
+<p>📌 <strong>A 系列（A770 / DG2）四件都在 <code>A770(dg2)/</code></strong>：内核 <code>0.2.0b3+torch215.dg2.1</code>（未变）+ mono-decode <code>0.1.0+torch215.dg2.4</code> + 插件 <code>ComfyUI-OmniXPU.dg2.7132bf3-20261208.zip</code> + aimdo <code>0.6.1+xpu.3.g94a755e</code>。<strong>A770 不装 kitchen provider</strong>（插件自带 graft）。四件的运行情况由社区作者在 A770 实机验证，本指南维护者未复测。A770 的安装与排错见正文 2.1 / 3.1 / 6.9 / 第 7 节。</p>
 </blockquote>
 <p>注：
-- <strong>本版的目录约定</strong>：<strong>两线各一个子目录</strong> —— <code>B系列(bmg)/</code>（<strong>5 件</strong>，含 kitchen provider 与 mono-decode）与 <code>A770(dg2)/</code>（<strong>4 件</strong>，不含 kitchen provider，含各自那份 mono-decode）；<strong>包根目录只放自适应文件与文档</strong>（GGUF 节点 + 自检脚本 + 本文档）。
-- <strong>⭐ 本版的实质变化，只有三条</strong>：
-    1. <strong>B 系列内核多了一条算子</strong>（#796 FP32 D72 vision attention），配合插件的 <code>adapters/vision_attention.py</code> 生效。
-    2. <strong>插件换了 3 个 adapter，并撤销了 UR hook 的自动降级</strong>（改成显式 opt-in + 实测探针，见 6.12）。
-    3. <strong>新增第五件组件 <code>comfy-mono-decode-xpu</code></strong>（双线各一份，见第 8 节）。
-- <strong>本版没有变的东西更重要</strong>：ComfyUI 的 pin（<code>comfy-kitchen==0.2.41</code> / <code>comfy-aimdo==0.6.0</code>）没动，所以 <strong>kitchen provider、B 系列 aimdo provider、A770 内核三样都不用重装</strong>。别被「新版本」三个字带着全套重来。
+- <strong>本版的目录约定</strong>（与上一版一致）：<strong>两线各一个子目录</strong> —— <code>B系列(bmg)/</code>（<strong>5 件</strong>，含 kitchen provider 与 mono-decode）与 <code>A770(dg2)/</code>（<strong>4 件</strong>，不含 kitchen provider）；<strong>包根目录只放自适应文件与文档</strong>（GGUF 节点 + 自检脚本 + 本文档）。
+- <strong>⭐ 本版的实质变化，五条</strong>：
+    1. <strong>B 系列内核 b3 → b4</strong>：多了 na3d 与 ConvRot W4A4 DPAS 两条算子（#804 / #806），并带一处本地 na3d SKU 解锁补丁。
+    2. <strong>kitchen provider 0.2.41 → 0.2.42</strong>：为对齐 ComfyUI 0.47.4 抬高的 pin，同时带来 W4A4 的 kitchen 侧能力。
+    3. <strong>GGUF 节点真正升级了</strong>（20260912 → 20261208）：自带 SYCL 反量化内核 + H3 参考生视频节点 + i18n。
+    4. <strong>A770 侧换了插件（dg2.7132bf3）、mono（dg2.4）与 aimdo（xpu.3）</strong>，内核仍是 dg2.1 未变。
+    5. <strong>B 系列 aimdo provider 重打了（20261111 → 20261202 构建）</strong>：文件名、版本号、版本锚<strong>一字未改</strong>，但内容含上游 #40 的 WDDM 压力重采样与 <code>model_vbar.py</code> 的缓存保留修复 —— <strong>只看文件名会整项漏掉</strong>，请按 sha256 认。
+- <strong>本版不用动的东西同样重要</strong>：<code>comfy-aimdo</code> 的 pin 没变（<code>0.6.0</code>）→ <strong>官方包别动</strong>；<strong>A770 内核未重编</strong>；<strong>B 系列 mono-decode 包未变</strong>；<strong>B 系列 aimdo 的文件名与版本号未变，但包里内容换了</strong>（见上第 5 条）。别被「新版本」三个字带着全套重来，也别被「文件名没变」骗过去。
 - <strong>两个 <code>oneapi262</code> 含义不同</strong>：kernel 的是<strong>硬依赖</strong>（真用 2026.2 编译、runtime 必须有 2026.2.0 三包）；kitchen 的是<strong>批次标记</strong>（纯 Python，不链接任何 oneAPI 库）。不要由 kitchen 的标记反推「必须升 2026.2」。
 - <strong>不要与 20261031 及更早版本混装</strong>：那些版本整套是 oneAPI 2026.1 编译。<strong>2026.2 组件 + 2026.1.2 runtime = <code>0xc0000139</code></strong>；反过来 2026.1 组件 + 2026.2 runtime 则正常。<strong>两线之间也不要交叉装内核 / 插件 / mono-decode 包。</strong>
-- <strong>A770 不含稀疏注意力能力</strong> —— DG2 内核里没有 CUTE 二进制，也就没有 <code>cute.sol_attn</code>；B 系列也不再需要第三方 SolAttn 插件（改用 ComfyUI 内置节点，见第三部分第 4 节）。
+- <strong>A770 不含稀疏注意力能力</strong> —— DG2 内核里没有 CUTE 二进制，也就没有 <code>cute.sol_attn</code>；B 系列也不再需要第三方 SolAttn 插件（改用 ComfyUI 内置节点）。
 - 一键安装 bat 由维护者单独发布，<strong>本版未随包提供</strong>。</p>
 <hr />
 <h2 id="_10">感谢</h2>
@@ -2823,9 +2678,14 @@ ModelVBAR.fault
 <td>Sol-Attn 官方实现（CUDA/ROCm）——<strong>不要与 XPU 版同装</strong></td>
 </tr>
 <tr>
+<td><strong>ggg233m/ComfyUI-GGUF-XPU</strong></td>
+<td>https://github.com/ggg233m/ComfyUI-GGUF-XPU</td>
+<td><strong>GGUF 加速节点 —— 本包的实际来源</strong>。包内容取自该仓库的本地工作副本，按本地使用情况做过适当修改后重新打包，<strong>不是直接转发上游原样发布</strong></td>
+</tr>
+<tr>
 <td><strong>xiangyuT/ComfyUI-GGUF-XPU</strong></td>
 <td>https://github.com/xiangyuT/ComfyUI-GGUF-XPU</td>
-<td>GGUF 加速节点</td>
+<td>GGUF 加速节点（上游 fork；ggg233m 这个仓库即 fork 自此处）</td>
 </tr>
 <tr>
 <td><strong>Comfy-Org/comfy-kitchen（官方上游）</strong></td>
