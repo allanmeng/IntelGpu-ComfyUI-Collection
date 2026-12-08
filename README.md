@@ -336,3 +336,15 @@ sd-scripts-xpu 是 kohya-ss/sd-scripts 的 Intel XPU 适配分支，面向 Arc �
 作者：[@Jianmiao](https://github.com/Jianmiao)
 
 Tag: fork,社群,通用,模型训练
+
+---
+
+## ComfyUI-GGUF-XPU
+
+ComfyUI-GGUF-XPU 是 ComfyUI-GGUF 的 Intel 显卡分支，让 GGUF 量化模型在 Arc 上原生加载与推理。仓库自带三套预编译 SYCL 反量化内核，其中 DG2 与 Battlemage 各一份 AOT 版本，另有通用 SPIR-V 版本；程序按 GPU IP 版本自动挑选合适的内核，冷启约毫秒级，对不上的 GPU 回落 JIT。它覆盖 Q4_K、Q6_K、IQ 系列等近二十种量化类型，反量化按 SYCL、Kitchen、Triton、PyTorch 逐级派发，兼顾速度与兼容性。
+
+项目地址：https://github.com/ggg233m/ComfyUI-GGUF-XPU
+
+作者：[@ggg233m](https://github.com/ggg233m)
+
+Tag: fork,社群,通用,ComfyUI插件
