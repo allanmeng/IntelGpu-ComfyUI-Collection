@@ -118,10 +118,9 @@ Tag: 原始,社群,通用,LLM推理,独立程序
 
 Intel llm-scaler-omni 官方套件的独立 fork，为 **Arc A770 / DG2** 补齐 RMS-RoPE 桥接、DG2 注意力路由、INT8 快速路径、DynamicVRAM 裁剪等兼容性。
 
+想体验 dg2 框架的稀疏注意力方案，可以使用 [@ggg233m](https://github.com/ggg233m) 的版本 [Comfyui-OmniXPU](https://github.com/ggg233m/ComfyUI-OmniXPU)，注意这个版本里面有 Core Patch需要安装 
 
 【[A770专用_ComfyUI_加速组件_整合包](https://pan.quark.cn/s/fdc5d881f025?pwd=NAyj#/list/share)】    【[关联视频](https://www.bilibili.com/video/BV1pNHs6aEZD/)】    
-
-如果你找B系列（bmg）适配，请查阅[系统优化指南](https://allanmeng.github.io/IntelGpu-ComfyUI-Collection/intel-comfyui-guide/)
 
 项目地址：https://github.com/Blackwood416/ComfyUI-OmniXPU
 
