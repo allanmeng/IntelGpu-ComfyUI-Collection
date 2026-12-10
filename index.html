@@ -199,7 +199,7 @@
 
   <div class="filter-bar" id="ix-wrap" hidden>
     <div class="filters" id="ix-bar"><label class="f-item"><span class="f-label">项目派生</span><select data-f="derive" aria-label="按项目派生筛选"><option value="">全部</option><option value="原始">原始</option><option value="fork">fork</option></select></label><label class="f-item"><span class="f-label">维护方</span><select data-f="owner" aria-label="按维护方筛选"><option value="">全部</option><option value="官方">官方</option><option value="社群">社群</option><option value="第三方">第三方</option></select></label><label class="f-item"><span class="f-label">适用架构</span><select data-f="arch" aria-label="按适用架构筛选"><option value="">全部</option><option value="通用">通用</option><option value="bmg">bmg</option><option value="dg2">dg2</option></select></label><label class="f-item"><span class="f-label">特征</span><select data-f="feature" aria-label="按特征筛选"><option value="">全部</option><option value="ComfyUI插件">ComfyUI插件</option><option value="ComfyUI组件">ComfyUI组件</option><option value="独立程序">独立程序</option><option value="综合方案">综合方案</option><option value="LLM推理">LLM推理</option><option value="模型训练">模型训练</option><option value="AgentSkill">AgentSkill</option></select></label></div>
-    <div class="filter-state" id="ix-state"><span>找到 <b id="ix-cnt">25</b> 条</span><span>共 25 条</span><button type="button" class="f-clear" id="ix-clear"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>重置</button></div>
+    <div class="filter-state" id="ix-state"><span>找到 <b id="ix-cnt">26</b> 条</span><span>共 26 条</span><button type="button" class="f-clear" id="ix-clear"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>重置</button></div>
   </div>
 
   <div class="grid">
@@ -207,7 +207,7 @@
     <article class="card" data-repo="rizagp/inferzero" data-name="inferzero" data-f-derive="原始" data-f-owner="第三方" data-f-arch="通用" data-f-feature="LLM推理|独立程序">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/rizagp/inferzero" target="_blank">inferzero</a></div>
-        <span class="updated">更新：<span class="upd-time">2026/12/10-14:56:18</span></span>
+        <span class="updated">更新：<span class="upd-time">2026/12/10-16:39:10</span></span>
       </div>
       <div class="card-desc">inferzero 是一个用 C++ 从零编写、走 Level Zero 后端的 Intel GPU 本地 LLM 推理引擎，直接加载 GGUF，自带 OpenAI / Anthropic / Ollama 兼容 API 和 Web UI。以笔记本集显起家（Meteor Lake / Lunar Lake / Panther Lake 的 Arc Graphics），2026 年 10 月底起已实测覆盖 Arc 独显（B580 / Pro B60 / Pro B70 / A770 / A750 / A580），支持单卡运行与 --gpus N 多卡切分；同文件下 prompt 处理是 llama.cpp Vulkan / SYCL 的 2.7-7.4 倍。</div>
       <div class="card-footer">
@@ -249,6 +249,18 @@
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/ggg233m" target="_blank">@ggg233m</a></div>
         <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">通用</span><span class="badge badge-feature">ComfyUI插件</span></div>
+      </div>
+    </article>
+
+    <article class="card" data-repo="xiangyuT/Strata-xpu" data-name="Strata-xpu" data-f-derive="fork" data-f-owner="第三方" data-f-arch="bmg" data-f-feature="LLM推理|独立程序">
+      <div class="card-top">
+        <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/xiangyuT/Strata-xpu" target="_blank">Strata-xpu</a></div>
+        <span class="updated">更新：<span class="upd-time">2026/12/08-23:09:23</span></span>
+      </div>
+      <div class="card-desc">Strata-xpu 是上游 Strata 推理引擎的一个社区驱动分支，核心使命是为 Intel GPU（尤其是bmg架构）提供深度优化的 SYCL 后端支持。 它并非独立项目，而是扮演着“Intel 特性实验田”的角色：所有 Intel 相关代码严格隔离在 sycl/ 目录下，不触碰上游共享文件，再通过大量 Pull Request 将精度修复、性能优化 和新模型支持，反哺给上游 Niko1221/Strata。相比上游标记为“实验性”的 Intel 支持，Strata-xpu 的优化更激进、更新更前沿。平台方面，它严格遵循 Intel SYCL 生态的现实限制，<b>锁定在 Linux 上构建运行</b>。对于B系列Arc用户而言，如果你追求最新优化和更高速度并愿意承担实验风险，Strata-xpu 比上游的 Strata for Intel Arc 支持更值得尝试。</div>
+      <div class="card-footer">
+        <div class="author">作者：<a href="https://github.com/xiangyuT" target="_blank">@xiangyuT</a></div>
+        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">第三方</span><span class="badge badge-arch">bmg</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">独立程序</span></div>
       </div>
     </article>
 
@@ -511,7 +523,7 @@
   <footer>
     由 <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection" target="_blank">IntelGpu-ComfyUI-Collection</a> 自动生成 ·
     <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection/blob/main/README.md" target="_blank">README 源文件</a> ·
-    最新生成时间：2026/12/10 16:00:47
+    最新生成时间：2026/12/10 17:42:49
   </footer>
 
 </div>
