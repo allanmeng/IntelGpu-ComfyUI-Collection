@@ -347,3 +347,15 @@ ComfyUI-GGUF-XPU 是 ComfyUI-GGUF 的 Intel 显卡分支，让 GGUF 量化模型
 作者：[@ggg233m](https://github.com/ggg233m)
 
 Tag: fork,社群,通用,ComfyUI插件
+
+---
+
+## Strata-xpu
+
+Strata-xpu 是上游 Strata 推理引擎的一个社区驱动分支，核心使命是为 Intel GPU（尤其是bmg架构）提供深度优化的 SYCL 后端支持。 它并非独立项目，而是扮演着“Intel 特性实验田”的角色：所有 Intel 相关代码严格隔离在 sycl/ 目录下，不触碰上游共享文件，再通过大量 Pull Request 将精度修复、性能优化 和新模型支持，反哺给上游 Niko1221/Strata。相比上游标记为“实验性”的 Intel 支持，Strata-xpu 的优化更激进、更新更前沿。平台方面，它严格遵循 Intel SYCL 生态的现实限制，**锁定在 Linux 上构建运行**。对于B系列Arc用户而言，如果你追求最新优化和更高速度并愿意承担实验风险，Strata-xpu 比上游的 Strata for Intel Arc 支持更值得尝试。
+
+项目地址：https://github.com/xiangyuT/Strata-xpu
+
+作者：[@xiangyuT](https://github.com/xiangyuT)
+
+Tag: fork,第三方,bmg,LLM推理,独立程序
