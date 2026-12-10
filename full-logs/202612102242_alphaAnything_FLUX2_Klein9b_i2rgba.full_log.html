@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>202612102242_alphaAnything_FLUX2_Klein9b_i2rgba · FullLog</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e2e6ec;--fg:#1b1f24;--muted:#5b6470;--dim:#8a929d;
+--accent:#2f6fd0;--cold:#1f6feb;--coldbg:#e8f1fb;
+/* 冷启/热启/重载 用独立的一套冷热度色阶，与顶部 tags（方案/显卡/内存）无关：
+   冷启=蓝 · 重载=青绿（蓝与橘黄之间） · 热启=橘黄 */
+--warm:#b45309;--warmbg:#fff2dc;--reload:#0f766e;--reloadbg:#e3f4f2;
+--ok:#1a7f4b;--okbg:#e8f6ee;--err:#b3261e;--errbg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:22px;font-weight:600;margin:0 0 6px;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:13px}
+.badges{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.b{display:inline-block;padding:1px 9px;border-radius:11px;font-size:12px;line-height:20px;
+border:1px solid transparent;white-space:nowrap}
+.b.cold{background:var(--coldbg);color:var(--cold);border-color:#c9dffb}
+.b.warm{background:var(--warmbg);color:var(--warm);border-color:#f7d9a4}
+.b.reload{background:var(--reloadbg);color:var(--reload);border-color:#bfe3df}
+.b.ok{background:var(--okbg);color:var(--ok);border-color:#c6e8d5}
+.b.err{background:var(--errbg);color:var(--err);border-color:#f6cfcb}
+/* 三色区分：方案=蓝 / 显卡=紫 / 内存=琥珀。改动时注意与聚合卡片保持视觉一致 */
+.b.scheme{background:#e8f1fb;color:#005a99;border-color:#c8e0f5}
+.b.card{background:#f4efff;color:#6b3fc4;border-color:#ddd0fa}
+.b.mem{background:#fff5e2;color:#9a5b00;border-color:#f2dcaf}
+.b.plain{background:#eef1f5;color:var(--muted);border-color:#e0e5ec}
+h2{font-size:15px;font-weight:600;margin:30px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line);
+display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+/* h2 用 flex 是为了让右上角的「导出」按钮参与行高计算：用 float 的话，
+   窄屏下按钮换行后会溢出到标题下边框外面。 */
+h2 .hint{font-weight:400;font-size:12px;color:var(--dim);margin-left:0}
+h2 .act{margin-left:auto;font-size:12.5px;font-weight:400;line-height:18px;padding:1px 12px;
+color:var(--cold);background:var(--coldbg);border:1px solid #c9dffb;border-radius:9px;
+text-decoration:none;white-space:nowrap;margin-bottom:4px}
+h2 .act:hover{background:#dbe9fb;border-color:#a9cbf5}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px;margin:18px 0 8px}
+.kpi>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .k{font-size:11px;color:var(--muted)}
+.kpi .v{font-size:18px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .u{font-size:18px;font-weight:700;color:inherit;margin-left:3px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;
+overflow-wrap:anywhere;word-break:break-word}
+table code{word-break:break-all}
+th{font-weight:600;color:var(--muted);font-size:12px;background:#fafbfc}
+tr:last-child td{border-bottom:none}
+/* 键值表（工作流结构 / 运行环境）：字段名定宽，窄屏整段改成上下两行 */
+table.kv th.k{width:190px}
+/* 运行环境里的分组小标题（加速栈）：跨两列，和上面的基础环境分层 */
+tr.grp th{background:#fafbfc;color:var(--dim);font-size:11.5px;font-weight:600;
+letter-spacing:.4px;padding:10px 10px 6px}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{white-space:nowrap}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;font-size:12.5px}
+.muted{color:var(--muted)}
+.dim{color:var(--dim);font-size:12px}
+.art{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+/* 图片列按图片本身宽度收缩，不再撑满整行（原图展示会把卡片拉得很高）。
+   用 .col 而不是 div:first-child：多产物 slide 会在 .art 最前面插 radio，
+   那时 div 已不是第一个子元素，:first-child 会整个失效（实测列宽退化成 1px）。 */
+.art>.col{flex:0 1 auto;min-width:0;max-width:62%}
+.art img{max-width:100%;width:auto;height:auto;max-height:340px;border-radius:10px;
+border:1px solid var(--line);background:#f0f2f5;display:block}
+/* 视频和图片同一套约束：宽、高都不能超过上限。
+   只写 max-width 时，竖屏视频会先顶满列宽再按比例往下长——2026-12-07 的
+   768×1376 竖屏 mp4 在 1280px 视口里被渲染成 596×1069，整张卡片 1109px 高。
+   上限比图片（340px）略高：播放控件与画面细节需要一点空间。
+   background 用深色，透明画布的视频在浅色卡片上不会出现灰边。 */
+.art video{max-width:100%;max-height:540px;width:auto;height:auto;display:block;
+border-radius:10px;background:#0f1720}
+.art audio{max-width:100%;border-radius:10px}
+.art .meta{flex:1 1 260px;min-width:240px}
+.art .meta dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+.art .meta dt{color:var(--muted);white-space:nowrap}
+.art .meta dd{margin:0;word-break:break-all}
+/* 媒体参数分组：视频要分「视频 / 音频」两段，标题跨两列 */
+.art .meta dt.grp{grid-column:1/-1;margin-top:4px;padding-top:7px;border-top:1px dashed var(--line);
+color:var(--dim);font-size:11.5px;letter-spacing:.4px}
+.art .meta dt.grp:first-child{grid-column:auto;margin:0;padding:0;border:none;
+color:var(--muted);font-size:13px;letter-spacing:0}
+/* 只有线没有字的纯分隔线（媒体参数段收尾） */
+.art .meta dt.grp.sep{height:0;padding:0;margin:2px 0 0;line-height:0;overflow:hidden}
+/* 指纹：默认只露前 16 位，点开看完整 64 位。
+   ⚠️ 必须显式写 `details.fp:not([open]) code.fpv{display:none}`：
+   <details> 原生只隐藏「非 summary 的块」，一旦给内容设了 display:block
+   （下面那段就是），收起时它会照样显示 —— 实测踩过。 */
+.art .meta details.fp summary{cursor:pointer;list-style:none;display:inline}
+.art .meta details.fp summary::-webkit-details-marker{display:none}
+.art .meta details.fp summary::before{content:"▸ ";color:var(--dim);font-size:10px}
+.art .meta details.fp[open] summary::before{content:"▾ "}
+.art .meta details.fp summary:hover code{text-decoration:underline}
+.art .meta details.fp:not([open]) code.fpv{display:none}
+.art .meta details.fp code.fpv{
+  display:block;margin-top:4px;font-size:11px;line-height:1.5;
+  word-break:break-all;color:var(--muted);
+  background:#f6f7f9;border:1px solid var(--line);border-radius:6px;padding:6px 8px;
+  user-select:all;
+}
+/* ---- 多产物 slide：纯 CSS，靠 radio + label，不引入 JS ----
+   一次执行产出多张图时，一个舞台 + 图右下角的数字导航，右侧信息跟着切换。
+   radio 必须排在 .stage/.pager/.meta **之前**（兄弟选择器只能往后选）。
+   :checked 的图和对应信息块用 data-sl 对齐序号，互不依赖彼此的 DOM 顺序。 */
+.art.slide .slides{display:contents}
+.art.slide input[type="radio"]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.art.slide .stage{position:relative}
+/* 默认把每个产物项藏起来，:checked 命中的那项才显示。
+   隐藏的是容器 .it 而不是里面的 img —— 藏 img 的话容器仍是 block，
+   选中项以外的图也会因为选择器没命中而全部不可见（一张都看不到）。 */
+.art.slide .stage .it{display:none}
+/* 数字导航浮在当前图的**右下角**，不再占一行缩略图的高度。
+   纯 CSS：label 就是 radio 的点击代理，无需 JS。 */
+.art.slide .stage .pager{
+  position:absolute;right:8px;bottom:8px;z-index:2;
+  display:flex;gap:5px;align-items:center;max-width:calc(100% - 16px);flex-wrap:wrap;
+  background:rgba(15,23,32,.62);border-radius:999px;padding:4px 6px;
+  box-shadow:0 1px 4px rgba(0,0,0,.22);
+  /* 图可能很亮：给整条导航一层轻模糊，白字才稳得住 */
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.art.slide .stage .pager label{
+  min-width:20px;height:20px;line-height:20px;padding:0 5px;text-align:center;
+  border-radius:999px;font-size:11px;font-variant-numeric:tabular-nums;
+  color:#eaf2fa;background:rgba(255,255,255,.16);cursor:pointer;
+  border:none;transition:background .12s;
+}
+.art.slide .stage .pager label:hover{background:rgba(255,255,255,.34);color:#fff}
+.art .meta .mv{display:none}
+.missing{border:1px dashed #d4b106;background:#fffbe6;color:#6b5300;border-radius:10px;
+padding:14px 16px;font-size:13px}
+.missing b{display:block;margin-bottom:4px}
+pre.log{background:#0f1720;color:#d6e2ee;border-radius:10px;padding:14px 16px;overflow:auto;
+font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.55;margin:0;
+max-height:620px}
+pre.log .ln{display:block;white-space:pre}
+pre.log .hl{background:rgba(90,170,255,.14)}
+pre.log .hl2{background:rgba(255,190,80,.16)}
+pre.log .ts{color:#7f93a8}
+details summary{cursor:pointer;color:var(--accent);font-size:13px;margin:0 0 10px}
+details.fold{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+details.fold>summary{margin:0}
+details.fold[open]>summary{margin-bottom:10px}
+footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;
+display:flex;flex-wrap:wrap;gap:6px 18px}
+footer span{overflow-wrap:anywhere}
+@media print{body{background:#fff}main{padding:0}h2{page-break-after:avoid}pre.log{max-height:none;
+background:#f6f7f9;color:#1b1f24;border:1px solid #e2e6ec}pre.log .ts{color:#8a929d}
+details{display:block}details>summary{display:none}}
+/* 窄屏：三列的节点详情表在 390px 下会被 break-all 拆成 "CLIPLoa / der"，
+   改为按需断行（能整词放就整词放），并放开版本列的固定宽度 */
+th.v{width:190px}
+th.src{width:96px}
+th.node{width:200px}
+/* 模型表（table.stack）里「角色 / 模型文件 / 加载节点」三列的淡色标注
+   （base、text_encoder、ext/xxx、节点类名）**一律折到下一行**显示：
+   主信息一行读，补充信息一行读，不跟主文本抢行宽，也不受列宽影响。
+   只在 table.stack 上生效——键值表/节点详情表里的 .dim 是真正的行内补充。
+   窄屏那张卡片式布局里 td 是网格，直接子元素都会被"块化"并各占一格，
+   所以窄屏另用 grid-column:2 把它按回值那一列（见 @media max-width:560px）。 */
+table.stack td>span.dim{display:block}
+/* 模型表的文件名是唯一标识，break-all 会把 "…lora_r256.safetens / ors" 拆成两段；
+   改成「能整词放就整词放」，实在放不下再断（overflow-wrap:anywhere 保证不溢出）。 */
+table.stack code{word-break:normal;overflow-wrap:anywhere}
+/* 角色列下面那行英文（base / text_encoder）是一整个词，断成 "text_encode / r" 反而不认识，
+   这一列让它自己撑开就好。 */
+table.stack td:first-child>span.dim{white-space:nowrap}
+/* 时间轴：时刻/相对起点/增量是"顺着往下对"的序列值，数值列左对齐。
+   右对齐会让 0.00 这种短数字离时刻列很远，眼睛要多跳一次。 */
+td.numl,th.numl{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:560px){
+th.v{width:auto}
+/* 节点详情表（3 列）在 390px 下每列只剩 90px，插件名/类名会被 anywhere 拆成
+   "moss-image- / mini-encoder" 这种半截词。窄屏改成卡片式：字段名当左栏、
+   内容占右栏，和模型表（table.stack）同一套做法。 */
+table.nb{display:block}
+table.nb tr.hd{display:none}
+table.nb tr{display:block;padding:8px 2px;border-bottom:1px solid var(--line)}
+table.nb tr:last-child{border-bottom:none}
+table.nb td{display:grid;grid-template-columns:72px 1fr;gap:2px 10px;border:none;padding:3px 0}
+table.nb td:before{content:attr(data-l);color:var(--muted);font-size:12px}
+table.nb td>span.dim{grid-column:2}
+table.nb code{word-break:normal;overflow-wrap:anywhere}
+/* 键值表：190px 的字段名列在 390px 下会把值挤成一列几个字符，
+   改成「字段名一行、值一行」 */
+table.kv th.k{width:auto;display:block;background:transparent;border-bottom:none;
+padding:8px 6px 0;font-size:11.5px;color:var(--dim)}
+table.kv td{display:block;border-bottom:1px solid var(--line);padding:1px 6px 8px}
+table.kv tr{display:block}
+table.kv tr:last-child td{border-bottom:none}
+table.kv tr.grp{display:block;padding-top:4px}
+table.kv tr.grp th{display:block;padding:8px 6px 4px;border-bottom:1px solid var(--line)}}
+table.nb code{word-break:normal;overflow-wrap:anywhere}
+/* 7 列模型表在 390px 下每列只剩 35px，中文会被压成「一列一个字」。
+   窄屏改成卡片式：每行一个块，左侧 data-l 当字段名。 */
+@media (max-width:560px){
+table.stack{display:block}
+table.stack tr.hd{display:none}
+table.stack tr{display:block;padding:10px 2px;border-bottom:1px solid var(--line)}
+table.stack tr:last-child{border-bottom:none}
+table.stack td{display:grid;grid-template-columns:92px 1fr;gap:2px 10px;border:none;
+padding:3px 0;font-size:13px}
+table.stack td:before{content:attr(data-l);color:var(--muted);font-size:12px}
+table.stack td.num{text-align:left}
+/* 网格里直接子元素会被块化、各占一格：淡色标注若不管，会掉到下一行的
+   第 1 格（字段名那一列），看着像"字段名下面又挂了一行"。按回第 2 列，
+   正好排在值下面。 */
+table.stack td>span.dim{grid-column:2}
+/* 窄屏图片占满一行，但高度仍限制，避免一张图占完整个屏幕 */
+.art>.col{max-width:100%;flex-basis:100%}
+.art img{max-height:300px}
+/* 窄屏竖屏视频按高度封顶后，列宽还有富余；深色画面靠左会在右边留一块
+   显眼的空条，居中更好看（图片留白是同色，看不出来，所以只对视频这么做） */
+.art video{max-height:360px;margin:0 auto}
+}
+</style></head><body><main>
+<!--fl-chrome:start-->
+<style>
+/* 站点头部：照抄 exelog 详情页（居中 30px 蓝色站名 / 一行说明 / 胶囊 chips） */
+.fl-chrome header{text-align:center;padding:40px 0 24px}
+.fl-chrome h1{font-size:30px;font-weight:700;color:#0071c5;margin:0;letter-spacing:.2px}
+.fl-chrome .note{margin:12px 0 0;font-size:14px;color:#57606a;overflow-wrap:anywhere}
+.fl-chrome .chips{margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.fl-chrome .chip{
+  font-size:12px;padding:5px 12px;border-radius:999px;background:#e8f1fb;
+  color:#005a99;border:1px solid #c8e0f5;text-decoration:none;display:inline-block;white-space:nowrap;
+}
+.fl-chrome .chip:hover{background:#dbe9fb;border-color:#a9cff0}
+.fl-chrome .chip-active{background:#0071c5;color:#fff;border-color:#0071c5}
+/* 分割线：隔开「站点头部」与「档案正文」 */
+.fl-chrome .rule{border:0;height:1px;background:#d0d7de;margin:0 0 18px}
+/* 返回链接：位置与样式同 exelog 的 .back（头部下方、左对齐、13px 蓝色） */
+.fl-chrome .back{display:inline-block;margin-bottom:18px;font-size:13px;color:#0071c5;text-decoration:none}
+.fl-chrome .back:hover{text-decoration:underline}
+/* 不设窄屏断点：站名与全站一致固定 30px（窄屏折行是既有设计，别的页一样） */
+/* 档案标题（插件正文的 h1，挂在 main 下、不在 .fl-chrome 内）：
+   `202612102242_alphaAnything_FLUX2_Klein9b_i2rgba` 这种纯 ASCII 长串没有空格，
+   Chrome 也不在 `_` 前断行，窄 375 下文字宽 534 > 容器 335，把 body 撑出 179px
+   横向滚动。overflow-wrap:anywhere 允许在放不下时从任意字符断行；
+   .fl-chrome 里的站名 h1 不受影响（选择器限定 main 的直接子元素）。 */
+main > h1{overflow-wrap:anywhere}
+</style>
+<div class="fl-chrome">
+  <header>
+    <h1>IntelGpu-ComfyUI-Collection</h1>
+      <p class="note">每份档案 = 一次执行的完整上下文：运行环境、模型加载、时间轴、原始日志、工作流结构、产物</p>
+    <div class="chips"><a class="chip" href="../index.html">项目收集</a><a class="chip" href="../links.html">环境依赖</a><a class="chip" href="../cloud_drive_collection.html">资源聚合</a><a class="chip" href="../comfyui_opt.html">工作台优化</a><a class="chip" href="../logs.html">执行日志</a><span class="chip chip-active">完整日志</span><a class="chip" href="../group.html">互助社群</a><a class="chip" href="https://blog.blackwood.cv/news/latest" target="_blank" rel="noopener">Intel GPU生态日报 ↗</a><a class="chip" href="https://comfyui-wiki.com/zh/news" target="_blank" rel="noopener">ComfyUI新闻动态 ↗</a></div>
+  </header>
+  <hr class="rule">
+  <a class="back" href="../full-logs.html" id="fl-back">&#8592; 返回档案列表</a>
+</div>
+<script>
+/* 聚合页把当前筛选写进了卡片链接（?family=SDXL&card=B580），这里原样带回去，
+   否则点「返回档案列表」会落在无筛选的默认视图，用户的选择白丢一次 */
+(function () {
+  var q = location.search;
+  if (!q || q === '?') return;
+  var a = document.getElementById('fl-back');
+  if (a) a.setAttribute('href', a.getAttribute('href') + q);
+})();
+</script>
+<!--fl-chrome:end--><h1>202612102242_alphaAnything_FLUX2_Klein9b_i2rgba</h1>
+<div class="sub">2026-12-10 22:42:49 · sess-20261210-224249 · 工作流 <b>未命名工作流</b></div>
+<div class="badges"><span class="b ok">success</span><span class="b cold">冷启</span><span class="b scheme">omnixpu加速</span><span class="b card">B580</span><span class="b mem">64G</span></div>
+<div class="kpi"><div><div class="k">总耗时</div><div class="v">94.81<span class="u">s</span></div></div><div><div class="k">采样耗时</div><div class="v">10<span class="u">s</span></div></div><div><div class="k">采样步数</div><div class="v">4 / 4<span class="u"></span></div></div><div><div class="k">每步采样</div><div class="v">2.51<span class="u">s/it</span></div></div><div><div class="k">模型载入</div><div class="v">14.46<span class="u">GB</span></div></div><div><div class="k">单次峰值</div><div class="v">8.79<span class="u">GB</span></div></div></div>
+<h2>生成物</h2><div class="panel"><div class="art"><div class="col"><img src="202612102242_alphaAnything_FLUX2_Klein9b_i2rgba_1.png" alt="image_preview_image_preview_xpkhp_00001_.png"></div><div class="meta"><dl><dt>文件名</dt><dd><code>image_preview_image_preview_xpkhp_00001_.png</code></dd><dt>同目录副本</dt><dd><code>202612102242_alphaAnything_FLUX2_Klein9b_i2rgba_1.png</code></dd><dt>类型</dt><dd>image</dd><dt>分辨率</dt><dd>2048 × 2048</dd><dt>像素数</dt><dd>4,194,304（4.19 MP）</dd><dt class="grp sep"></dt><dt>大小</dt><dd>5.9 MB</dd><dt>修改时间</dt><dd>2026-12-10 22:44:17</dd><dt>batch 序号</dt><dd>0</dd><dt>指纹</dt><dd><details class="fp"><summary><code>9243af7c617f975f…</code> <span class="dim">(sha256 · 64 位，点开看全文)</span></summary><code class="fpv">9243af7c617f975f9082d6309ef66983104aa5ce897de2b9ff98b5208f7c08f0</code></details></dd><dt>来源节点</dt><dd><code>#6</code></dd></dl></div></div></div>
+<h2>模型加载<span class="hint">模型文件 / 加载节点来自工作流结构（API 图）；载入 MB / 耗时 / MB/s / 路径来源来自执行日志</span></h2><div class="panel"><table class="stack"><tr class="hd"><th>角色</th><th>模型文件</th><th class="node">加载节点</th><th class="num">载入 MB</th><th class="num">耗时 s</th><th class="num">MB/s</th><th class="src">路径来源</th></tr><tr><td data-l="角色">底模 <span class="dim">base</span></td><td data-l="模型文件"><code>flux-2-klein-9b_int8_convrot.safetensors</code> <span class="dim">ext/flux-2-klein-9b_int8_convrot.safetensors</span></td><td data-l="加载节点"><code>#2 UNETLoader</code> <span class="dim">Flux2</span></td><td class="num" data-l="载入 MB">9002.0</td><td class="num" data-l="耗时 s">1.857</td><td class="num" data-l="MB/s">4848</td><td class="dim" data-l="路径来源">工作流结构</td></tr><tr><td data-l="角色">文本编码器 <span class="dim">text_encoder</span></td><td data-l="模型文件"><code>Qwen3-8B-Q4_K_M.gguf</code></td><td data-l="加载节点"><code>#9 CLIPLoaderGGUF</code> <span class="dim">Flux2TEModel_</span></td><td class="num" data-l="载入 MB">5642.3</td><td class="num" data-l="耗时 s">13.940</td><td class="num" data-l="MB/s">405</td><td class="dim" data-l="路径来源">工作流结构</td></tr><tr><td data-l="角色">VAE <span class="dim">vae</span></td><td data-l="模型文件"><code>flux2-vae.safetensors</code></td><td data-l="加载节点"><code>#4 VAELoader</code> <span class="dim">AutoencoderKL</span></td><td class="num" data-l="载入 MB">160.0</td><td class="num" data-l="耗时 s">0.060</td><td class="num" data-l="MB/s">2667</td><td class="dim" data-l="路径来源">工作流结构</td></tr></table><div class="dim" style="margin-top:8px">共 3 行：底模 1 · 文本编码器 1 · VAE 1。模型文件 / 加载节点来自工作流结构（API 图）。载入 MB / 耗时 / MB/s 来自工作流执行日志（`Requested to load` → `loaded completely`）；同一文件一次执行里加载多次时合并为一行、数值是累计值，相加仍等于 KPI 的「模型载入」。<br>MB/s 用于区分「内存回迁」（GB/s 级）与「磁盘重读」（数百 MB/s）。text_encoder 在某些栈上 device_to=cpu，它的加载耗时接近 0，不代表省了显存搬运。</div></div>
+<h2>工作流结构<span class="hint">UI 图含 bypass 节点，API 图是真正执行的子集</span><a class="act" download="alphaAnything_Comfyui-FullLog.json" href="data:application/json;base64,eyJpZCI6IjdjM2QxZTYxLTRiODgtNGM0Yi05ZTZkLTJmMDhhNmYyYTEwMSIsInJldmlzaW9uIjowLCJsYXN0X25vZGVfaWQiOjExLCJsYXN0X2xpbmtfaWQiOjksIm5vZGVzIjpbeyJpZCI6MSwidHlwZSI6IkFJTGFiX0FscGhhQW55dGhpbmciLCJwb3MiOlszNjcuNTY2NjE3NDMxNjQwNyw5Mi4xXSwic2l6ZSI6WzM0MCw2OTRdLCJmbGFncyI6e30sIm9yZGVyIjo0LCJtb2RlIjowLCJpbnB1dHMiOlt7Im5hbWUiOiJtb2RlbCIsInR5cGUiOiJNT0RFTCIsImxpbmsiOjF9LHsibmFtZSI6ImNsaXAiLCJ0eXBlIjoiQ0xJUCIsImxpbmsiOjl9LHsibmFtZSI6InZhZSIsInR5cGUiOiJWQUUiLCJsaW5rIjozfSx7Im5hbWUiOiJpbWFnZSIsInNoYXBlIjo3LCJ0eXBlIjoiSU1BR0UiLCJsaW5rIjo0fV0sIm91dHB1dHMiOlt7Im5hbWUiOiJJTUFHRSIsInR5cGUiOiJJTUFHRSIsImxpbmtzIjpbNV19LHsibmFtZSI6Ik1BU0siLCJ0eXBlIjoiTUFTSyIsImxpbmtzIjpbNl19LHsibmFtZSI6Ik1BU0tfSU1BR0UiLCJ0eXBlIjoiSU1BR0UiLCJsaW5rcyI6bnVsbH1dLCJwcm9wZXJ0aWVzIjp7ImNucl9pZCI6ImNvbWZ5dWktcm1iZyIsInZlciI6ImYzMTQxZTMwMmRiYzMwZDU3MmM1ZDhmYjQ2Y2VkNzgxNWE5OWI0MGQiLCJOb2RlIG5hbWUgZm9yIFMmUiI6IkFJTGFiX0FscGhhQW55dGhpbmcifSwid2lkZ2V0c192YWx1ZXMiOlsiRkxVWC4yIEtsZWluIDlCIC0gSW1hZ2UgdG8gUkdCQSAoaTJyZ2JhKSIsInRoZSBtYWluIGZvcmVncm91bmQgc3ViamVjdCIsNCwxLDcwMzMxNTY5Nzc0MjE2MCwicmFuZG9taXplIiwxMDI0LDEwMjQsMSwwLDAsZmFsc2UsdHJ1ZSwiQWxwaGEiLCIjMjIyMjIyIl0sIndpZGdldHNfdmFsdWVzX25hbWVkIjp7ImFkYXB0ZXIiOiJGTFVYLjIgS2xlaW4gOUIgLSBJbWFnZSB0byBSR0JBIChpMnJnYmEpIiwicHJvbXB0IjoidGhlIG1haW4gZm9yZWdyb3VuZCBzdWJqZWN0Iiwic3RlcHMiOjQsImNmZyI6MSwic2VlZCI6NzAzMzE1Njk3NzQyMTYwLCJjb250cm9sX2FmdGVyX2dlbmVyYXRlIjoicmFuZG9taXplIiwid2lkdGgiOjEwMjQsImhlaWdodCI6MTAyNCwic3RyZW5ndGhfbW9kZWwiOjEsIm1hc2tfYmx1ciI6MCwibWFza19vZmZzZXQiOjAsImludmVydF9vdXRwdXQiOmZhbHNlLCJ1bmxvYWRfbW9kZWwiOnRydWUsImJhY2tncm91bmQiOiJBbHBoYSIsImJhY2tncm91bmRfY29sb3IiOiIjMjIyMjIyIn0sImNvbG9yIjoiIzIyMmU0MCIsImJnY29sb3IiOiIjMzY0MjU0In0seyJpZCI6MiwidHlwZSI6IlVORVRMb2FkZXIiLCJwb3MiOlstNTkwLjc2OTY4NjAxNjk5NywzNS43NjAwODc1MTczNTIyNzVdLCJzaXplIjpbMzMwLDgyXSwiZmxhZ3MiOnt9LCJvcmRlciI6MCwibW9kZSI6MCwiaW5wdXRzIjpbXSwib3V0cHV0cyI6W3sibmFtZSI6Ik1PREVMIiwidHlwZSI6Ik1PREVMIiwibGlua3MiOlsxXX1dLCJwcm9wZXJ0aWVzIjp7ImNucl9pZCI6ImNvbWZ5LWNvcmUiLCJ2ZXIiOiIwLjQ3LjQiLCJOb2RlIG5hbWUgZm9yIFMmUiI6IlVORVRMb2FkZXIifSwid2lkZ2V0c192YWx1ZXMiOlsiZXh0XFxmbHV4LTIta2xlaW4tOWJfaW50OF9jb252cm90LnNhZmV0ZW5zb3JzIiwiZGVmYXVsdCJdLCJ3aWRnZXRzX3ZhbHVlc19uYW1lZCI6eyJ1bmV0X25hbWUiOiJleHRcXGZsdXgtMi1rbGVpbi05Yl9pbnQ4X2NvbnZyb3Quc2FmZXRlbnNvcnMiLCJ3ZWlnaHRfZHR5cGUiOiJkZWZhdWx0In19LHsiaWQiOjQsInR5cGUiOiJWQUVMb2FkZXIiLCJwb3MiOlstNTU2LjMxNTQ2MzEwMDQ2NDUsNDI4LjczMjQ5OTM0NDI1MDJdLCJzaXplIjpbMzMwLDU4XSwiZmxhZ3MiOnt9LCJvcmRlciI6MSwibW9kZSI6MCwiaW5wdXRzIjpbXSwib3V0cHV0cyI6W3sibmFtZSI6IlZBRSIsInR5cGUiOiJWQUUiLCJsaW5rcyI6WzNdfV0sInByb3BlcnRpZXMiOnsiY25yX2lkIjoiY29tZnktY29yZSIsInZlciI6IjAuNDcuNCIsIk5vZGUgbmFtZSBmb3IgUyZSIjoiVkFFTG9hZGVyIn0sIndpZGdldHNfdmFsdWVzIjpbImZsdXgyLXZhZS5zYWZldGVuc29ycyJdLCJ3aWRnZXRzX3ZhbHVlc19uYW1lZCI6eyJ2YWVfbmFtZSI6ImZsdXgyLXZhZS5zYWZldGVuc29ycyJ9fSx7ImlkIjo1LCJ0eXBlIjoiQUlMYWJfTG9hZEltYWdlIiwicG9zIjpbLTk4Ljk5NTQxNDgzNzI5MzMyLDUxNS45ODY2MTc0MzE2NDA2XSwic2l6ZSI6WzMzMCw0OTguMDAwMDAwMDAwMDAwMDZdLCJmbGFncyI6e30sIm9yZGVyIjoyLCJtb2RlIjowLCJpbnB1dHMiOltdLCJvdXRwdXRzIjpbeyJuYW1lIjoiSU1BR0UiLCJ0eXBlIjoiSU1BR0UiLCJsaW5rcyI6WzRdfSx7Im5hbWUiOiJNQVNLIiwidHlwZSI6Ik1BU0siLCJsaW5rcyI6bnVsbH0seyJuYW1lIjoiV0lEVEgiLCJ0eXBlIjoiSU5UIiwibGlua3MiOm51bGx9LHsibmFtZSI6IkhFSUdIVCIsInR5cGUiOiJJTlQiLCJsaW5rcyI6bnVsbH1dLCJwcm9wZXJ0aWVzIjp7ImNucl9pZCI6ImNvbWZ5dWktcm1iZyIsInZlciI6ImYzMTQxZTMwMmRiYzMwZDU3MmM1ZDhmYjQ2Y2VkNzgxNWE5OWI0MGQiLCJOb2RlIG5hbWUgZm9yIFMmUiI6IkFJTGFiX0xvYWRJbWFnZSJ9LCJ3aWRnZXRzX3ZhbHVlcyI6WyIiLCJtaW5pbWF4X2gzX2ltYWdlX3QyaV8wMDAwNl8ucG5nIiwibGFuY3pvcyIsMCwxLCJsb25nZXN0X3NpZGUiLDAsImltYWdlIl0sIndpZGdldHNfdmFsdWVzX25hbWVkIjp7ImltYWdlX3BhdGhfb3JfVVJMIjoiIiwiaW1hZ2UiOiJtaW5pbWF4X2gzX2ltYWdlX3QyaV8wMDAwNl8ucG5nIiwidXBzY2FsZV9tZXRob2QiOiJsYW5jem9zIiwibWVnYXBpeGVscyI6MCwic2NhbGVfYnkiOjEsInJlc2l6ZV9tb2RlIjoibG9uZ2VzdF9zaWRlIiwic2l6ZSI6MCwidXBsb2FkIjoiaW1hZ2UifSwiY29sb3IiOiIjMmUzZTU3IiwiYmdjb2xvciI6IiM0YjViNzMifSx7ImlkIjo2LCJ0eXBlIjoiQUlMYWJfSW1hZ2VQcmV2aWV3IiwicG9zIjpbODIwLDgwXSwic2l6ZSI6WzQyMCwzODBdLCJmbGFncyI6e30sIm9yZGVyIjo1LCJtb2RlIjowLCJpbnB1dHMiOlt7Im5hbWUiOiJpbWFnZSIsInR5cGUiOiJJTUFHRSIsImxpbmsiOjV9XSwib3V0cHV0cyI6W3sibmFtZSI6IklNQUdFIiwidHlwZSI6IklNQUdFIiwibGlua3MiOm51bGx9XSwicHJvcGVydGllcyI6eyJjbnJfaWQiOiJjb21meXVpLXJtYmciLCJ2ZXIiOiJmMzE0MWUzMDJkYmMzMGQ1NzJjNWQ4ZmI0NmNlZDc4MTVhOTliNDBkIiwiTm9kZSBuYW1lIGZvciBTJlIiOiJBSUxhYl9JbWFnZVByZXZpZXcifSwiY29sb3IiOiIjMmUzZTU3IiwiYmdjb2xvciI6IiM0YjViNzMifSx7ImlkIjo3LCJ0eXBlIjoiQUlMYWJfTWFza1ByZXZpZXciLCJwb3MiOls4MjAsNDk1XSwic2l6ZSI6WzQyMCwzMzBdLCJmbGFncyI6e30sIm9yZGVyIjo2LCJtb2RlIjowLCJpbnB1dHMiOlt7Im5hbWUiOiJtYXNrIiwidHlwZSI6Ik1BU0siLCJsaW5rIjo2fV0sIm91dHB1dHMiOlt7Im5hbWUiOiJNQVNLIiwidHlwZSI6Ik1BU0siLCJsaW5rcyI6bnVsbH1dLCJwcm9wZXJ0aWVzIjp7ImNucl9pZCI6ImNvbWZ5dWktcm1iZyIsInZlciI6ImYzMTQxZTMwMmRiYzMwZDU3MmM1ZDhmYjQ2Y2VkNzgxNWE5OWI0MGQiLCJOb2RlIG5hbWUgZm9yIFMmUiI6IkFJTGFiX01hc2tQcmV2aWV3In0sImNvbG9yIjoiIzJlM2U1NyIsImJnY29sb3IiOiIjNGI1YjczIn0seyJpZCI6OSwidHlwZSI6IkNMSVBMb2FkZXJHR1VGIiwicG9zIjpbLTU0Ny40MjEyNTI2NDYxNzcyLDIzNy4zOTY1MTEwOTg0NzQzMl0sInNpemUiOlszNDQsODcuMzMzMzEyOTg4MjgxMjVdLCJmbGFncyI6e30sIm9yZGVyIjozLCJtb2RlIjowLCJpbnB1dHMiOltdLCJvdXRwdXRzIjpbeyJuYW1lIjoiQ0xJUCIsInR5cGUiOiJDTElQIiwibGlua3MiOls5XX1dLCJwcm9wZXJ0aWVzIjp7ImF1eF9pZCI6ImdnZzIzM20vQ29tZnlVSS1HR1VGLVhQVSIsInZlciI6IjQ5OWQ1OTllYWZmOGM1ODMwN2I2ODBlMGNkODM1YThiZTdlZjg4MmUiLCJOb2RlIG5hbWUgZm9yIFMmUiI6IkNMSVBMb2FkZXJHR1VGIn0sIndpZGdldHNfdmFsdWVzIjpbIlF3ZW4zLThCLVE0X0tfTS5nZ3VmIiwiZmx1eDIiXSwid2lkZ2V0c192YWx1ZXNfbmFtZWQiOnsiY2xpcF9uYW1lIjoiUXdlbjMtOEItUTRfS19NLmdndWYiLCJ0eXBlIjoiZmx1eDIifX1dLCJsaW5rcyI6W1sxLDIsMCwxLDAsIk1PREVMIl0sWzMsNCwwLDEsMiwiVkFFIl0sWzQsNSwwLDEsMywiSU1BR0UiXSxbNSwxLDAsNiwwLCJJTUFHRSJdLFs2LDEsMSw3LDAsIk1BU0siXSxbOSw5LDAsMSwxLCJDTElQIl1dLCJncm91cHMiOltdLCJjb25maWciOnt9LCJleHRyYSI6eyJkcyI6eyJzY2FsZSI6MC44MjY0NDYyODA5OTE3MzU0LCJvZmZzZXQiOlsxMDcxLjM5NjgyMDAwNzgwOTMsNDIwLjM0NjMyNjU2NTk3ODRdfSwiZnJvbnRlbmRWZXJzaW9uIjoiMS41OS4xNSIsIlZIU19sYXRlbnRwcmV2aWV3IjpmYWxzZSwiVkhTX2xhdGVudHByZXZpZXdyYXRlIjowLCJWSFNfTWV0YWRhdGFJbWFnZSI6dHJ1ZSwiVkhTX0tlZXBJbnRlcm1lZGlhdGUiOnRydWV9LCJleHRlbnNpb25zIjp7InNlZWRfd2lkZ2V0cyI6eyIxIjo0fX0sInZlcnNpb24iOjAuNCwic2VlZF93aWRnZXRzIjp7IjEiOjR9LCJ3aWRnZXRfaWR4X21hcCI6eyIxIjp7InNlZWQiOjR9fX0=" title="导出 UI 工作流 JSON（7 个节点），拖回 ComfyUI 画布即可展开">工作流导出</a></h2><div class="panel"><table class="kv"><tr><th class="k">画布节点数（UI 图）</th><td>7</td></tr><tr><th class="k">实际执行节点数（API 图）</th><td>7</td></tr><tr><th class="k">节点状态分布（UI 图 mode）</th><td>active 7 · muted 0 · bypassed 0</td></tr><tr><th class="k">被 bypass 的节点</th><td>无</td></tr><tr><th class="k">被 mute 的节点</th><td>无</td></tr></table><details class="fold"><summary>节点详情 <span class="dim">7 个节点 · 3 个插件</span></summary><table class="nb"><tr class="hd"><th>节点名</th><th>插件名</th><th class="v">插件版本</th></tr><tr><td data-l="节点名"><code>UNETLoader</code> <span class="dim">UNet加载器</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.47.4</code></td></tr><tr><td data-l="节点名"><code>VAELoader</code> <span class="dim">加载VAE</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.47.4</code></td></tr><tr><td data-l="节点名"><code>CLIPLoaderGGUF</code> <span class="dim">CLIP 加载器 (GGUF)</span></td><td data-l="插件名"><code>ComfyUI-GGUF-XPU</code> <span class="dim">ggg233m</span></td><td data-l="插件版本"><code title="499d599eaff8c58307b680e0cd835a8be7ef882e">499d599eaff8…</code></td></tr><tr><td data-l="节点名"><code>AILab_AlphaAnything</code> <span class="dim">AlphaAnything (RMBG)</span></td><td data-l="插件名"><code>comfyui-rmbg</code></td><td data-l="插件版本"><code title="f3141e302dbc30d572c5d8fb46ced7815a99b40d">f3141e302dbc…</code></td></tr><tr><td data-l="节点名"><code>AILab_ImagePreview</code> <span class="dim">图像预览 (RMBG) 🖼️</span></td><td data-l="插件名"><code>comfyui-rmbg</code></td><td data-l="插件版本"><code title="f3141e302dbc30d572c5d8fb46ced7815a99b40d">f3141e302dbc…</code></td></tr><tr><td data-l="节点名"><code>AILab_LoadImage</code> <span class="dim">加载图像 (RMBG) 🖼️</span></td><td data-l="插件名"><code>comfyui-rmbg</code></td><td data-l="插件版本"><code title="f3141e302dbc30d572c5d8fb46ced7815a99b40d">f3141e302dbc…</code></td></tr><tr><td data-l="节点名"><code>AILab_MaskPreview</code> <span class="dim">遮罩预览 (RMBG) 🎭</span></td><td data-l="插件名"><code>comfyui-rmbg</code></td><td data-l="插件版本"><code title="f3141e302dbc30d572c5d8fb46ced7815a99b40d">f3141e302dbc…</code></td></tr></table></details></div>
+<h2>运行环境</h2><div class="panel"><table class="kv"><tr><th class="k">系统</th><td>Windows-11-10.0.22000-SP0 · AMD64 · build 10.0.22000</td></tr><tr><th class="k">物理内存</th><td>63.9 GB <span class="dim">(64G)</span></td></tr><tr><th class="k">GPU</th><td>Intel(R) Arc(TM) B580 Graphics <span class="dim">(0xE20B, 11946.2 MB, driver 1.17.39894+6)</span></td></tr><tr><th class="k">平台</th><td>Intel(R) oneAPI Unified Runtime over Level-Zero V2</td></tr><tr><th class="k">计算单元</th><td>160</td></tr><tr><th class="k">Python</th><td>3.13.11</td></tr><tr><th class="k">torch</th><td>2.15.0+xpu <span class="dim">(xpu available: True, devices: 1)</span></td></tr><tr><th class="k">ComfyUI</th><td>0.47.4 <span class="dim">preview=Latent2RGB</span></td></tr><tr><th class="k">插件数</th><td>73</td></tr><tr class="grp"><th colspan="2">加速栈</th></tr><tr><th>加速方案</th><td><b>omnixpu加速</b> <span class="dim">（工作流执行日志中 omni_xpu_kernel 0.2.0b4+torch215.bmg 生效，且出现 [OmniXPU] 插件标记）</span></td></tr><tr><th>OmniXPU 内核</th><td><code>omni_xpu_kernel 0.2.0b4+torch215.bmg</code> <span class="dim">已生效：sdp, norm, rotary, linear_fp8, int8, layout</span></td></tr><tr><th>OmniXPU 插件</th><td><code>ComfyUI-OmniXPU</code> <span class="dim">17 个 adapter applied、5 个 skipped</span></td></tr><tr><th>aimdo</th><td><code>comfy-aimdo 0.6.0</code> <span class="muted">未启用</span> <span class="dim">（disabled by env）</span></td></tr><tr><th>kitchen XPU</th><td><code>comfy-kitchen 0.2.42</code> <span class="muted">xpu 后端可用</span> <span class="dim">（adaln, apply_rope, apply_rope1, apply_rope1_… 共 51 项）</span></td></tr></table><div class="dim" style="margin-top:8px">加速方案 = 内核生效行 + 插件 <code>[OmniXPU]</code> 标记，两处都在工作流执行日志里才判「omnixpu加速」；aimdo / kitchen 是可选栈，不影响方案判定，也不进文件名。</div><details class="fold"><summary>运行时环境变量 <span class="dim">20 项</span></summary><table><tr><th style="width:230px">变量名</th><th>值</th></tr><tr><td><code>OCL_ICD_FILENAMES</code></td><td class="mono">;F:\Intel-oneAPI\compiler\latest\bin\intelocl64.dll</td></tr><tr><td><code>OMNIXPU_DEBUG</code></td><td class="mono">0</td></tr><tr><td><code>OMNIXPU_ENABLE</code></td><td class="mono">1</td></tr><tr><td><code>OMNIXPU_QWEN_IMAGE21_QKV</code></td><td class="mono">1</td></tr><tr><td><code>ONEAPI_CLANG_VERSION</code></td><td class="mono">23</td></tr><tr><td><code>ONEAPI_DEVICE_SELECTOR</code></td><td class="mono">level_zero:0</td></tr><tr><td><code>ONEAPI_PATH</code></td><td class="mono">F:\Intel-oneAPI</td></tr><tr><td><code>ONEAPI_ROOT</code></td><td class="mono">F:\Intel-oneAPI</td></tr><tr><td><code>SYCL_CACHE_DIR</code></td><td class="mono">D:\sycl_cache</td></tr><tr><td><code>SYCL_CACHE_MAX_SIZE</code></td><td class="mono">8192</td></tr><tr><td><code>SYCL_CACHE_PERSISTENT</code></td><td class="mono">1</td></tr><tr><td><code>SYCL_CACHE_THRESHOLD</code></td><td class="mono">30</td></tr><tr><td><code>SYCL_DEVICE_FILTER</code></td><td class="mono">level_zero</td></tr><tr><td><code>SYCL_PI_LEVEL_ZERO_DEVICE_SCOPE_EVENTS</code></td><td class="mono">0</td></tr><tr><td><code>SYCL_PI_LEVEL_ZERO_TRACK_INDIRECT_ACCESS_MEMORY</code></td><td class="mono">1</td></tr><tr><td><code>SYCL_PI_LEVEL_ZERO_USE_IMMEDIATE_COMMANDLISTS</code></td><td class="mono">1</td></tr><tr><td><code>UR_L0_ENABLE_RELAXED_ALLOCATION_LIMITS</code></td><td class="mono">1</td></tr><tr><td><code>UR_L0_USE_IMMEDIATE_COMMANDLISTS</code></td><td class="mono">1</td></tr><tr><td><code>ZE_DEVICE_SLEEP</code></td><td class="mono">0</td></tr><tr><td><code>ZE_ENABLE_PCI_ID_DEVICE_ORDER</code></td><td class="mono">1</td></tr></table></details></div>
+<h2>时间轴</h2><div class="panel"><table><tr><th>时刻</th><th class="numl">相对起点 s</th><th class="numl">增量 s</th><th>事件</th></tr><tr><td class="mono">22:42:50.294</td><td class="numl">0.00</td><td class="numl">0.00</td><td class="dim">下发存储策略 · flux2-vae.safetensors</td></tr><tr><td class="mono">22:43:01.089</td><td class="numl">10.79</td><td class="numl">10.79</td><td class="dim">下发存储策略 · flux-2-klein-9b_int8_convrot.safetensors</td></tr><tr><td class="mono">22:43:01.431</td><td class="numl">11.14</td><td class="numl">0.35</td><td class="">请求加载 AutoencoderKL</td></tr><tr><td class="mono">22:43:01.491</td><td class="numl">11.20</td><td class="numl">0.06</td><td class="dim">flux2-vae.safetensors 就绪（160 MB）</td></tr><tr><td class="mono">22:43:05.132</td><td class="numl">14.84</td><td class="numl">3.64</td><td class="">请求加载 Flux2TEModel_</td></tr><tr><td class="mono">22:43:19.072</td><td class="numl">28.78</td><td class="numl">13.94</td><td class="dim">Flux2TEModel_ 就绪（5642.34 MB）</td></tr><tr><td class="mono">22:43:25.538</td><td class="numl">35.24</td><td class="numl">6.46</td><td class="">请求加载 Flux2</td></tr><tr><td class="mono">22:43:27.395</td><td class="numl">37.10</td><td class="numl">1.86</td><td class="dim">Flux2 就绪（9002 MB）</td></tr><tr><td class="mono">22:44:12.317</td><td class="numl">82.02</td><td class="numl">44.92</td><td class="dim">flux2-vae.safetensors 就绪（160 MB）</td></tr><tr><td class="mono">22:44:24.718</td><td class="numl">94.42</td><td class="numl">12.40</td><td class="dim">执行完成</td></tr></table></div>
+<h2>原始日志<span class="hint">内嵌，不依赖 user/comfyui.log</span></h2><div class="panel"><div class="dim" style="margin-bottom:8px">来源 <code>user/comfyui.log</code> · 37 行 · 日志自报耗时 94.81 s</div><details open><summary>原始日志全文</summary><pre class="log"><span class="ln ">[2026-12-10 22:42:50.294] Model storage policy: fast_disk=False paths=[&#x27;F:\\ComfyUI-aki-v3\\ComfyUI\\models\\vae\\flux2-vae.safetensors&#x27;]</span><span class="ln ">[2026-12-10 22:42:50.301] Using pytorch attention in VAE</span><span class="ln ">[2026-12-10 22:42:50.303] Using pytorch attention in VAE</span><span class="ln ">[2026-12-10 22:42:50.416] VAE load device: xpu:0, offload device: cpu, dtype: torch.float16</span><span class="ln ">[2026-12-10 22:42:58.597] gguf qtypes: Q6_K (37), F32 (145), Q4_K (217)</span><span class="ln ">[2026-12-10 22:42:58.725] Dequantizing token_embd.weight to prevent runtime OOM.</span><span class="ln ">[2026-12-10 22:42:58.731] ComfyUI-GGUF: loaded native SYCL GGUF dequant (gguf_dequant_xpu_bmg.pyd, built for torch 2.15.0 msvc=1944 stl_debug=0; running torch 2.15.0+xpu)</span><span class="ln ">[2026-12-10 22:43:01.021] Model storage policy: fast_disk=False paths=[]</span><span class="ln ">[2026-12-10 22:43:01.034] CLIP/text encoder model load device: xpu:0, offload device: cpu, current: cpu, dtype: torch.float16</span><span class="ln ">[2026-12-10 22:43:01.062] Found quantization metadata version 1</span><span class="ln ">[2026-12-10 22:43:01.062] Detected mixed precision quantization</span><span class="ln ">[2026-12-10 22:43:01.063] Using mixed precision operations</span><span class="ln ">[2026-12-10 22:43:01.064] Native ops: int8_tensorwise, asym_w4a8_int8, convrot_w4a4 , emulated ops: nvfp4, float8_e5m2, mxfp8, w6a8_int8, w3a8_int8, w5a8_int8, float8_e4m3fn</span><span class="ln ">[2026-12-10 22:43:01.075] model weight dtype torch.bfloat16, manual cast: torch.bfloat16</span><span class="ln ">[2026-12-10 22:43:01.088] model_type FLUX</span><span class="ln ">[2026-12-10 22:43:01.089] Model storage policy: fast_disk=False paths=[&#x27;E:\\model\\flux-2-klein-9b_int8_convrot.safetensors&#x27;]</span><span class="ln ">[2026-12-10 22:43:01.431] [OmniXPU] AIMDO inference budget: devices=0 minimum=3534.0MiB</span><span class="ln hl">[2026-12-10 22:43:01.431] Requested to load AutoencoderKL</span><span class="ln ">[2026-12-10 22:43:01.491] Model AutoencoderKL prepared for dynamic VRAM loading. 160MB Staged. 0 patches attached. Force pre-loaded 112 weights: 101 KB.</span><span class="ln hl">[2026-12-10 22:43:05.132] Requested to load Flux2TEModel_</span><span class="ln ">[2026-12-10 22:43:05.177] [ComfyUI-GGUF] TE residency opt: keep_cpu_embed=True, prioritize_visual=False (visual=0.0 MiB)</span><span class="ln hl">[2026-12-10 22:43:19.072] loaded completely; 10102.89 MB usable, 5642.34 MB loaded, full load: True</span><span class="ln ">[2026-12-10 22:43:23.381] [OmniXPU] norm first use: rms_norm_fn shape=torch.Size([1, 512, 4096])</span><span class="ln ">[2026-12-10 22:43:25.538] [OmniXPU] AIMDO inference budget: devices=0 minimum=3195.7MiB</span><span class="ln hl">[2026-12-10 22:43:25.538] Requested to load Flux2</span><span class="ln ">[2026-12-10 22:43:27.395] Model Flux2 prepared for dynamic VRAM loading. 9002MB Staged. 64 patches attached. Force pre-loaded 80 weights: 59 KB.</span><span class="ln ">[2026-12-10 22:43:31.845] [OmniXPU] attention CUTE #1: heads=32 seq=8704 dtype=torch.bfloat16</span><span class="ln ">[2026-12-10 22:43:33.686] [OmniXPU] attention CUTE #2: heads=32 seq=8704 dtype=torch.bfloat16</span><span class="ln ">[2026-12-10 22:43:35.080] [OmniXPU] attention CUTE #3: heads=32 seq=8704 dtype=torch.bfloat16</span><span class="ln ">[2026-12-10 22:44:11.765] 100%|████████████████████████████████████████████████████████████████████████████████████| 4/4 [00:10&lt;00:00,  2.46s/it]100%|████████████████████████████████████████████████████████████████████████████████████| 4/4 [00:10&lt;00:00,  2.51s/it]</span><span class="ln ">[2026-12-10 22:44:12.281] [OmniXPU] DynamicVRAM boundary trim: device=xpu:0 target=13962.0MiB free=11945.7-&gt;11945.8MiB reclaimed=0.1MiB models=0 inactive/1 active</span><span class="ln ">[2026-12-10 22:44:12.281] [OmniXPU] AIMDO inference budget: devices=0 minimum=12938.0MiB</span><span class="ln ">[2026-12-10 22:44:12.282] 0 models unloaded.</span><span class="ln ">[2026-12-10 22:44:12.317] Model AutoencoderKL prepared for dynamic VRAM loading. 160MB Staged. 0 patches attached. Force pre-loaded 112 weights: 101 KB.</span><span class="ln hl2">[2026-12-10 22:44:24.718] Prompt executed in 94.81 seconds</span></pre></details></div>
+<footer><span>schema comfy-full-log/1</span><span>id <code>fulllog-3e8a1083-f483-4211-a070-0e92165b8bca-image_preview_image_preview_xpkhp_00001_.png</code></span><span>run_id <code>3e8a1083-f483-4211-a070-0e92165b8bca</code></span><span>生成于 2026-12-10 22:46:26</span><span>env_hash <code>40aee6a4158ba26d</code></span><span>config_hash <code>4f5877a5492b285d</code></span><span>点此返回同目录 JSON：<code>202612102242_alphaAnything_FLUX2_Klein9b_i2rgba.full_log.json</code></span></footer></main></body></html>

@@ -1025,6 +1025,12 @@ def chrome_block():
 .fl-chrome .back{display:inline-block;margin-bottom:18px;font-size:13px;color:#0071c5;text-decoration:none}
 .fl-chrome .back:hover{text-decoration:underline}
 /* 不设窄屏断点：站名与全站一致固定 30px（窄屏折行是既有设计，别的页一样） */
+/* 档案标题（插件正文的 h1，挂在 main 下、不在 .fl-chrome 内）：
+   `202612102242_alphaAnything_FLUX2_Klein9b_i2rgba` 这种纯 ASCII 长串没有空格，
+   Chrome 也不在 `_` 前断行，窄 375 下文字宽 534 > 容器 335，把 body 撑出 179px
+   横向滚动。overflow-wrap:anywhere 允许在放不下时从任意字符断行；
+   .fl-chrome 里的站名 h1 不受影响（选择器限定 main 的直接子元素）。 */
+main > h1{overflow-wrap:anywhere}
 </style>
 <div class="fl-chrome">
   <header>

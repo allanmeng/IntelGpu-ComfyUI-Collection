@@ -27,6 +27,7 @@
     {"family": "QwenImageEdit2511", "match": ["qwen image edit 2511"]},
     {"family": "MOSS-Image", "match": ["moss image"]},
     {"family": "Krea2", "match": ["krea2"]},
+    {"family": "FLUX2-Klein", "match": ["flux2 klein"]},
     {"family": "SDXL", "match": ["illustrious", "sdxl"]}
   ],
   "exact": {
