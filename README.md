@@ -316,7 +316,7 @@ Tag: 原始,社群,dg2,AgentSkill
 
 ## Xenithium
 
-面向 Intel Arc Pro B70、B65 和 B60（Battlemage 架构专业卡） 的 Linux C++20 专用推理引擎。它基于 SYCL/ESIMD 与 Level Zero 深度优化，原生支持多卡张量并行（TP），通过 Level Zero 的 P2P 路径与拓扑感知的集合通信降低多卡同步开销。结合 DFlash2、MTP 等投机解码技术，显著提升 Decode 与 Prefill 吞吐。需注意，其多卡扩展效率受限于 PCIe 通道拓扑（非直连时加速比难以线性增长），且优势整体依赖特定硬件、量化模型与投机解码配置，适合在 Linux 下追求极致 Intel GPU 推理吞吐的场景。
+面向 Intel Arc Pro B70、B65 和 B60（Battlemage 架构专业卡） 的**Linux C++20** 专用推理引擎。它基于 SYCL/ESIMD 与 Level Zero 深度优化，原生支持多卡张量并行（TP），通过 Level Zero 的 P2P 路径与拓扑感知的集合通信降低多卡同步开销。结合 DFlash2、MTP 等投机解码技术，显著提升 Decode 与 Prefill 吞吐。需注意，其多卡扩展效率受限于 PCIe 通道拓扑（非直连时加速比难以线性增长），且优势整体依赖特定硬件、量化模型与投机解码配置，适合在 Linux 下追求极致 Intel GPU 推理吞吐的场景。
 
 项目地址：https://github.com/Niluthon/Xenithium
 
