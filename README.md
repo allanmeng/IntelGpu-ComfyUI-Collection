@@ -103,6 +103,7 @@ Tag: fork,社群,通用,ComfyUI插件,LLM推理
 
 Blackwood416 开发的 **Intel Arc 原生推理引擎**：SYCL + oneDNN + Level Zero 技术栈，从 kernel 层面针对 Arc 架构（A770 / B580 等）手写优化，支持 bitsandbytes NF4 4-bit 量化，推理性能优于 llama.cpp 等通用方案。是 ComfyUI-Aila-XPU 插件的推理后端。
 
+Aila 0.4 版本以后，引入了 A770(dg2）专用的 Aurex 算子库，支持 Qwen4-35B 的顺畅运行。这部分是 A770专用
 
 【[视频：Qwen3-TTS&ASR部分](https://www.bilibili.com/video/BV1ACEP6NEb6)】【[视频：Qwen4-35B-A3B部分](https://www.bilibili.com/video/BV19gC3z7Eq2)】
 
