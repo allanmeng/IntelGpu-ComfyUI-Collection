@@ -22,7 +22,7 @@
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: 原始,社群,通用,ComfyUI组件,综合方案
+Tag: 原始,社群,多架构适配,ComfyUI组件,综合方案
 
 ---
 
@@ -37,7 +37,7 @@ ComfyUI-XPUSYS-Monitor 是一款以 Intel Arc 为核心的 ComfyUI 硬件监控�
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: 原始,社群,通用,ComfyUI插件
+Tag: 原始,社群,多架构适配,ComfyUI插件
 
 ---
 
@@ -53,7 +53,7 @@ Tag: 原始,社群,通用,ComfyUI插件
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: fork,社群,通用,ComfyUI组件,LLM推理
+Tag: fork,社群,多架构适配,ComfyUI组件,LLM推理
 
 ---
 
@@ -65,7 +65,7 @@ MFV是一个无偏、交叉验证的模型量化格式逆向分析工具。 它�
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: 原始,社群,通用,独立程序
+Tag: 原始,社群,多架构适配,独立程序
 
 ---
 
@@ -80,7 +80,7 @@ Tag: 原始,社群,通用,独立程序
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: 原始,社群,通用,ComfyUI插件,LLM推理
+Tag: 原始,社群,多架构适配,ComfyUI插件,LLM推理
 
 ---
 
@@ -95,7 +95,7 @@ Tag: 原始,社群,通用,ComfyUI插件,LLM推理
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: fork,社群,通用,ComfyUI插件,LLM推理
+Tag: fork,社群,多架构适配,ComfyUI插件,LLM推理
 
 ---
 
@@ -111,7 +111,7 @@ Aila 0.4 版本以后，引入了 A770(dg2）专用的 Aurex 算子库，支持 
 
 作者：[@Blackwood416](https://github.com/Blackwood416)
 
-Tag: 原始,社群,通用,LLM推理,独立程序
+Tag: 原始,社群,dg2,LLM推理,独立程序
 
 ---
 
@@ -160,7 +160,7 @@ Tag: fork,社群,dg2,ComfyUI组件
 
 作者：[@JWLHS](https://github.com/JWLHS)
 
-Tag: 原始,社群,通用,ComfyUI插件
+Tag: 原始,社群,多架构适配,ComfyUI插件
 
 ---
 
@@ -172,7 +172,7 @@ Tag: 原始,社群,通用,ComfyUI插件
 
 作者：[@gggz114514-oss](https://github.com/gggz114514-oss)
 
-Tag: 原始,社群,通用,ComfyUI插件,独立程序
+Tag: 原始,社群,多架构适配,ComfyUI插件,独立程序
 
 ---
 
@@ -223,7 +223,7 @@ Tag: fork,官方,bmg,ComfyUI组件
 
 作者：[@Blackwood416](https://github.com/Blackwood416)
 
-Tag: 原始,社群,通用,独立程序
+Tag: 原始,社群,多架构适配,独立程序
 
 ---
 
@@ -247,7 +247,7 @@ ai-toolkit-xpu 是 ostris/ai-toolkit 的 Intel Arc XPU 适配版，让这套开�
 
 作者：[@JWLHS](https://github.com/JWLHS)
 
-Tag: fork,社群,通用,独立程序,模型训练
+Tag: fork,社群,多架构适配,独立程序,模型训练
 
 ---
 
@@ -297,7 +297,7 @@ inferzero 是一个用 C++ 从零编写、走 Level Zero 后端的 Intel GPU 本
 
 作者：[@rizagp](https://github.com/rizagp)
 
-Tag: 原始,第三方,通用,LLM推理,独立程序
+Tag: 原始,第三方,多架构适配,LLM推理,独立程序
 
 ---
 
@@ -335,7 +335,7 @@ sd-scripts-xpu 是 kohya-ss/sd-scripts 的 Intel XPU 适配分支，面向 Arc �
 
 作者：[@Jianmiao](https://github.com/Jianmiao)
 
-Tag: fork,社群,通用,模型训练
+Tag: fork,社群,多架构适配,模型训练
 
 ---
 
@@ -347,7 +347,7 @@ ComfyUI-GGUF-XPU 是 ComfyUI-GGUF 的 Intel 显卡分支，让 GGUF 量化模型
 
 作者：[@ggg233m](https://github.com/ggg233m)
 
-Tag: fork,社群,通用,ComfyUI插件
+Tag: fork,社群,多架构适配,ComfyUI插件
 
 ---
 
