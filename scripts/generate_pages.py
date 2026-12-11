@@ -182,7 +182,7 @@ def nav_html(active, prefix=""):
 # index.html —— Tag 三维度体系（2026-11-22 改版）
 # ---------------------------------------------------------------------------
 # 三维度：项目派生 / 维护方 / 适用架构。**同维度同色**（Allan 定：fork 与原始同色、
-# 官方/社群/第三方同色、通用/bmg/dg2 同色），所以颜色按「维度」给，不按取值给。
+# 官方/社群/第三方同色、多架构适配/bmg/dg2 同色），所以颜色按「维度」给，不按取值给。
 #
 # 显式标注制：README 必须写全各维度的取值。没写的维度就没有对应 data-f-*，
 # 筛选器选中该值时这张卡不显示（Allan 明确否掉了「缺省即归类」）。
@@ -194,7 +194,7 @@ INDEX_FACETS = (
     # (data-f 键, 中文名, 该维度合法取值（顺序即 <option> 顺序）, 徽章 class)
     ("derive", "项目派生", ("原始", "fork"), "badge-derive"),
     ("owner", "维护方", ("官方", "社群", "第三方"), "badge-owner"),
-    ("arch", "适用架构", ("通用", "bmg", "dg2"), "badge-arch"),
+    ("arch", "适用架构", ("多架构适配", "bmg", "dg2"), "badge-arch"),
     ("feature", "特征", ("ComfyUI插件", "ComfyUI组件", "独立程序",
                          "综合方案", "LLM推理", "模型训练",
                          "AgentSkill"), "badge-feature"),
@@ -549,7 +549,7 @@ INDEX_HTML = """<!DOCTYPE html>
      margin-left:auto 让 tags 贴右，且窄屏换行成独立一行后依然贴右 */
   .card-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-left: auto; }
   /* 同维度同色：颜色只用来区分「维度」，同一维度里的具体取值靠文字分辨（2026-11-22 定）
-     派生（原始/fork）→ 琥珀 · 维护方（官方/社群/第三方）→ 蓝 · 架构（通用/bmg/dg2）→ 浅红 */
+     派生（原始/fork）→ 琥珀 · 维护方（官方/社群/第三方）→ 蓝 · 架构（多架构适配/bmg/dg2）→ 浅红 */
   .badge-derive { background: var(--amber-bg); color: var(--amber-text); border: 1px solid #ead9b8; }
   .badge-owner  { background: #e8f1fb; color: #0c447c; border: 1px solid #c8e0f5; }
   .badge-arch   { background: #fdecea; color: #b3261e; border: 1px solid #f5c6c2; }

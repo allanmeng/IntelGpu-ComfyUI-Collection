@@ -145,7 +145,7 @@
      margin-left:auto 让 tags 贴右，且窄屏换行成独立一行后依然贴右 */
   .card-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-left: auto; }
   /* 同维度同色：颜色只用来区分「维度」，同一维度里的具体取值靠文字分辨（2026-11-22 定）
-     派生（原始/fork）→ 琥珀 · 维护方（官方/社群/第三方）→ 蓝 · 架构（通用/bmg/dg2）→ 浅红 */
+     派生（原始/fork）→ 琥珀 · 维护方（官方/社群/第三方）→ 蓝 · 架构（多架构适配/bmg/dg2）→ 浅红 */
   .badge-derive { background: var(--amber-bg); color: var(--amber-text); border: 1px solid #ead9b8; }
   .badge-owner  { background: #e8f1fb; color: #0c447c; border: 1px solid #c8e0f5; }
   .badge-arch   { background: #fdecea; color: #b3261e; border: 1px solid #f5c6c2; }
@@ -198,13 +198,13 @@
   </div>
 
   <div class="filter-bar" id="ix-wrap" hidden>
-    <div class="filters" id="ix-bar"><label class="f-item"><span class="f-label">项目派生</span><select data-f="derive" aria-label="按项目派生筛选"><option value="">全部</option><option value="原始">原始</option><option value="fork">fork</option></select></label><label class="f-item"><span class="f-label">维护方</span><select data-f="owner" aria-label="按维护方筛选"><option value="">全部</option><option value="官方">官方</option><option value="社群">社群</option><option value="第三方">第三方</option></select></label><label class="f-item"><span class="f-label">适用架构</span><select data-f="arch" aria-label="按适用架构筛选"><option value="">全部</option><option value="通用">通用</option><option value="bmg">bmg</option><option value="dg2">dg2</option></select></label><label class="f-item"><span class="f-label">特征</span><select data-f="feature" aria-label="按特征筛选"><option value="">全部</option><option value="ComfyUI插件">ComfyUI插件</option><option value="ComfyUI组件">ComfyUI组件</option><option value="独立程序">独立程序</option><option value="综合方案">综合方案</option><option value="LLM推理">LLM推理</option><option value="模型训练">模型训练</option><option value="AgentSkill">AgentSkill</option></select></label></div>
+    <div class="filters" id="ix-bar"><label class="f-item"><span class="f-label">项目派生</span><select data-f="derive" aria-label="按项目派生筛选"><option value="">全部</option><option value="原始">原始</option><option value="fork">fork</option></select></label><label class="f-item"><span class="f-label">维护方</span><select data-f="owner" aria-label="按维护方筛选"><option value="">全部</option><option value="官方">官方</option><option value="社群">社群</option><option value="第三方">第三方</option></select></label><label class="f-item"><span class="f-label">适用架构</span><select data-f="arch" aria-label="按适用架构筛选"><option value="">全部</option><option value="多架构适配">多架构适配</option><option value="bmg">bmg</option><option value="dg2">dg2</option></select></label><label class="f-item"><span class="f-label">特征</span><select data-f="feature" aria-label="按特征筛选"><option value="">全部</option><option value="ComfyUI插件">ComfyUI插件</option><option value="ComfyUI组件">ComfyUI组件</option><option value="独立程序">独立程序</option><option value="综合方案">综合方案</option><option value="LLM推理">LLM推理</option><option value="模型训练">模型训练</option><option value="AgentSkill">AgentSkill</option></select></label></div>
     <div class="filter-state" id="ix-state"><span>找到 <b id="ix-cnt">26</b> 条</span><span>共 26 条</span><button type="button" class="f-clear" id="ix-clear"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>重置</button></div>
   </div>
 
   <div class="grid">
 
-    <article class="card" data-repo="rizagp/inferzero" data-name="inferzero" data-f-derive="原始" data-f-owner="第三方" data-f-feature="LLM推理|独立程序">
+    <article class="card" data-repo="rizagp/inferzero" data-name="inferzero" data-f-derive="原始" data-f-owner="第三方" data-f-arch="多架构适配" data-f-feature="LLM推理|独立程序">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/rizagp/inferzero" target="_blank">inferzero</a></div>
         <span class="updated">更新：<span class="upd-time">2026/12/11-17:26:04</span></span>
@@ -212,7 +212,7 @@
       <div class="card-desc">inferzero 是一个用 C++ 从零编写、走 Level Zero 后端的 Intel GPU 本地 LLM 推理引擎，直接加载 GGUF，自带 OpenAI / Anthropic / Ollama 兼容 API 和 Web UI。以笔记本集显起家（Meteor Lake / Lunar Lake / Panther Lake 的 Arc Graphics），2026 年 10 月底起已实测覆盖 Arc 独显（B580 / Pro B60 / Pro B70 / A770 / A750 / A580），支持单卡运行与 --gpus N 多卡切分；同文件下 prompt 处理是 llama.cpp Vulkan / SYCL 的 2.7-7.4 倍。</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/rizagp" target="_blank">@rizagp</a></div>
-        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">第三方</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">独立程序</span></div>
+        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">第三方</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">独立程序</span></div>
       </div>
     </article>
 
@@ -240,7 +240,7 @@
       </div>
     </article>
 
-    <article class="card" data-repo="ggg233m/ComfyUI-GGUF-XPU" data-name="ComfyUI-GGUF-XPU" data-f-derive="fork" data-f-owner="社群" data-f-feature="ComfyUI插件">
+    <article class="card" data-repo="ggg233m/ComfyUI-GGUF-XPU" data-name="ComfyUI-GGUF-XPU" data-f-derive="fork" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="ComfyUI插件">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/ggg233m/ComfyUI-GGUF-XPU" target="_blank">ComfyUI-GGUF-XPU</a></div>
         <span class="updated">更新：<span class="upd-time">2026/12/08-23:25:28</span></span>
@@ -248,7 +248,7 @@
       <div class="card-desc">ComfyUI-GGUF-XPU 是 ComfyUI-GGUF 的 Intel 显卡分支，让 GGUF 量化模型在 Arc 上原生加载与推理。仓库自带三套预编译 SYCL 反量化内核，其中 DG2 与 Battlemage 各一份 AOT 版本，另有通用 SPIR-V 版本；程序按 GPU IP 版本自动挑选合适的内核，冷启约毫秒级，对不上的 GPU 回落 JIT。它覆盖 Q4_K、Q6_K、IQ 系列等近二十种量化类型，反量化按 SYCL、Kitchen、Triton、PyTorch 逐级派发，兼顾速度与兼容性。</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/ggg233m" target="_blank">@ggg233m</a></div>
-        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span></div>
+        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span></div>
       </div>
     </article>
 
@@ -264,7 +264,7 @@
       </div>
     </article>
 
-    <article class="card" data-repo="allanmeng/IntelGpu-ComfyUI-Collection" data-name="IntelGPU的ComfyUI系统优化指南" data-f-derive="原始" data-f-owner="社群" data-f-feature="ComfyUI组件|综合方案">
+    <article class="card" data-repo="allanmeng/IntelGpu-ComfyUI-Collection" data-name="IntelGPU的ComfyUI系统优化指南" data-f-derive="原始" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="ComfyUI组件|综合方案">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://allanmeng.github.io/IntelGpu-ComfyUI-Collection/intel-comfyui-guide/" target="_blank">IntelGPU的ComfyUI系统优化指南</a></div>
         <span class="updated">更新：<span class="upd-time">2026/12/08-20:34:06</span></span>
@@ -272,11 +272,11 @@
       <div class="card-desc">该优化的 B系列(BMG)显卡,来自官方的<b>llm-scaler-omni</b>官方項目；由社区补齐了<b>A770(DG2) 系列显卡</b>的支持缺口，针对Comfyui中工作流的执行速度和稳定性，提供了<b>Windows 平台</b>的支持，并整合为一份开箱即用的优化指南。建议Agent协助安装<br><br><br>【<a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection/releases?q=intel-comfyui-guide&expanded=true" target="_blank">Release</a>】【<a href="https://pan.quark.cn/s/ba0d8aa09638" target="_blank">网盘分流</a>】<br>【<a href="https://allanmeng.github.io/IntelGpu-ComfyUI-Collection/docs/%E5%A6%82%E4%BD%95%E6%89%8B%E5%B7%A5%E5%AE%89%E8%A3%85Intel-Omni%E5%8A%A0%E9%80%9F%E7%BB%84%E4%BB%B6.html" target="_blank">如何独立安装优化指南</a>】【已包含优化指南的整合包：<a href="https://pan.quark.cn/s/fdc5d881f025?pwd=NAyj" target="_blank">A系列</a>　<a href="https://pan.quark.cn/s/8263a7da1db6" target="_blank">B系列</a>】<br>【<a href="https://www.bilibili.com/video/BV1okYX6FEH8/" target="_blank">关联视频</a>】</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/allanmeng" target="_blank">@allanmeng</a></div>
-        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">ComfyUI组件</span><span class="badge badge-feature">综合方案</span></div>
+        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">ComfyUI组件</span><span class="badge badge-feature">综合方案</span></div>
       </div>
     </article>
 
-    <article class="card" data-repo="Jianmiao/sd-scripts-xpu" data-name="sd-scripts-xpu" data-f-derive="fork" data-f-owner="社群" data-f-feature="模型训练">
+    <article class="card" data-repo="Jianmiao/sd-scripts-xpu" data-name="sd-scripts-xpu" data-f-derive="fork" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="模型训练">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/Jianmiao/sd-scripts-xpu" target="_blank">sd-scripts-xpu</a></div>
         <span class="updated">更新：<span class="upd-time">2026/12/07-12:36:03</span></span>
@@ -284,7 +284,7 @@
       <div class="card-desc">sd-scripts-xpu 是 kohya-ss/sd-scripts 的 Intel XPU 适配分支，面向 Arc 显卡提供命令行 LoRA 训练，支持 SDXL、Anima、Lumina，并针对 XPU 做深度性能与显存调优，附 A770 实测数据。相比 ai-toolkit-xpu 的图形化易用路线，其优势在于底层参数可控、脚本灵活、调优更极致，适合熟悉 sd-scripts 生态、追求训练效率的进阶用户。</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/Jianmiao" target="_blank">@Jianmiao</a></div>
-        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">模型训练</span></div>
+        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">模型训练</span></div>
       </div>
     </article>
 
@@ -360,7 +360,7 @@
       </div>
     </article>
 
-    <article class="card" data-repo="allanmeng/llama-cpp-python-sycl-windows" data-name="llama-cpp-python-sycl-windows" data-f-derive="fork" data-f-owner="社群" data-f-feature="ComfyUI组件|LLM推理">
+    <article class="card" data-repo="allanmeng/llama-cpp-python-sycl-windows" data-name="llama-cpp-python-sycl-windows" data-f-derive="fork" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="ComfyUI组件|LLM推理">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/allanmeng/llama-cpp-python-sycl-windows" target="_blank">llama-cpp-python-sycl-windows</a></div>
         <span class="updated">更新：<span class="upd-time">2026/12/01-14:37:32</span></span>
@@ -368,7 +368,7 @@
       <div class="card-desc">为 Intel Arc（Alchemist / Battlemage）预编译的 <b>llama-cpp-python SYCL</b> wheel 集合，Windows 免编译直接安装。<br>2026.11.13之后，改用oneAPI2026.2编译，所以请安装对应的toolkit<br><br><br>【<a href="https://pan.quark.cn/s/e20e16cb7c4f" target="_blank">网盘下载</a> 】 【<a href="https://github.com/allanmeng/comfyui-sg-llama-cpp" target="_blank">提示词反推插件</a>】  【<a href="https://pan.quark.cn/s/be61433cc224" target="_blank">环境要求：OneAPI2026.2</a>】</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/allanmeng" target="_blank">@allanmeng</a></div>
-        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">ComfyUI组件</span><span class="badge badge-feature">LLM推理</span></div>
+        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">ComfyUI组件</span><span class="badge badge-feature">LLM推理</span></div>
       </div>
     </article>
 
@@ -384,7 +384,7 @@
       </div>
     </article>
 
-    <article class="card" data-repo="allanmeng/comfyui-sg-llama-cpp" data-name="comfyui-sg-llama-cpp" data-f-derive="fork" data-f-owner="社群" data-f-feature="ComfyUI插件|LLM推理">
+    <article class="card" data-repo="allanmeng/comfyui-sg-llama-cpp" data-name="comfyui-sg-llama-cpp" data-f-derive="fork" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="ComfyUI插件|LLM推理">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/allanmeng/comfyui-sg-llama-cpp" target="_blank">comfyui-sg-llama-cpp</a></div>
         <span class="updated">更新：<span class="upd-time">2026/11/25-21:31:33</span></span>
@@ -392,7 +392,7 @@
       <div class="card-desc">与 llama-cpp-python-sycl 搭配，让用户能够在 ComfyUI 工作流中直接调用 llama.cpp 进行本地大语言模型推理。该节点核心功能是从提示词生成文本响应，并原生支持视觉模型与多模态输入（图像），因此常被用于 ComfyUI 中的提示词反推、提示词增强等场景。<br><br><br>【<a href="https://github.com/allanmeng/llama-cpp-python-sycl-windows" target="_blank">搭配引擎 llama-cpp-python-sycl</a>】  【<a href="https://pan.quark.cn/s/be61433cc224" target="_blank">环境要求：OneAPI2026.2</a>】</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/allanmeng" target="_blank">@allanmeng</a></div>
-        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span><span class="badge badge-feature">LLM推理</span></div>
+        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span><span class="badge badge-feature">LLM推理</span></div>
       </div>
     </article>
 
@@ -420,7 +420,7 @@
       </div>
     </article>
 
-    <article class="card" data-repo="Blackwood416/InferRef" data-name="InferRef" data-f-derive="原始" data-f-owner="社群" data-f-feature="独立程序">
+    <article class="card" data-repo="Blackwood416/InferRef" data-name="InferRef" data-f-derive="原始" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="独立程序">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/Blackwood416/InferRef" target="_blank">InferRef</a></div>
         <span class="updated">更新：<span class="upd-time">2026/11/13-17:15:06</span></span>
@@ -428,11 +428,11 @@
       <div class="card-desc">这是一个面向推理引擎开发的参考验证框架（核心 Python + 头文件-only C++），它把一次 PyTorch 模型执行固化为机器可读的参考规范（Trace IR + .irtensor 张量载荷），自动切出自包含的最小复现 testcase，让你的自定义引擎（CUDA / SYCL / ROCm / CPU，含 Intel XPU）在不依赖 PyTorch 甚至 Python 的情况下，仅读取 .irtensor 输入、吐出输出，再通过数值比较精确报告首个分歧点；它提供 doctor --device xpu 的 XPU 检查、原生 C++/SYCL 引擎、可进 CI 的 inferref_compare（PASS=0/FAIL=1）与 Agent 盲评基准，适合作为 Intel Arc XPU 推理后端的数值回归护城河。</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/Blackwood416" target="_blank">@Blackwood416</a></div>
-        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">独立程序</span></div>
+        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">独立程序</span></div>
       </div>
     </article>
 
-    <article class="card" data-repo="JWLHS/int4-omnixpu" data-name="int4-omnixpu" data-f-derive="原始" data-f-owner="社群" data-f-feature="ComfyUI插件">
+    <article class="card" data-repo="JWLHS/int4-omnixpu" data-name="int4-omnixpu" data-f-derive="原始" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="ComfyUI插件">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/JWLHS/int4-omnixpu" target="_blank">int4-omnixpu</a></div>
         <span class="updated">更新：<span class="upd-time">2026/11/11-23:14:57</span></span>
@@ -440,7 +440,7 @@
       <div class="card-desc">面向 Intel Arc XPU 的统一 INT4 模型加载器：同时支持 wa4 格式与 tint4(torchao) 后端量化的非对称 INT4 格式（tint4），经 omni_xpu_kernel 的 oneDNN INT4 GEMM 原生加速。当前正式版主打 w4a16 后端（int4 权重 + 16bit 激活）。<br><br><br>【<a href="https://pan.baidu.com/s/5OWmgfWfYzBzb1R5C7WWPMw" target="_blank">wa4 模型下载</a>】         【<a href="https://pan.quark.cn/s/a324b2c9881b" target="_blank">tint4 / torchao 模型下载</a>】</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/JWLHS" target="_blank">@JWLHS</a></div>
-        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span></div>
+        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span></div>
       </div>
     </article>
 
@@ -456,7 +456,7 @@
       </div>
     </article>
 
-    <article class="card" data-repo="allanmeng/ComfyUI-XPUSYS-Monitor" data-name="ComfyUI-XPUSYS-Monitor" data-f-derive="原始" data-f-owner="社群" data-f-feature="ComfyUI插件">
+    <article class="card" data-repo="allanmeng/ComfyUI-XPUSYS-Monitor" data-name="ComfyUI-XPUSYS-Monitor" data-f-derive="原始" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="ComfyUI插件">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/allanmeng/ComfyUI-XPUSYS-Monitor" target="_blank">ComfyUI-XPUSYS-Monitor</a></div>
         <span class="updated">更新：<span class="upd-time">2026/11/04-16:04:16</span></span>
@@ -464,11 +464,11 @@
       <div class="card-desc">ComfyUI-XPUSYS-Monitor 是一款以 Intel Arc 为核心的 ComfyUI 硬件监控插件，在顶部菜单栏以胶囊形式实时展示 GPU、CPU、内存等关键指标，并提供独家的工作流执行成功率预测功能，让你在点击运行前就能预判本次工作流能否顺利完成。同时完整支持 NVIDIA (CUDA) 和 AMD (ROCm) 平台。<br><br><br>【<a href="https://pan.quark.cn/s/2e7df7be8457" target="_blank">网盘下载</a> 】【<a href="https://www.bilibili.com/video/BV1zoXVBKEXD/" target="_blank">关联视频</a>】</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/allanmeng" target="_blank">@allanmeng</a></div>
-        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span></div>
+        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span></div>
       </div>
     </article>
 
-    <article class="card" data-repo="JWLHS/ai-toolkit-xpu" data-name="ai-toolkit-xpu" data-f-derive="fork" data-f-owner="社群" data-f-feature="独立程序|模型训练">
+    <article class="card" data-repo="JWLHS/ai-toolkit-xpu" data-name="ai-toolkit-xpu" data-f-derive="fork" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="独立程序|模型训练">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/JWLHS/ai-toolkit-xpu" target="_blank">ai-toolkit-xpu</a></div>
         <span class="updated">更新：<span class="upd-time">2026/10/24-01:56:12</span></span>
@@ -476,11 +476,11 @@
       <div class="card-desc">ai-toolkit-xpu 是 ostris/ai-toolkit 的 Intel Arc XPU 适配版，让这套开源扩散模型训练套件在 Arc 独显上直接可用——支持 FLUX、Qwen-Image、Krea 2、SDXL、Wan、LTX-2 等全系图像与视频模型，可训 LoRA / LoKr。核心是 5 个 XPU 补丁加全模型 fp64 修复，无需 oneAPI 编译器。A770 上开启可选 xpu_int8 后端，Krea 2 训练提速约 2.25 倍（24.97 → 11.11 s/it），未装或架构不符会自动回退，训练不会失败。另配一键脚本、中文 Web UI 与全自动资源监控。</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/JWLHS" target="_blank">@JWLHS</a></div>
-        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">独立程序</span><span class="badge badge-feature">模型训练</span></div>
+        <div class="card-tags"><span class="badge badge-derive">fork</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">独立程序</span><span class="badge badge-feature">模型训练</span></div>
       </div>
     </article>
 
-    <article class="card" data-repo="gggz114514-oss/XeSS-Video-Enhancement-Suite" data-name="XeSS-Video-Enhancement-Suite" data-f-derive="原始" data-f-owner="社群" data-f-feature="ComfyUI插件|独立程序">
+    <article class="card" data-repo="gggz114514-oss/XeSS-Video-Enhancement-Suite" data-name="XeSS-Video-Enhancement-Suite" data-f-derive="原始" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="ComfyUI插件|独立程序">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/gggz114514-oss/XeSS-Video-Enhancement-Suite" target="_blank">XeSS-Video-Enhancement-Suite</a></div>
         <span class="updated">更新：<span class="upd-time">2026/09/14-17:25:01</span></span>
@@ -488,11 +488,11 @@
       <div class="card-desc">基于 Intel XeSS 的 Windows 视频增强工具箱，提供 视频超分、双倍帧生成、中文 ComfyUI 节点及独立便携版。支持 AI 深度、光流、多帧融合和流式处理，并内置磁盘空间保护与自动安装脚本。</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/gggz114514-oss" target="_blank">@gggz114514-oss</a></div>
-        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span><span class="badge badge-feature">独立程序</span></div>
+        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span><span class="badge badge-feature">独立程序</span></div>
       </div>
     </article>
 
-    <article class="card" data-repo="allanmeng/ComfyUI-Aila-XPU" data-name="ComfyUI-Aila-XPU" data-f-derive="原始" data-f-owner="社群" data-f-feature="ComfyUI插件|LLM推理">
+    <article class="card" data-repo="allanmeng/ComfyUI-Aila-XPU" data-name="ComfyUI-Aila-XPU" data-f-derive="原始" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="ComfyUI插件|LLM推理">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/allanmeng/ComfyUI-Aila-XPU" target="_blank">ComfyUI-Aila-XPU</a></div>
         <span class="updated">更新：<span class="upd-time">2026/09/03-21:38:24</span></span>
@@ -500,11 +500,11 @@
       <div class="card-desc">基于 <b>Aila 推理引擎</b>（Arc 原生，SYCL/oneDNN/Level Zero/NF4）的 ComfyUI 插件，提供 VLM 提示词反推、LLM 问答、ASR 转录（可出 SRT）、TTS 合成四合一能力。<br><br><br>【<a href="https://pan.quark.cn/s/c793f4fbb990" target="_blank">插件和模型</a>】         【<a href="https://www.bilibili.com/video/BV1Xv7V6qE5t" target="_blank">关联视频</a>】</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/allanmeng" target="_blank">@allanmeng</a></div>
-        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span><span class="badge badge-feature">LLM推理</span></div>
+        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">ComfyUI插件</span><span class="badge badge-feature">LLM推理</span></div>
       </div>
     </article>
 
-    <article class="card" data-repo="allanmeng/model-format-verifier" data-name="Model-Format-Verifier" data-f-derive="原始" data-f-owner="社群" data-f-feature="独立程序">
+    <article class="card" data-repo="allanmeng/model-format-verifier" data-name="Model-Format-Verifier" data-f-derive="原始" data-f-owner="社群" data-f-arch="多架构适配" data-f-feature="独立程序">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/allanmeng/model-format-verifier" target="_blank">Model-Format-Verifier</a></div>
         <span class="updated">更新：<span class="upd-time">2026/08/26-00:25:07</span></span>
@@ -512,7 +512,7 @@
       <div class="card-desc">MFV是一个无偏、交叉验证的模型量化格式逆向分析工具。 它的核心立场是"不信任文件名、不信任元数据、不信任直方图"——只以文件物理尺寸、张量结构与解包特征为硬证据，通过 nibble 缺失判据、字节 unique 组合、形状自洽性验证等交叉手段，准确识别各种模型，内置的文件名审计会逐段核验文件名声称与文件证据的一致性，并给出保留作者身份的标准化命名建议；同时提供激活位宽（W×A）推导参考。项目既是一个可直接运行的 CLI 工具，也是以五步分析范式组织的 Agent Skill 包，配套案例库与回归测试脚本。</div>
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/allanmeng" target="_blank">@allanmeng</a></div>
-        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-unknown">多架构适配</span><span class="badge badge-feature">独立程序</span></div>
+        <div class="card-tags"><span class="badge badge-derive">原始</span><span class="badge badge-owner">社群</span><span class="badge badge-arch">多架构适配</span><span class="badge badge-feature">独立程序</span></div>
       </div>
     </article>
 
@@ -523,7 +523,7 @@
   <footer>
     由 <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection" target="_blank">IntelGpu-ComfyUI-Collection</a> 自动生成 ·
     <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection/blob/main/README.md" target="_blank">README 源文件</a> ·
-    最新生成时间：2026/12/11 23:48:34
+    最新生成时间：2026/12/11 23:52:05
   </footer>
 
 </div>
