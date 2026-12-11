@@ -102,9 +102,19 @@ DEFAULT_SRC = r"F:/ComfyUI-aki-v3/ComfyUI/custom_nodes/ComfyUI-FullLog/logs"
 
 JSON_SUFFIX = ".full_log.json"
 HTML_SUFFIX = ".full_log.html"
-# 视频封面帧：同步时用 ffmpeg 抽一帧存成 <视频基名>.poster.jpg，卡片缩略图直接用它。
-# 后缀放在视频名后面而不是单独命名，是为了「删视频时能一眼看出该删哪张封面」。
+# 列表缩略图（.poster.jpg）：同步时用 ffmpeg 生成一份小图存成 <产物基名>.poster.jpg，
+# 聚合页卡片只加载它，**详情页仍然用原图/原视频**。
+#
+# 为什么必须另做一份：产物图是 ComfyUI 直出的 PNG，单张常在 2~6.5 MB，15 份档案
+# 列表页首屏要拉 40 MB+ 的图 —— 缩略图在卡片上实际只显示 160 CSS px。
+# 视频同理：<video> 要等 metadata 才出画面、还会各自拉流，抽一帧静态图更快也更统一。
+# 后缀接在产物名后面（而不是单独命名），是为了「删产物时能一眼看出该删哪张缩略图」。
 POSTER_SUFFIX = ".poster.jpg"
+
+# 缩略图长边上限：卡片上限 160 CSS px，320 刚好覆盖 2x DPI 屏，再大纯属浪费带宽。
+# 视频取 720，是给「视频截帧有可能当详情页封面用」留的余量（现在详情页还没接）。
+POSTER_MAX_IMAGE = 320
+POSTER_MAX_VIDEO = 720
 
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
 VIDEO_EXT = {".mp4", ".webm", ".mov", ".mkv", ".avi", ".m4v"}
@@ -627,12 +637,11 @@ def files_of(r):
             p = os.path.join(DST_DIR, m["local"])
             if os.path.exists(p):
                 out.append(p)
-            # 视频的封面帧是 --sync 顺带生成的，不在档案的产物清单里，
+            # 列表缩略图是同步时顺带生成的，不在档案的产物清单里，
             # 这里显式收进来，否则 --rm 之后会留下孤儿 jpg。
-            if m.get("kind") == "video":
-                q = os.path.join(DST_DIR, poster_name(m["local"]))
-                if os.path.exists(q):
-                    out.append(q)
+            q = os.path.join(DST_DIR, poster_name(m["local"]))
+            if os.path.exists(q):
+                out.append(q)
     return out
 
 
@@ -918,21 +927,30 @@ def copy_one(src, dst, dry):
     return "copied"
 
 
-def poster_name(video_path_or_name):
-    """视频文件名 → 封面帧文件名（同目录、同基名）。"""
-    b = os.path.basename(video_path_or_name or "")
+def poster_name(media_path_or_name):
+    """产物文件名 → 缩略图文件名（同目录、同基名）。"""
+    b = os.path.basename(media_path_or_name or "")
     return os.path.splitext(b)[0] + POSTER_SUFFIX
 
 
+def scale_filter(max_side):
+    """ffmpeg 等比缩放滤镜：长短边都封在 max_side 以内，不裁切。
+
+    ⚠️ 必须用**命名参数**（w=/h=）且逗号转义：ffmpeg 的位置参数解析会把
+    min(720,iw) 里的逗号当选项分隔，报 "No option name near 'decrease'"。
+    """
+    return (r"scale=w=min(%d\,iw):h=min(%d\,ih):force_original_aspect_ratio=decrease"
+            % (max_side, max_side))
+
+
 def make_poster(src, dry=False):
-    """从视频抽一帧当封面，写进 DST_DIR，返回 (状态, 说明)。
+    """给一个产物生成列表缩略图，写进 DST_DIR，返回 (状态, 说明)。
 
-    为什么要有这一步：聚合页卡片原本对视频只能显示一个「视频」空方块，
-    因为 <video> 在网格里要等 metadata 才出画面、还会各自拉流。抽一张静态
-    JPG 后，卡片和图片产物走同一套 .log-thumb 渲染，加载快、布局也一致。
+    图片：直接等比缩到 POSTER_MAX_IMAGE 以内转 JPG，一张 6 MB 的 PNG 通常落到 20~40 KB。
+    视频：抽一帧再缩，取 0.5s 而不是第 0 帧 —— 不少工作流片头是黑场或纯色，
+          第 0 帧做封面等于没封面；0.5s 抽不出来（超短视频）就退回第 0 帧。
 
-    取 0.5s 而不是第 0 帧：不少工作流片头是黑场或纯色，第 0 帧做封面等于没封面；
-    0.5s 抽不出来（超短视频）就退回第 0 帧。
+    已存在且不比源文件旧就跳过（幂等，重复 --sync 不会反复转码）。
     """
     out = os.path.join(DST_DIR, poster_name(src))
     if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(src):
@@ -941,22 +959,46 @@ def make_poster(src, dry=False):
         return "would-write", os.path.basename(out)
     exe = shutil.which("ffmpeg")
     if not exe:
-        return "no-ffmpeg", "PATH 里没有 ffmpeg，跳过封面"
-    for ss in ("0.5", "0"):
-        cmd = [exe, "-y", "-loglevel", "error",
-               "-ss", ss, "-i", src, "-frames:v", "1",
-               # 长短边都封在 720 以内，竖屏视频不会抽出 720×1290 这种浪费的图。
-               # 必须用**命名参数**（w=/h=）且逗号转义：ffmpeg 的位置参数解析会把
-               # min(720,iw) 里的逗号当选项分隔，报 "No option name near 'decrease'"。
-               "-vf", r"scale=w=min(720\,iw):h=min(720\,ih):force_original_aspect_ratio=decrease",
-               "-q:v", "3", out]
+        return "no-ffmpeg", "PATH 里没有 ffmpeg，跳过缩略图"
+    kind = media_kind(src)
+    if kind == "video":
+        max_side, seeks = POSTER_MAX_VIDEO, ("0.5", "0")
+    else:
+        max_side, seeks = POSTER_MAX_IMAGE, (None,)
+    vf = scale_filter(max_side)
+    if kind != "video":
+        # 静态图统一转成 yuvj（JPG 标准色彩空间）；透明 PNG 会被拍平到黑底，
+        # 现有产物都是不透明的出图，这个限制不影响；真遇到带 alpha 的再加白底合成。
+        vf += ",format=yuvj420p"
+    last_err = ""
+    for ss in seeks:
+        cmd = [exe, "-y", "-loglevel", "error"]
+        if ss is not None:
+            cmd += ["-ss", ss]
+        cmd += ["-i", src, "-frames:v", "1", "-vf", vf, "-q:v", "4", out]
         try:
             r = subprocess.run(cmd, capture_output=True)
         except OSError as e:
             return "failed", str(e)[:80]
         if r.returncode == 0 and os.path.exists(out):
             return "written", os.path.basename(out)
-    return "failed", (r.stderr or b"").decode("utf-8", "replace").strip()[:120]
+        last_err = (r.stderr or b"").decode("utf-8", "replace").strip()[:120]
+    return "failed", last_err
+
+
+def card_thumb_item(media_list):
+    """列表卡片上真正出缩略图的那个产物 —— 缩略图只为它生成。
+
+    卡片是索引，多产物只显示第一张（其余去详情页看），所以缩略图也只有这一张有意义：
+      有图 → 第一张图；没有图 → 第一个可发布的视频（超体积的视频卡片显示空方块，
+      不抽图，免得缩略图指向一个站点上根本没有的片子）。
+    """
+    imgs = [x for x in (media_list or []) if x.get("path") and x.get("kind") == "image"]
+    if imgs:
+        return imgs[0]
+    vids = [x for x in (media_list or [])
+            if x.get("path") and x.get("kind") == "video" and not x.get("skip")]
+    return vids[0] if vids else None
 
 
 # ---------------------------------------------------------------- 站点头(可重建)
@@ -1174,6 +1216,9 @@ def cmd_sync(rows, picks, max_video_mb, dry):
         # 这样档案里的 archive_name 与站点上的实际文件名保持一致，详情页的
         # <img src> 不用改写就能直接用。
         mlist = r.get("media_list") or []
+        # 列表卡片只显示第一个产物，所以缩略图**只给它做**：一份批量出 8 张图的档案
+        # 也只多出一个小 jpg，不会凭空多 8 份缩略图占体积。
+        pick = card_thumb_item(mlist)
         if mlist:
             for item in mlist:
                 nm = os.path.basename(item["path"]) if item["path"] else item["name"]
@@ -1189,17 +1234,17 @@ def cmd_sync(rows, picks, max_video_mb, dry):
                         "missing": "源文件缺失 ",
                         "would-copy": "将拷贝 ",
                     }[res], os.path.basename(item["path"])))
-                    # 视频顺带抽一张封面帧：卡片缩略图用它，不再显示空方块。
-                    # 视频没拷成功（缺失/超限）就不抽，免得封面指向不存在的片子。
-                    if item["kind"] == "video" and res in ("copied", "same", "would-copy"):
+                    # 卡片缩略图：只给卡片上实际显示的那个产物做（第一张图 / 第一个视频）。
+                    # 产物没拷成功（缺失/超限）就不做，免得缩略图指向站点上不存在的文件。
+                    if pick is not None and item is pick and res in ("copied", "same", "would-copy"):
                         st, info = make_poster(item["path"], dry)
-                        print("    %-5s %s %s%s" % ("封面", {
+                        print("    %-5s %s %s" % ("缩略图", {
                             "same": "已存在，跳过 ",
-                            "would-write": "将抽取 ",
-                            "written": "已抽取 ",
+                            "would-write": "将生成 ",
+                            "written": "已生成 ",
                             "no-ffmpeg": "跳过（无 ffmpeg） ",
-                            "failed": "⚠ 抽取失败 ",
-                        }[st], info, "" if st != "failed" else "，卡片退回「视频」方块"))
+                            "failed": "⚠ 生成失败 ",
+                        }[st], info))
                 elif item["missing"]:
                     if item["missing_kind"] == "unmoved":
                         print("    %-5s 无：%s 另存时选了「只存档案，不搬图」，插件目录本来就没有它"
@@ -1732,32 +1777,39 @@ def card_html(r):
     # 缩略图：产物图按原始比例缩放（不做裁切）；显卡图挪到左列日期下方。
     # 多张产物只在卡片上放**首图**，右上角标张数——卡片是索引，
     # 全部图片和逐张信息去详情页看（详情页有 slide 可切换）。
+    #
+    # 图源优先用同步时生成的 .poster.jpg（长边 320），**卡片不再直接挂原始 PNG**：
+    # 原图单张 2~6.5 MB，列表页首屏会被几十 MB 的图拖死。缩略图缺失（老档案还没补、
+    # 没装 ffmpeg）才退回原图，宁可慢一点也不能没图。
     thumbs = []
     mlist = r.get("media_list") or []
     imgs = [x for x in mlist if x["path"] and x["kind"] == "image"]
+    pick = card_thumb_item(mlist)
     if imgs:
         first = imgs[0]
+        poster = os.path.join(DST_DIR, poster_name(first["path"]))
+        src_rel = os.path.basename(poster) if os.path.exists(poster) else os.path.basename(first["path"])
         badge = ('<span class="thumb-count">%d 张</span>' % len(imgs)) if len(imgs) > 1 else ""
         thumbs.append(
             '<span class="thumb-wrap"><img class="log-thumb" src="%s" alt="%s" loading="lazy">%s</span>'
-            % (esc("full-logs/" + url_of(os.path.basename(first["path"]))),
+            % (esc("full-logs/" + url_of(src_rel)),
                esc(first["name"] or base), badge))
-    elif any(x["kind"] in ("video", "audio") for x in mlist):
-        # 视频优先用同步时抽的封面帧（.poster.jpg）：和图片产物同一套 .log-thumb 渲染，
-        # 加载快、不拉流、比例也一致；没有封面（没装 ffmpeg / 抽取失败 / 超限未发布）
-        # 才退回「视频」空方块。
-        vids = [x for x in mlist if x["path"] and x["kind"] == "video" and not x["skip"]]
-        poster = os.path.join(DST_DIR, poster_name(vids[0]["path"])) if vids else ""
-        if poster and os.path.exists(poster):
+    elif pick and pick["kind"] == "video":
+        poster = os.path.join(DST_DIR, poster_name(pick["path"]))
+        if os.path.exists(poster):
             thumbs.append(
                 '<span class="thumb-wrap"><img class="log-thumb" src="%s" alt="%s" loading="lazy">'
                 '<span class="thumb-count">视频</span></span>'
                 % (esc("full-logs/" + url_of(os.path.basename(poster))),
-                   esc(vids[0]["name"] or base)))
+                   esc(pick["name"] or base)))
         else:
             note = "视频" if r["media_kind"] == "video" else "音频"
             tip = ("视频超过体积上限，未随档案发布" if r["media_skip"] else note)
             thumbs.append('<div class="log-thumb flat" title="%s">%s</div>' % (esc(tip), esc(note)))
+    elif any(x["kind"] in ("video", "audio") for x in mlist):
+        note = "视频" if r["media_kind"] == "video" else "音频"
+        tip = ("视频超过体积上限，未随档案发布" if r["media_skip"] else note)
+        thumbs.append('<div class="log-thumb flat" title="%s">%s</div>' % (esc(tip), esc(note)))
     elif r["media_missing"]:
         tip = ("另存为时选了「只存档案，不搬图」，档案目录里本来就没有这张产物"
                if r["media_missing_kind"] == "unmoved" else "原文件已不在原路径")
@@ -1865,6 +1917,51 @@ def cmd_families():
     return 0
 
 
+def cmd_poster(dry):
+    """给站点现存档案补/更新列表缩略图：只写 .poster.jpg，不碰 json / html / 原件。
+
+    存在的意义：--sync 只处理「这次同步的档案」，而缩略图是新加的一层——
+    存量档案要补齐就得靠它。源取站点内的副本（full-logs/ 里的那张），
+    所以插件 logs 目录被清过、换了机器也照样能补。
+    """
+    rows, err = scan_dst()
+    if err:
+        print(err)
+        return 2
+    if not rows:
+        print("站点里没有档案：%s" % DST_DIR)
+        return 0
+    print("列表缩略图：%d 份档案，目标目录 %s%s" % (
+        len(rows), DST_DIR, "  （dry-run，不落盘）" if dry else ""))
+    print()
+    cnt = {"written": 0, "same": 0, "would-write": 0, "failed": 0, "none": 0, "no-ffmpeg": 0}
+    for r in reversed(rows):          # 与页面顺序一致：旧 → 新，日志读起来顺
+        pick = card_thumb_item(r["media_list"])
+        if not pick or not pick["path"] or not os.path.exists(pick["path"]):
+            print("  %-58s 无可用产物，跳过" % r["base"])
+            cnt["none"] += 1
+            continue
+        st, info = make_poster(pick["path"], dry)
+        cnt[st] = cnt.get(st, 0) + 1
+        if st in ("written", "would-write"):
+            before = os.path.getsize(pick["path"])
+            out = os.path.join(DST_DIR, poster_name(pick["path"]))
+            after = os.path.getsize(out) if os.path.exists(out) else 0
+            print("  %-58s %s  %s → %s" % (
+                os.path.basename(pick["path"]), "将生成" if dry else "已生成",
+                human(before), human(after) if after else "?"))
+        elif st == "failed":
+            print("  %-58s ⚠ 失败：%s" % (os.path.basename(pick["path"]), info))
+        else:
+            print("  %-58s 已存在，跳过" % os.path.basename(pick["path"]))
+    print()
+    print("汇总：新生成 %d · 已存在 %d · 无产物 %d · 失败 %d" % (
+        cnt["written"] + cnt["would-write"], cnt["same"], cnt["none"], cnt["failed"]))
+    if cnt["no-ffmpeg"]:
+        print("⚠ PATH 里没有 ffmpeg，缩略图生成不了：卡片会退回加载原始大图")
+    return 0
+
+
 def cmd_build(dry):
     if not os.path.isdir(DST_DIR):
         print("目录不存在：%s（先跑 --sync 同步至少一份档案）" % DST_DIR)
@@ -1952,6 +2049,8 @@ def main(argv):
     ap.add_argument("--sync-all", action="store_true",
                     help="同步全部档案，末尾自动重建聚合页")
     ap.add_argument("--build", action="store_true", help="只重建 full-logs.html，不动档案")
+    ap.add_argument("--poster", action="store_true",
+                    help="只给站点现存档案补/更新列表缩略图（.poster.jpg），末尾自动重建聚合页")
     ap.add_argument("--families", action="store_true",
                     help="只读：审计「底模 → family」映射（含未归类清单），不写任何文件")
     # nargs="?"：裸 --rm 直接列站点清单（挑序号用），带参数才进预览/删除流程。
@@ -1972,6 +2071,18 @@ def main(argv):
 
     if a.families:
         return cmd_families()
+
+    # --poster：存量档案补缩略图。走的是**站点**清单（与 --list/--sync 的源清单无关），
+    # 与 --sync 同时给会让人以为「同步时会漏做缩略图」，直接拒绝以免误解。
+    if a.poster:
+        if a.sync or a.sync_all:
+            print("--poster 与 --sync 不能同时用：--sync 已经会给同步的档案生成缩略图。")
+            return 2
+        rc = cmd_poster(a.dry_run)
+        if rc or a.dry_run:
+            return rc
+        print()
+        return cmd_build(False)
 
     # --rm 最先处理：它走的是**站点**列表，与 --sync/--list 的源列表序号不是一回事，
     # 两者同时给容易把序号搞混，直接拒绝。
