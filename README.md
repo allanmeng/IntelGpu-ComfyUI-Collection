@@ -360,3 +360,15 @@ Strata-xpu 是上游 Strata 推理引擎的一个社区驱动分支，核心使�
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
 Tag: fork,第三方,bmg,LLM推理,独立程序
+
+---
+
+## XeStrata
+
+XeStrata 由 MistVVK 维护，起点是 Strata 0.1.24，GPU 计算层已从 CUDA 改写为 SYCL + Level Zero，并选择性合并上游至 0.2.23，实际形态更接近独立发行版。它用同一套 SYCL 代码分别调用 Intel XMX、AMD WMMA 与 NVIDIA Tensor Core，缺少矩阵引擎时回退 DP4a，并提供纯开源工具链的 free 构建和引入 oneMKL/cuBLAS 的 contrib-llvm 构建。平台方面，它提供 Linux 和 Windows 版本，支持 Intel Arc A/B 系列、AMD RDNA2+ 及 NVIDIA Pascal+，建议 12GB+ 显存。如果你想要一个开箱即用、吞吐优先、功能超出纯推理的独立引擎，并接受它与上游主线逐渐分叉的现实，XeStrata 是比 Strata-xpu 更“重”但也更“全”的选择。
+
+项目地址：https://github.com/MistVVK/XeStrata
+
+作者：[@MistVVK](https://github.com/MistVVK)
+
+Tag: fork,第三方,多架构适配,LLM推理,独立程序
