@@ -379,7 +379,7 @@ Tag: fork,第三方,多架构适配,LLM推理,独立程序
 
 专为 Intel Arc 显卡写的 **双卡** Qwen模型的推理引擎：它绕开通用的 GPU 框架，通过 Intel 最底层的 Level Zero 直接驱动显卡，显存分配、命令队列和卡间访问都自己掌控，既不用SYCL及其runtime，也不用oneDNN；矩阵乘因此全由手写 kernel 承担，直接用 OpenCL C 打到显卡的 XMX 矩阵单元，再由 ocloc 离线编译成对应芯片的二进制。它只服务 Qwen3.8-Flash-Next 和 Qwen4-35B-A3B，把每层拆给两张卡同时计算，卡上放不下的专家权重交给 CPU 补算，再用加载时录好的命令列表摊掉每次启动开销。项目运行在 **Linux** （xe 驱动）上，一套 CMake 配置就能编译出A系与B系两代显卡各自的kernel，换卡不用改代码。
 
-该项目也支持单卡使用。
+该项目也适配单卡，但不推荐，只算是兜底不报错。
 
 项目地址：https://github.com/avra-m3/c0ven
 
