@@ -841,6 +841,14 @@ def parse_picks(text, rows):
     for i, r in enumerate(rows, 1):
         index.setdefault(r["base"].casefold(), []).append(i)
 
+    # 整个串本身就是一个完整档案名 → 直接命中，不切。
+    # 档案名可以带空格（音频工作流如 `202612150104_ACE Music v1 Flash`），
+    # 没逗号时会按空白切成 4 段，逐段都认不出来。
+    if text and "," not in text:
+        whole = index.get(text.casefold()) or []
+        if len(whole) == 1:
+            return whole
+
     picks, unknown = [], []
     ranges, singles = [], []        # 数字分两种收：区间只认位置，单值可退回名字匹配
     for chunk in chunks:
@@ -1805,17 +1813,30 @@ def card_html(r):
                 % (esc("full-logs/" + url_of(os.path.basename(poster))),
                    esc(pick["name"] or base)))
         else:
-            note = "视频" if r["media_kind"] == "video" else "音频"
-            tip = ("视频超过体积上限，未随档案发布" if r["media_skip"] else note)
-            thumbs.append('<div class="log-thumb flat" title="%s">%s</div>' % (esc(tip), esc(note)))
-    elif any(x["kind"] in ("video", "audio") for x in mlist):
-        note = "视频" if r["media_kind"] == "video" else "音频"
-        tip = ("视频超过体积上限，未随档案发布" if r["media_skip"] else note)
-        thumbs.append('<div class="log-thumb flat" title="%s">%s</div>' % (esc(tip), esc(note)))
+            # 没有封面帧（没装 ffmpeg / 抽取失败 / 超限未发布）→ 退回空方块
+            tip = "视频超过体积上限，未随档案发布" if r["media_skip"] else "视频"
+            thumbs.append('<div class="log-thumb flat" title="%s">视频</div>' % esc(tip))
     elif r["media_missing"]:
         tip = ("另存为时选了「只存档案，不搬图」，档案目录里本来就没有这张产物"
                if r["media_missing_kind"] == "unmoved" else "原文件已不在原路径")
         thumbs.append('<div class="log-thumb flat" title="%s">不显示</div>' % esc(tip))
+    elif any(x["path"] and x["kind"] == "audio" for x in mlist):
+        # 音频没有画面可截：复用详情页播放条上方那张「音符」图例。
+        # 落成独立文件 assets/audio-note.svg（而不是把 SVG 内联进卡片）：
+        #   * 与详情页内联 SVG 同一份画稿，列表/内页视觉一致
+        #   * 全站音频档案共用一张，浏览器只取一次（< 1 KB，矢量任意 DPI 不糊）
+        #   * 仍是 <img>，走和 .poster.jpg 完全一样的 .log-thumb 渲染，不用改 CSS
+        # 不做成位图 sample：图例不含这条音频的任何内容信息，转 jpg 只是同一张图变糊变大。
+        aud = next(x for x in mlist if x["path"] and x["kind"] == "audio")
+        thumbs.append(
+            '<span class="thumb-wrap"><img class="log-thumb" src="assets/audio-note.svg" alt="%s" loading="lazy">'
+            '<span class="thumb-count">音频</span></span>'
+            % esc(aud["name"] or base))
+    elif any(x["kind"] in ("video", "audio") for x in mlist):
+        # 视频超限未发布（此时 pick=None，走不到上面的视频分支）→ 空方块说明原因
+        note = "视频" if r["media_kind"] == "video" else "音频"
+        tip = ("视频超过体积上限，未随档案发布" if r["media_skip"] else note)
+        thumbs.append('<div class="log-thumb flat" title="%s">%s</div>' % (esc(tip), esc(note)))
     side_thumb = ('<div class="log-thumbs">%s</div>' % "".join(thumbs)) if thumbs else ""
 
     gpu = gpu_img(r["card"])

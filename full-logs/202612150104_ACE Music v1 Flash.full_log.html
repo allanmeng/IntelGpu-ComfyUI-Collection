@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>202612150104_ACE Music v1 Flash · FullLog</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e2e6ec;--fg:#1b1f24;--muted:#5b6470;--dim:#8a929d;
+--accent:#2f6fd0;--cold:#1f6feb;--coldbg:#e8f1fb;
+/* 冷启/热启/重载 用独立的一套冷热度色阶，与顶部 tags（方案/显卡/内存）无关：
+   冷启=蓝 · 重载=青绿（蓝与橘黄之间） · 热启=橘黄 */
+--warm:#b45309;--warmbg:#fff2dc;--reload:#0f766e;--reloadbg:#e3f4f2;
+--ok:#1a7f4b;--okbg:#e8f6ee;--err:#b3261e;--errbg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:22px;font-weight:600;margin:0 0 6px;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:13px}
+.badges{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.b{display:inline-block;padding:1px 9px;border-radius:11px;font-size:12px;line-height:20px;
+border:1px solid transparent;white-space:nowrap}
+.b.cold{background:var(--coldbg);color:var(--cold);border-color:#c9dffb}
+.b.warm{background:var(--warmbg);color:var(--warm);border-color:#f7d9a4}
+.b.reload{background:var(--reloadbg);color:var(--reload);border-color:#bfe3df}
+.b.ok{background:var(--okbg);color:var(--ok);border-color:#c6e8d5}
+.b.err{background:var(--errbg);color:var(--err);border-color:#f6cfcb}
+/* 三色区分：方案=蓝 / 显卡=紫 / 内存=琥珀。改动时注意与聚合卡片保持视觉一致 */
+.b.scheme{background:#e8f1fb;color:#005a99;border-color:#c8e0f5}
+.b.card{background:#f4efff;color:#6b3fc4;border-color:#ddd0fa}
+.b.mem{background:#fff5e2;color:#9a5b00;border-color:#f2dcaf}
+.b.plain{background:#eef1f5;color:var(--muted);border-color:#e0e5ec}
+h2{font-size:15px;font-weight:600;margin:30px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line);
+display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+/* h2 用 flex 是为了让右上角的「导出」按钮参与行高计算：用 float 的话，
+   窄屏下按钮换行后会溢出到标题下边框外面。 */
+h2 .hint{font-weight:400;font-size:12px;color:var(--dim);margin-left:0}
+h2 .act{margin-left:auto;font-size:12.5px;font-weight:400;line-height:18px;padding:1px 12px;
+color:var(--cold);background:var(--coldbg);border:1px solid #c9dffb;border-radius:9px;
+text-decoration:none;white-space:nowrap;margin-bottom:4px}
+h2 .act:hover{background:#dbe9fb;border-color:#a9cbf5}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px;margin:18px 0 8px}
+.kpi>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .k{font-size:11px;color:var(--muted)}
+.kpi .v{font-size:18px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .u{font-size:18px;font-weight:700;color:inherit;margin-left:3px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;
+overflow-wrap:anywhere;word-break:break-word}
+table code{word-break:break-all}
+th{font-weight:600;color:var(--muted);font-size:12px;background:#fafbfc}
+tr:last-child td{border-bottom:none}
+/* 键值表（工作流结构 / 运行环境）：字段名定宽，窄屏整段改成上下两行 */
+table.kv th.k{width:190px}
+/* 运行环境里的分组小标题（加速栈）：跨两列，和上面的基础环境分层 */
+tr.grp th{background:#fafbfc;color:var(--dim);font-size:11.5px;font-weight:600;
+letter-spacing:.4px;padding:10px 10px 6px}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{white-space:nowrap}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;font-size:12.5px}
+.muted{color:var(--muted)}
+.dim{color:var(--dim);font-size:12px}
+.art{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+/* 图片列按图片本身宽度收缩，不再撑满整行（原图展示会把卡片拉得很高）。
+   用 .col 而不是 div:first-child：多产物 slide 会在 .art 最前面插 radio，
+   那时 div 已不是第一个子元素，:first-child 会整个失效（实测列宽退化成 1px）。 */
+.art>.col{flex:0 1 auto;min-width:0;max-width:62%}
+.art img{max-width:100%;width:auto;height:auto;max-height:340px;border-radius:10px;
+border:1px solid var(--line);background:#f0f2f5;display:block}
+/* 视频和图片同一套约束：宽、高都不能超过上限。
+   只写 max-width 时，竖屏视频会先顶满列宽再按比例往下长——2026-12-07 的
+   768×1376 竖屏 mp4 在 1280px 视口里被渲染成 596×1069，整张卡片 1109px 高。
+   上限比图片（340px）略高：播放控件与画面细节需要一点空间。
+   background 用深色，透明画布的视频在浅色卡片上不会出现灰边。 */
+.art video{max-width:100%;max-height:540px;width:auto;height:auto;display:block;
+border-radius:10px;background:#0f1720}
+.art audio{width:420px;max-width:100%;border-radius:10px}
+/* 音频没有画面可放：固定给一张「音符」图例（所有音频档案同一张，纯内联 SVG，
+   单文件页面不必外链资源），播放器放在它下面。两者同宽 420px，
+   播放条不会比图例窄一截，也不会孤零零贴在卡片顶边。
+   左侧「图例 + 播放条」要和右侧信息详述**同高**（右侧行数随档案变，图例写死
+   160 比例会矮一截、左下空一块）：.art.aud 把 .col 拉成整列高的 flex 列，
+   图例 flex:1 吃满剩余高度，播放条始终贴底；SVG 用 slice 居中裁切，音符不拉伸。 */
+.art.aud{align-items:stretch}
+.art.aud>.col{display:flex;flex-direction:column;width:420px;max-width:62%}
+.art figure.aud{margin:0 0 10px;width:420px;max-width:100%}
+.art.aud figure.aud{position:relative;flex:1 1 auto;width:100%;min-height:120px}
+.art svg.aud-art{display:block;width:100%;height:auto;border-radius:10px;
+border:1px solid var(--line)}
+.art.aud svg.aud-art{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+/* 760~780px 之间右栏已经换到下面（实测 775 开始换行），等高拉伸随之取消；
+   图例恢复 3:1 原比例，宽度随列宽走。放 780 而不是 560：换行就先拆掉拉伸，
+   否则图例会被 min-height 压成扁条。 */
+@media (max-width:780px){
+.art.aud{align-items:flex-start}
+.art.aud>.col{width:100%;max-width:100%;flex-basis:100%}
+.art.aud figure.aud{flex:0 0 auto;aspect-ratio:3/1;min-height:0}
+.art.aud audio{width:100%}
+}
+.art .meta{flex:1 1 260px;min-width:240px}
+.art .meta dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+.art .meta dt{color:var(--muted);white-space:nowrap}
+.art .meta dd{margin:0;word-break:break-all}
+/* 媒体参数分组：视频要分「视频 / 音频」两段，标题跨两列 */
+.art .meta dt.grp{grid-column:1/-1;margin-top:4px;padding-top:7px;border-top:1px dashed var(--line);
+color:var(--dim);font-size:11.5px;letter-spacing:.4px}
+.art .meta dt.grp:first-child{grid-column:auto;margin:0;padding:0;border:none;
+color:var(--muted);font-size:13px;letter-spacing:0}
+/* 只有线没有字的纯分隔线（媒体参数段收尾） */
+.art .meta dt.grp.sep{height:0;padding:0;margin:2px 0 0;line-height:0;overflow:hidden}
+/* 指纹：默认只露前 16 位，点开看完整 64 位。
+   ⚠️ 必须显式写 `details.fp:not([open]) code.fpv{display:none}`：
+   <details> 原生只隐藏「非 summary 的块」，一旦给内容设了 display:block
+   （下面那段就是），收起时它会照样显示 —— 实测踩过。 */
+.art .meta details.fp summary{cursor:pointer;list-style:none;display:inline}
+.art .meta details.fp summary::-webkit-details-marker{display:none}
+.art .meta details.fp summary::before{content:"▸ ";color:var(--dim);font-size:10px}
+.art .meta details.fp[open] summary::before{content:"▾ "}
+.art .meta details.fp summary:hover code{text-decoration:underline}
+.art .meta details.fp:not([open]) code.fpv{display:none}
+.art .meta details.fp code.fpv{
+  display:block;margin-top:4px;font-size:11px;line-height:1.5;
+  word-break:break-all;color:var(--muted);
+  background:#f6f7f9;border:1px solid var(--line);border-radius:6px;padding:6px 8px;
+  user-select:all;
+}
+/* ---- 多产物 slide：纯 CSS，靠 radio + label，不引入 JS ----
+   一次执行产出多张图时，一个舞台 + 图右下角的数字导航，右侧信息跟着切换。
+   radio 必须排在 .stage/.pager/.meta **之前**（兄弟选择器只能往后选）。
+   :checked 的图和对应信息块用 data-sl 对齐序号，互不依赖彼此的 DOM 顺序。 */
+.art.slide .slides{display:contents}
+.art.slide input[type="radio"]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.art.slide .stage{position:relative}
+/* 默认把每个产物项藏起来，:checked 命中的那项才显示。
+   隐藏的是容器 .it 而不是里面的 img —— 藏 img 的话容器仍是 block，
+   选中项以外的图也会因为选择器没命中而全部不可见（一张都看不到）。 */
+.art.slide .stage .it{display:none}
+/* 数字导航浮在当前图的**右下角**，不再占一行缩略图的高度。
+   纯 CSS：label 就是 radio 的点击代理，无需 JS。 */
+.art.slide .stage .pager{
+  position:absolute;right:8px;bottom:8px;z-index:2;
+  display:flex;gap:5px;align-items:center;max-width:calc(100% - 16px);flex-wrap:wrap;
+  background:rgba(15,23,32,.62);border-radius:999px;padding:4px 6px;
+  box-shadow:0 1px 4px rgba(0,0,0,.22);
+  /* 图可能很亮：给整条导航一层轻模糊，白字才稳得住 */
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.art.slide .stage .pager label{
+  min-width:20px;height:20px;line-height:20px;padding:0 5px;text-align:center;
+  border-radius:999px;font-size:11px;font-variant-numeric:tabular-nums;
+  color:#eaf2fa;background:rgba(255,255,255,.16);cursor:pointer;
+  border:none;transition:background .12s;
+}
+.art.slide .stage .pager label:hover{background:rgba(255,255,255,.34);color:#fff}
+.art .meta .mv{display:none}
+.missing{border:1px dashed #d4b106;background:#fffbe6;color:#6b5300;border-radius:10px;
+padding:14px 16px;font-size:13px}
+.missing b{display:block;margin-bottom:4px}
+pre.log{background:#0f1720;color:#d6e2ee;border-radius:10px;padding:14px 16px;overflow:auto;
+font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.55;margin:0;
+max-height:620px}
+pre.log .ln{display:block;white-space:pre}
+pre.log .hl{background:rgba(90,170,255,.14)}
+pre.log .hl2{background:rgba(255,190,80,.16)}
+pre.log .ts{color:#7f93a8}
+details summary{cursor:pointer;color:var(--accent);font-size:13px;margin:0 0 10px}
+details.fold{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+details.fold>summary{margin:0}
+details.fold[open]>summary{margin-bottom:10px}
+footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;
+display:flex;flex-wrap:wrap;gap:6px 18px}
+footer span{overflow-wrap:anywhere}
+@media print{body{background:#fff}main{padding:0}h2{page-break-after:avoid}pre.log{max-height:none;
+background:#f6f7f9;color:#1b1f24;border:1px solid #e2e6ec}pre.log .ts{color:#8a929d}
+details{display:block}details>summary{display:none}}
+/* 窄屏：三列的节点详情表在 390px 下会被 break-all 拆成 "CLIPLoa / der"，
+   改为按需断行（能整词放就整词放），并放开版本列的固定宽度 */
+th.v{width:190px}
+th.src{width:96px}
+th.node{width:200px}
+/* 模型表（table.stack）里「角色 / 模型文件 / 加载节点」三列的淡色标注
+   （base、text_encoder、ext/xxx、节点类名）**一律折到下一行**显示：
+   主信息一行读，补充信息一行读，不跟主文本抢行宽，也不受列宽影响。
+   只在 table.stack 上生效——键值表/节点详情表里的 .dim 是真正的行内补充。
+   窄屏那张卡片式布局里 td 是网格，直接子元素都会被"块化"并各占一格，
+   所以窄屏另用 grid-column:2 把它按回值那一列（见 @media max-width:560px）。 */
+table.stack td>span.dim{display:block}
+/* 模型表的文件名是唯一标识，break-all 会把 "…lora_r256.safetens / ors" 拆成两段；
+   改成「能整词放就整词放」，实在放不下再断（overflow-wrap:anywhere 保证不溢出）。 */
+table.stack code{word-break:normal;overflow-wrap:anywhere}
+/* 角色列下面那行英文（base / text_encoder）是一整个词，断成 "text_encode / r" 反而不认识，
+   这一列让它自己撑开就好。 */
+table.stack td:first-child>span.dim{white-space:nowrap}
+/* 时间轴：时刻/相对起点/增量是"顺着往下对"的序列值，数值列左对齐。
+   右对齐会让 0.00 这种短数字离时刻列很远，眼睛要多跳一次。 */
+td.numl,th.numl{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:560px){
+th.v{width:auto}
+/* 节点详情表（3 列）在 390px 下每列只剩 90px，插件名/类名会被 anywhere 拆成
+   "moss-image- / mini-encoder" 这种半截词。窄屏改成卡片式：字段名当左栏、
+   内容占右栏，和模型表（table.stack）同一套做法。 */
+table.nb{display:block}
+table.nb tr.hd{display:none}
+table.nb tr{display:block;padding:8px 2px;border-bottom:1px solid var(--line)}
+table.nb tr:last-child{border-bottom:none}
+table.nb td{display:grid;grid-template-columns:72px 1fr;gap:2px 10px;border:none;padding:3px 0}
+table.nb td:before{content:attr(data-l);color:var(--muted);font-size:12px}
+table.nb td>span.dim{grid-column:2}
+table.nb code{word-break:normal;overflow-wrap:anywhere}
+/* 键值表：190px 的字段名列在 390px 下会把值挤成一列几个字符，
+   改成「字段名一行、值一行」 */
+table.kv th.k{width:auto;display:block;background:transparent;border-bottom:none;
+padding:8px 6px 0;font-size:11.5px;color:var(--dim)}
+table.kv td{display:block;border-bottom:1px solid var(--line);padding:1px 6px 8px}
+table.kv tr{display:block}
+table.kv tr:last-child td{border-bottom:none}
+table.kv tr.grp{display:block;padding-top:4px}
+table.kv tr.grp th{display:block;padding:8px 6px 4px;border-bottom:1px solid var(--line)}}
+table.nb code{word-break:normal;overflow-wrap:anywhere}
+/* 7 列模型表在 390px 下每列只剩 35px，中文会被压成「一列一个字」。
+   窄屏改成卡片式：每行一个块，左侧 data-l 当字段名。 */
+@media (max-width:560px){
+table.stack{display:block}
+table.stack tr.hd{display:none}
+table.stack tr{display:block;padding:10px 2px;border-bottom:1px solid var(--line)}
+table.stack tr:last-child{border-bottom:none}
+table.stack td{display:grid;grid-template-columns:92px 1fr;gap:2px 10px;border:none;
+padding:3px 0;font-size:13px}
+table.stack td:before{content:attr(data-l);color:var(--muted);font-size:12px}
+table.stack td.num{text-align:left}
+/* 网格里直接子元素会被块化、各占一格：淡色标注若不管，会掉到下一行的
+   第 1 格（字段名那一列），看着像"字段名下面又挂了一行"。按回第 2 列，
+   正好排在值下面。 */
+table.stack td>span.dim{grid-column:2}
+/* 窄屏图片占满一行，但高度仍限制，避免一张图占完整个屏幕 */
+.art>.col{max-width:100%;flex-basis:100%}
+.art img{max-height:300px}
+/* 窄屏竖屏视频按高度封顶后，列宽还有富余；深色画面靠左会在右边留一块
+   显眼的空条，居中更好看（图片留白是同色，看不出来，所以只对视频这么做） */
+.art video{max-height:360px;margin:0 auto}
+}
+</style></head><body><main>
+<!--fl-chrome:start-->
+<style>
+/* 站点头部：照抄 exelog 详情页（居中 30px 蓝色站名 / 一行说明 / 胶囊 chips） */
+.fl-chrome header{text-align:center;padding:40px 0 24px}
+.fl-chrome h1{font-size:30px;font-weight:700;color:#0071c5;margin:0;letter-spacing:.2px}
+.fl-chrome .note{margin:12px 0 0;font-size:14px;color:#57606a;overflow-wrap:anywhere}
+.fl-chrome .chips{margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.fl-chrome .chip{
+  font-size:12px;padding:5px 12px;border-radius:999px;background:#e8f1fb;
+  color:#005a99;border:1px solid #c8e0f5;text-decoration:none;display:inline-block;white-space:nowrap;
+}
+.fl-chrome .chip:hover{background:#dbe9fb;border-color:#a9cff0}
+.fl-chrome .chip-active{background:#0071c5;color:#fff;border-color:#0071c5}
+/* 分割线：隔开「站点头部」与「档案正文」 */
+.fl-chrome .rule{border:0;height:1px;background:#d0d7de;margin:0 0 18px}
+/* 返回链接：位置与样式同 exelog 的 .back（头部下方、左对齐、13px 蓝色） */
+.fl-chrome .back{display:inline-block;margin-bottom:18px;font-size:13px;color:#0071c5;text-decoration:none}
+.fl-chrome .back:hover{text-decoration:underline}
+/* 不设窄屏断点：站名与全站一致固定 30px（窄屏折行是既有设计，别的页一样） */
+/* 档案标题（插件正文的 h1，挂在 main 下、不在 .fl-chrome 内）：
+   `202612102242_alphaAnything_FLUX2_Klein9b_i2rgba` 这种纯 ASCII 长串没有空格，
+   Chrome 也不在 `_` 前断行，窄 375 下文字宽 534 > 容器 335，把 body 撑出 179px
+   横向滚动。overflow-wrap:anywhere 允许在放不下时从任意字符断行；
+   .fl-chrome 里的站名 h1 不受影响（选择器限定 main 的直接子元素）。 */
+main > h1{overflow-wrap:anywhere}
+</style>
+<div class="fl-chrome">
+  <header>
+    <h1>IntelGpu-ComfyUI-Collection</h1>
+      <p class="note">每份档案 = 一次执行的完整上下文：运行环境、模型加载、时间轴、原始日志、工作流结构、产物</p>
+    <div class="chips"><a class="chip" href="../index.html">项目收集</a><a class="chip" href="../links.html">环境依赖</a><a class="chip" href="../cloud_drive_collection.html">资源聚合</a><a class="chip" href="../comfyui_opt.html">工作台优化</a><a class="chip" href="../logs.html">执行日志</a><span class="chip chip-active">完整日志</span><a class="chip" href="../group.html">互助社群</a><a class="chip" href="https://blog.blackwood.cv/news/latest" target="_blank" rel="noopener">Intel GPU生态日报 ↗</a><a class="chip" href="https://comfyui-wiki.com/zh/news" target="_blank" rel="noopener">ComfyUI新闻动态 ↗</a></div>
+  </header>
+  <hr class="rule">
+  <a class="back" href="../full-logs.html" id="fl-back">&#8592; 返回档案列表</a>
+</div>
+<script>
+/* 聚合页把当前筛选写进了卡片链接（?family=SDXL&card=B580），这里原样带回去，
+   否则点「返回档案列表」会落在无筛选的默认视图，用户的选择白丢一次 */
+(function () {
+  var q = location.search;
+  if (!q || q === '?') return;
+  var a = document.getElementById('fl-back');
+  if (a) a.setAttribute('href', a.getAttribute('href') + q);
+})();
+</script>
+<!--fl-chrome:end--><h1>202612150104_ACE Music v1 Flash</h1>
+<div class="sub">2026-12-15 01:04:42 · sess-20261215-010442 · 工作流 <b>audio/ace_music_flash</b></div>
+<div class="badges"><span class="b ok">success</span><span class="b cold">冷启</span><span class="b scheme">omnixpu加速</span><span class="b card">B580</span><span class="b mem">64G</span></div>
+<div class="kpi"><div><div class="k">总耗时</div><div class="v">335.21<span class="u">s</span></div></div><div><div class="k">采样耗时</div><div class="v">12<span class="u">s</span></div></div><div><div class="k">采样步数</div><div class="v">15 / 15<span class="u"></span></div></div><div><div class="k">每步采样</div><div class="v">0.81<span class="u">s/it</span></div></div><div><div class="k">模型载入</div><div class="v">6.06<span class="u">GB</span></div></div><div><div class="k">单次峰值</div><div class="v">4.33<span class="u">GB</span></div></div></div>
+<h2>生成物</h2><div class="panel"><div class="art aud"><div class="col"><figure class="aud"><svg class="aud-art" viewBox="0 0 480 160" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false"><defs><linearGradient id="flAudBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef5fd"/><stop offset="1" stop-color="#f8fbfe"/></linearGradient></defs><rect width="480" height="160" rx="10" fill="url(#flAudBg)"/><g stroke="#dce9f7" stroke-width="1.5" stroke-linecap="round"><line x1="34" y1="54" x2="446" y2="54"/><line x1="34" y1="70" x2="446" y2="70"/><line x1="34" y1="86" x2="446" y2="86"/><line x1="34" y1="102" x2="446" y2="102"/><line x1="34" y1="118" x2="446" y2="118"/></g><g fill="#0b6bb5"><ellipse cx="222" cy="106" rx="16" ry="11.5" transform="rotate(-18 222 106)"/><rect x="234" y="46" width="7" height="60" rx="3.5"/><path d="M241 47c23 5 35 20 34 44-6-17-19-25-34-28z"/></g><g fill="#a7c7e8"><ellipse cx="316" cy="90" rx="11" ry="8" transform="rotate(-18 316 90)"/><rect x="324" y="46" width="5" height="44" rx="2.5"/><path d="M329 47c16 4 24 14 24 31-5-12-14-18-24-20z"/></g></svg></figure><audio controls preload="metadata" src="202612150104_ACE Music v1 Flash_1.mp3"></audio></div><div class="meta"><dl><dt>文件名</dt><dd><code>ace_music_flash_00001.mp3</code></dd><dt>同目录副本</dt><dd><code>202612150104_ACE Music v1 Flash_1.mp3</code></dd><dt>类型</dt><dd>audio</dd><dt>编码</dt><dd>MP3</dd><dt>采样率</dt><dd>48 kHz</dd><dt>声道</dt><dd>立体声</dd><dt>时长</dt><dd>59.04 s</dd><dt>码率</dt><dd>236 kbps</dd><dt class="grp sep"></dt><dt>大小</dt><dd>1.7 MB</dd><dt>修改时间</dt><dd>2026-12-15 01:10:10</dd><dt>batch 序号</dt><dd>0</dd><dt>指纹</dt><dd><details class="fp"><summary><code>b703115cf30da6de…</code> <span class="dim">(sha256 · 64 位，点开看全文)</span></summary><code class="fpv">b703115cf30da6de0e4542de618831202356fc028327280abce0b3aea2916daa</code></details></dd><dt>来源节点</dt><dd><code>#13</code></dd></dl></div></div></div>
+<h2>模型加载<span class="hint">模型文件 / 加载节点来自工作流结构（API 图）；载入 MB / 耗时 / MB/s / 路径来源来自执行日志</span></h2><div class="panel"><table class="stack"><tr class="hd"><th>角色</th><th>模型文件</th><th class="node">加载节点</th><th class="num">载入 MB</th><th class="num">耗时 s</th><th class="num">MB/s</th><th class="src">路径来源</th></tr><tr><td data-l="角色">底模 <span class="dim">base</span></td><td data-l="模型文件"><code>ace_music_v1_flash_int8_convrot.safetensors</code></td><td data-l="加载节点"><code>#1 CheckpointLoaderSimple</code> <span class="dim">AceMusicFlashTextEncoder / AceMusicFlash / AceMusicFlashDecoder</span></td><td class="num" data-l="载入 MB">6205.0 <span class="dim">3 次加载</span></td><td class="num" data-l="耗时 s">0.264</td><td class="num" data-l="MB/s">23504</td><td class="dim" data-l="路径来源">结构（单文件）</td></tr></table><div class="dim" style="margin-top:8px">共 1 行：这个工作流只引用一个模型文件（checkpoint），执行时被拆成 3 次加载（AceMusicFlashTextEncoder / AceMusicFlash / AceMusicFlashDecoder），载入 MB 是这几条记录的累计值，相加即「模型载入」总量。<br>MB/s 用于区分「内存回迁」（GB/s 级）与「磁盘重读」（数百 MB/s）。text_encoder 在某些栈上 device_to=cpu，它的加载耗时接近 0，不代表省了显存搬运。</div></div>
+<h2>工作流结构<span class="hint">UI 图含 bypass 节点，API 图是真正执行的子集</span><a class="act" download="ACE Music v1 Flash_Comfyui-FullLog.json" href="data:application/json;base64,eyJpZCI6IjZhNWJiZDIzLTkzMTctNGVhOS1hOWU5LWI1ZDBlMmY5ZmRmYiIsInJldmlzaW9uIjowLCJsYXN0X25vZGVfaWQiOjE4LCJsYXN0X2xpbmtfaWQiOjI2LCJub2RlcyI6W3siaWQiOjEsInR5cGUiOiJDaGVja3BvaW50TG9hZGVyU2ltcGxlIiwicG9zIjpbLTIxMCw1MF0sInNpemUiOlszODAsMTEwXSwiZmxhZ3MiOnt9LCJvcmRlciI6MCwibW9kZSI6MCwicHJvcGVydGllcyI6eyJjbnJfaWQiOiJjb21meS1jb3JlIiwidmVyIjoiMC40OC4wIiwiTm9kZSBuYW1lIGZvciBTJlIiOiJDaGVja3BvaW50TG9hZGVyU2ltcGxlIiwibW9kZWxzIjpbeyJuYW1lIjoiYWNlX211c2ljX3YxX2ZsYXNoX2ludDhfY29udnJvdC5zYWZldGVuc29ycyIsInVybCI6Imh0dHBzOi8vaHVnZ2luZ2ZhY2UuY28vQ29tZnktT3JnL0FDRS1NdXNpYy1WMS1GbGFzaC9yZXNvbHZlL21haW4vY2hlY2twb2ludHMvYWNlX211c2ljX3YxX2ZsYXNoX2ludDhfY29udnJvdC5zYWZldGVuc29ycyIsImhhc2giOiI0ODgxOTljY2IyMGU2MGIwOTRhODliNGYwYTFlM2ExZDQ5MGE0NzRlODJlYWZlODFjY2I3YzhiYWFhN2ZhNzFmIiwiaGFzaF90eXBlIjoiU0hBMjU2IiwiZGlyZWN0b3J5IjoiY2hlY2twb2ludHMifV19LCJpbnB1dHMiOltdLCJvdXRwdXRzIjpbeyJuYW1lIjoiTU9ERUwiLCJ0eXBlIjoiTU9ERUwiLCJzbG90X2luZGV4IjowLCJsaW5rcyI6WzE1XX0seyJuYW1lIjoiQ0xJUCIsInR5cGUiOiJDTElQIiwic2xvdF9pbmRleCI6MSwibGlua3MiOlsxLDZdfSx7Im5hbWUiOiJWQUUiLCJ0eXBlIjoiVkFFIiwic2xvdF9pbmRleCI6MiwibGlua3MiOlsyMV19XSwid2lkZ2V0c192YWx1ZXMiOlsiYWNlX211c2ljX3YxX2ZsYXNoX2ludDhfY29udnJvdC5zYWZldGVuc29ycyJdLCJ3aWRnZXRzX3ZhbHVlc19uYW1lZCI6eyJja3B0X25hbWUiOiJhY2VfbXVzaWNfdjFfZmxhc2hfaW50OF9jb252cm90LnNhZmV0ZW5zb3JzIn0sImNvbG9yIjoiIzIyMyIsImJnY29sb3IiOiIjMzM1In0seyJpZCI6MiwidHlwZSI6IlByaW1pdGl2ZVN0cmluZ011bHRpbGluZSIsInBvcyI6Wy0yMTAsMzg0Ljk1ODE1MzU5ODE2NF0sInNpemUiOlszODAsMjEwXSwiZmxhZ3MiOnt9LCJvcmRlciI6MSwibW9kZSI6MCwicHJvcGVydGllcyI6eyJjbnJfaWQiOiJjb21meS1jb3JlIiwidmVyIjoiMC40OC4wIiwiTm9kZSBuYW1lIGZvciBTJlIiOiJQcmltaXRpdmVTdHJpbmdNdWx0aWxpbmUifSwiaW5wdXRzIjpbXSwib3V0cHV0cyI6W3sibmFtZSI6IlNUUklORyIsInR5cGUiOiJTVFJJTkciLCJzbG90X2luZGV4IjowLCJsaW5rcyI6WzIsN119XSwidGl0bGUiOiJDYXB0aW9uIiwid2lkZ2V0c192YWx1ZXMiOlsiQSBicmlnaHQgSmFwYW5lc2UgYW5pbWUgb3BlbmluZyB0aGVtZSwgSi1wb3AgbWVldHMgSi1yb2NrIGh5YnJpZCwgMTcyIEJQTSwgNC80LCBBIG1ham9yLCBKYXBhbmVzZS1sYW5ndWFnZSB2b2NhbHMuXG5MZWFkIGlzIGEgeW91dGhmdWwsIGNsZWFyIGZlbWFsZSB2b2ljZSB3aXRoIGEgc2xpZ2h0IGJyZWF0aHkgZWRnZSwgZG91YmxlZCBpbiB0aGUgY2hvcnVzZXMgYW5kIGpvaW5lZCBieSBhIHNtYWxsIHNpbmctYWxvbmcgYmFja2luZyBjaG9pciBpbiB0aGUgZmluYWwgY2hvcnVzLlxuSW5zdHJ1bWVudGF0aW9uOiBkcml2aW5nIHR3aW4gZWxlY3RyaWMgZ3VpdGFycyB3aXRoIHBhbG0tbXV0ZWQgZWlnaHRoLW5vdGUgY2h1Z3MsIHB1bmNoeSBoeWJyaWQgZHJ1bXMsIGJyaWdodCBwaWFubyBvY3RhdmVzLCBhcnBlZ2dpYXRlZCBGTSBzeW50aCwgZ2xvY2tlbnNwaWVsIHNwYXJrbGVzLCBhIHN0cmluZyBzd2VsbCBpbiB0aGUgcHJlLWNob3J1cyBhbmQgYSByb3VuZCBlbGVjdHJpYyBiYXNzIGxvY2tlZCB0byB0aGUga2ljay5cbkludHJvOiBhIGxvbmUgZGV0dW5lZCBtdXNpYyBib3ggYXJwZWdnaW8gb3ZlciBzb2Z0IHRhcGUgaGlzcywgdGhlbiBhIHNuYXJlIHBpY2t1cCBsYXVuY2hlcyB0aGUgZnVsbCBiYW5kLiBWZXJzZXMgc3RheSBsaWdodCB3aXRoIHBpYW5vLCBiYXNzIGFuZCBmaW5nZXJwaWNrZWQgZ3VpdGFyLiBQcmUtY2hvcnVzZXMgYWRkIHN0cmluZyBzd2VsbCBhbmQgMTZ0aC1ub3RlIGhhdHMuIENob3J1c2VzIGFyZSBmdWxsLWJhbmQgd2l0aCBhbiBhbnRoZW1pYyBzaW5nLWFsb25nIGhvb2suIEJyaWRnZSBkcm9wcyB0byBoYWxmLXRpbWUgd2l0aCByZXZlcnNlIGN5bWJhbCBhbmQgYSBmaWx0ZXJlZCB2b2NhbCwgdGhlbiB0aGUgZmluYWwgY2hvcnVzIGFkZHMgY2hvaXIgYW5kIGEgYmVsbCBjb3VudGVybWVsb2R5IGFuZCBlbmRzIG9uIGEgc3VzdGFpbmVkIEEgY2hvcmQgd2l0aCBhIHNob3J0IHRhcGUgc3RvcC5cblByb2R1Y3Rpb246IGdsb3NzeSBtb2Rlcm4gSi1wb3AgbWl4LCB3aWRlIGd1aXRhcnMsIHRpZ2h0IGxvdyBlbmQsIGxpZ2h0IHNpZGVjaGFpbiBwdW1waW5nLCByZXN0cmFpbmVkIHZvY2FsIHJldmVyYiwgdGFzdGVmdWwgcm9jayBkcml2ZSBvbmx5IOKAlCBubyBoYXJzaCBkaXN0b3J0aW9uIl0sIndpZGdldHNfdmFsdWVzX25hbWVkIjp7InZhbHVlIjoiQSBicmlnaHQgSmFwYW5lc2UgYW5pbWUgb3BlbmluZyB0aGVtZSwgSi1wb3AgbWVldHMgSi1yb2NrIGh5YnJpZCwgMTcyIEJQTSwgNC80LCBBIG1ham9yLCBKYXBhbmVzZS1sYW5ndWFnZSB2b2NhbHMuXG5MZWFkIGlzIGEgeW91dGhmdWwsIGNsZWFyIGZlbWFsZSB2b2ljZSB3aXRoIGEgc2xpZ2h0IGJyZWF0aHkgZWRnZSwgZG91YmxlZCBpbiB0aGUgY2hvcnVzZXMgYW5kIGpvaW5lZCBieSBhIHNtYWxsIHNpbmctYWxvbmcgYmFja2luZyBjaG9pciBpbiB0aGUgZmluYWwgY2hvcnVzLlxuSW5zdHJ1bWVudGF0aW9uOiBkcml2aW5nIHR3aW4gZWxlY3RyaWMgZ3VpdGFycyB3aXRoIHBhbG0tbXV0ZWQgZWlnaHRoLW5vdGUgY2h1Z3MsIHB1bmNoeSBoeWJyaWQgZHJ1bXMsIGJyaWdodCBwaWFubyBvY3RhdmVzLCBhcnBlZ2dpYXRlZCBGTSBzeW50aCwgZ2xvY2tlbnNwaWVsIHNwYXJrbGVzLCBhIHN0cmluZyBzd2VsbCBpbiB0aGUgcHJlLWNob3J1cyBhbmQgYSByb3VuZCBlbGVjdHJpYyBiYXNzIGxvY2tlZCB0byB0aGUga2ljay5cbkludHJvOiBhIGxvbmUgZGV0dW5lZCBtdXNpYyBib3ggYXJwZWdnaW8gb3ZlciBzb2Z0IHRhcGUgaGlzcywgdGhlbiBhIHNuYXJlIHBpY2t1cCBsYXVuY2hlcyB0aGUgZnVsbCBiYW5kLiBWZXJzZXMgc3RheSBsaWdodCB3aXRoIHBpYW5vLCBiYXNzIGFuZCBmaW5nZXJwaWNrZWQgZ3VpdGFyLiBQcmUtY2hvcnVzZXMgYWRkIHN0cmluZyBzd2VsbCBhbmQgMTZ0aC1ub3RlIGhhdHMuIENob3J1c2VzIGFyZSBmdWxsLWJhbmQgd2l0aCBhbiBhbnRoZW1pYyBzaW5nLWFsb25nIGhvb2suIEJyaWRnZSBkcm9wcyB0byBoYWxmLXRpbWUgd2l0aCByZXZlcnNlIGN5bWJhbCBhbmQgYSBmaWx0ZXJlZCB2b2NhbCwgdGhlbiB0aGUgZmluYWwgY2hvcnVzIGFkZHMgY2hvaXIgYW5kIGEgYmVsbCBjb3VudGVybWVsb2R5IGFuZCBlbmRzIG9uIGEgc3VzdGFpbmVkIEEgY2hvcmQgd2l0aCBhIHNob3J0IHRhcGUgc3RvcC5cblByb2R1Y3Rpb246IGdsb3NzeSBtb2Rlcm4gSi1wb3AgbWl4LCB3aWRlIGd1aXRhcnMsIHRpZ2h0IGxvdyBlbmQsIGxpZ2h0IHNpZGVjaGFpbiBwdW1waW5nLCByZXN0cmFpbmVkIHZvY2FsIHJldmVyYiwgdGFzdGVmdWwgcm9jayBkcml2ZSBvbmx5IOKAlCBubyBoYXJzaCBkaXN0b3J0aW9uIn19LHsiaWQiOjMsInR5cGUiOiJQcmltaXRpdmVTdHJpbmdNdWx0aWxpbmUiLCJwb3MiOlstMjIwLDY4NC45NzkwNzY3OTkwODJdLCJzaXplIjpbMzgwLDIxMF0sImZsYWdzIjp7fSwib3JkZXIiOjIsIm1vZGUiOjAsInByb3BlcnRpZXMiOnsiY25yX2lkIjoiY29tZnktY29yZSIsInZlciI6IjAuNDguMCIsIk5vZGUgbmFtZSBmb3IgUyZSIjoiUHJpbWl0aXZlU3RyaW5nTXVsdGlsaW5lIn0sImlucHV0cyI6W10sIm91dHB1dHMiOlt7Im5hbWUiOiJTVFJJTkciLCJ0eXBlIjoiU1RSSU5HIiwic2xvdF9pbmRleCI6MCwibGlua3MiOlszLDhdfV0sInRpdGxlIjoiTHlyaWNzIiwid2lkZ2V0c192YWx1ZXMiOlsiW0ludHJvXVxuKG11c2ljIGJveClcblxuW1ZlcnNlIDFdXG7lpJzjga7jg4fjgqPjgrnjg5fjg6zjgqTjgIDjgqvjg7zjgr3jg6vjgYzouIrjgotcbuWbm+inkuOBhOODjuODvOODieOCkuOAgOaMh+OBp+OBpOOBquOBhOOBp1xu44OX44Ot44Oz44OX44OI44Gy44Go44Gk44CA5pu444GN44GL44GR44Gm44GvXG7mtojjgZfjgabjgIDjgb7jgZ/mm7jjgY/jgIDprZTms5Xjga7lkarmlodcblxuW1ByZS1DaG9ydXNdXG7jgq3jg6Xjg7zjgYzlm57jgorlh7rjgZnjgIDjg4njgq3jg4njgq3jga7pn7NcbuOCt+ODvOODieOCkuWkieOBiOOBn+OCieOAgOS9leOBjOeUn+OBvuOCjOOCi++8n1xuXG5bQ2hvcnVzXVxu44Gk44Gq44GM44Gj44Gm44CA44Gy44KJ44GR77yB44CA44OO44O844OJ44Gu5rW3XG7nt5rjgajnt5rjgYzjgIDlhYnjgavjgarjgotcbuODrOODs+ODgOODquODs+OCsOOBruWQkeOBk+OBhuWBtFxu44KP44Gf44GX44Gg44GR44Gu44CA5LiW55WM44GM55Sf44G+44KM44Gm44GPXG5cbltWZXJzZSAyXVxu44K144Oz44OX44Op44O85Zue44GX44Gm44CA44K544OG44OD44OX5pWw44GI44GmXG5DRkcg44Gh44KH44Gj44Go44CA5LiK44GS44Gm44G/44KI44GGXG5WQUUg44GP44GQ44KJ44Gb44CA44G044GL44G044GL44Gu6ImyXG7lpLHmlZfjgoLjgZzjgpPjgbbjgIDntKDmnZDjgavjgarjgovjgohcblxuW1ByZS1DaG9ydXNdXG7jgq3jg6Xjg7zjgYzlm57jgorlh7rjgZnjgIDjg4njgq3jg4njgq3jga7pn7NcbuOCt+ODvOODieOCkuWkieOBiOOBn+OCieOAgOS9leOBjOeUn+OBvuOCjOOCi++8n1xuXG5bQnJpZGdlXVxu55yf44Gj55m944Gq44Kt44Oj44Oz44OQ44K544CA44OO44Kk44K644Gu5ZCR44GT44GGXG7jgb7jgaDopovjgazntbXjgYzjgIDmiYvjgpLmjK/jgaPjgabjgotcblxuW0ZpbmFsIENob3J1c11cbuOBpOOBquOBjOOBo+OBpuOAgOOBsuOCieOBke+8geOAgOODjuODvOODieOBrua1t1xu44Gc44KT44G244Gu57ea44GM44CA5q2M44Gr44Gq44KLXG7kv53lrZjjgZfjgZ8gUE5HIOOBruS4rVxu5piO5pel44Gu44KP44Gf44GX44GM44CA56yR44Gj44Gm44KLXG5cbltPdXRyb11cbuOCieOCieOCieKApiJdLCJ3aWRnZXRzX3ZhbHVlc19uYW1lZCI6eyJ2YWx1ZSI6IltJbnRyb11cbihtdXNpYyBib3gpXG5cbltWZXJzZSAxXVxu5aSc44Gu44OH44Kj44K544OX44Os44Kk44CA44Kr44O844K944Or44GM6LiK44KLXG7lm5vop5LjgYTjg47jg7zjg4njgpLjgIDmjIfjgafjgaTjgarjgYTjgadcbuODl+ODreODs+ODl+ODiOOBsuOBqOOBpOOAgOabuOOBjeOBi+OBkeOBpuOBr1xu5raI44GX44Gm44CA44G+44Gf5pu444GP44CA6a2U5rOV44Gu5ZGq5paHXG5cbltQcmUtQ2hvcnVzXVxu44Kt44Ol44O844GM5Zue44KK5Ye644GZ44CA44OJ44Kt44OJ44Kt44Gu6Z+zXG7jgrfjg7zjg4njgpLlpInjgYjjgZ/jgonjgIDkvZXjgYznlJ/jgb7jgozjgovvvJ9cblxuW0Nob3J1c11cbuOBpOOBquOBjOOBo+OBpuOAgOOBsuOCieOBke+8geOAgOODjuODvOODieOBrua1t1xu57ea44Go57ea44GM44CA5YWJ44Gr44Gq44KLXG7jg6zjg7Pjg4Djg6rjg7PjgrDjga7lkJHjgZPjgYblgbRcbuOCj+OBn+OBl+OBoOOBkeOBruOAgOS4lueVjOOBjOeUn+OBvuOCjOOBpuOBj1xuXG5bVmVyc2UgMl1cbuOCteODs+ODl+ODqeODvOWbnuOBl+OBpuOAgOOCueODhuODg+ODl+aVsOOBiOOBplxuQ0ZHIOOBoeOCh+OBo+OBqOOAgOS4iuOBkuOBpuOBv+OCiOOBhlxuVkFFIOOBj+OBkOOCieOBm+OAgOOBtOOBi+OBtOOBi+OBruiJslxu5aSx5pWX44KC44Gc44KT44G244CA57Sg5p2Q44Gr44Gq44KL44KIXG5cbltQcmUtQ2hvcnVzXVxu44Kt44Ol44O844GM5Zue44KK5Ye644GZ44CA44OJ44Kt44OJ44Kt44Gu6Z+zXG7jgrfjg7zjg4njgpLlpInjgYjjgZ/jgonjgIDkvZXjgYznlJ/jgb7jgozjgovvvJ9cblxuW0JyaWRnZV1cbuecn+OBo+eZveOBquOCreODo+ODs+ODkOOCueOAgOODjuOCpOOCuuOBruWQkeOBk+OBhlxu44G+44Gg6KaL44Gs57W144GM44CA5omL44KS5oyv44Gj44Gm44KLXG5cbltGaW5hbCBDaG9ydXNdXG7jgaTjgarjgYzjgaPjgabjgIDjgbLjgonjgZHvvIHjgIDjg47jg7zjg4njga7mtbdcbuOBnOOCk+OBtuOBrue3muOBjOOAgOatjOOBq+OBquOCi1xu5L+d5a2Y44GX44GfIFBORyDjga7kuK1cbuaYjuaXpeOBruOCj+OBn+OBl+OBjOOAgOeskeOBo+OBpuOCi1xuXG5bT3V0cm9dXG7jgonjgonjgonigKYifX0seyJpZCI6NCwidHlwZSI6IlByaW1pdGl2ZUZsb2F0IiwicG9zIjpbLTIyMCw5NzIuNDg5NTM4Mzk5NTQxMV0sInNpemUiOlszODAsODBdLCJmbGFncyI6e30sIm9yZGVyIjozLCJtb2RlIjowLCJwcm9wZXJ0aWVzIjp7ImNucl9pZCI6ImNvbWZ5LWNvcmUiLCJ2ZXIiOiIwLjQ4LjAiLCJOb2RlIG5hbWUgZm9yIFMmUiI6IlByaW1pdGl2ZUZsb2F0In0sImlucHV0cyI6W10sIm91dHB1dHMiOlt7Im5hbWUiOiJGTE9BVCIsInR5cGUiOiJGTE9BVCIsInNsb3RfaW5kZXgiOjAsImxpbmtzIjpbNCw5XX1dLCJ0aXRsZSI6Ik1heGltdW0gZHVyYXRpb24gKHNlY29uZHMpIiwid2lkZ2V0c192YWx1ZXMiOls2MF0sIndpZGdldHNfdmFsdWVzX25hbWVkIjp7InZhbHVlIjo2MH19LHsiaWQiOjUsInR5cGUiOiJTZWVkTm9kZSIsInBvcyI6Wy0yMjAsMTEzMF0sInNpemUiOlszODAsOTBdLCJmbGFncyI6e30sIm9yZGVyIjo0LCJtb2RlIjowLCJwcm9wZXJ0aWVzIjp7ImNucl9pZCI6ImNvbWZ5LWNvcmUiLCJ2ZXIiOiIwLjQ4LjAiLCJOb2RlIG5hbWUgZm9yIFMmUiI6IlNlZWROb2RlIn0sImlucHV0cyI6W10sIm91dHB1dHMiOlt7Im5hbWUiOiJzZWVkIiwidHlwZSI6IklOVCIsInNsb3RfaW5kZXgiOjAsImxpbmtzIjpbNSwxMCwxOV19XSwid2lkZ2V0c192YWx1ZXMiOls0MiwiZml4ZWQiXSwid2lkZ2V0c192YWx1ZXNfbmFtZWQiOnsic2VlZCI6NDIsImNvbnRyb2xfYWZ0ZXJfZ2VuZXJhdGUiOiJmaXhlZCJ9fSx7ImlkIjo2LCJ0eXBlIjoiQWNlTXVzaWNGbGFzaEdlbmVyYXRlQUJDIiwicG9zIjpbMzIwLDcwXSwic2l6ZSI6WzQzMCw1NTBdLCJmbGFncyI6e30sIm9yZGVyIjo2LCJtb2RlIjowLCJzaG93QWR2YW5jZWQiOmZhbHNlLCJwcm9wZXJ0aWVzIjp7ImNucl9pZCI6ImNvbWZ5LWNvcmUiLCJ2ZXIiOiIwLjQ4LjAiLCJOb2RlIG5hbWUgZm9yIFMmUiI6IkFjZU11c2ljRmxhc2hHZW5lcmF0ZUFCQyJ9LCJpbnB1dHMiOlt7Im5hbWUiOiJjbGlwIiwidHlwZSI6IkNMSVAiLCJsaW5rIjoxfSx7Im5hbWUiOiJjYXB0aW9uIiwidHlwZSI6IlNUUklORyIsIndpZGdldCI6eyJuYW1lIjoiY2FwdGlvbiJ9LCJsaW5rIjoyfSx7Im5hbWUiOiJseXJpY3MiLCJ0eXBlIjoiU1RSSU5HIiwid2lkZ2V0Ijp7Im5hbWUiOiJseXJpY3MifSwibGluayI6M30seyJuYW1lIjoiZHVyYXRpb24iLCJ0eXBlIjoiRkxPQVQiLCJ3aWRnZXQiOnsibmFtZSI6ImR1cmF0aW9uIn0sImxpbmsiOjR9LHsibmFtZSI6InNlZWQiLCJ0eXBlIjoiSU5UIiwid2lkZ2V0Ijp7Im5hbWUiOiJzZWVkIn0sImxpbmsiOjV9XSwib3V0cHV0cyI6W3sibmFtZSI6ImFiYyIsInR5cGUiOiJTVFJJTkciLCJzbG90X2luZGV4IjowLCJsaW5rcyI6WzEyXX0seyJuYW1lIjoicGxhbiIsInR5cGUiOiJTVFJJTkciLCJzbG90X2luZGV4IjoxLCJsaW5rcyI6WzI2XX1dLCJ3aWRnZXRzX3ZhbHVlcyI6WyIiLCIiLDMxLDcsImZpeGVkIiw4MTkyLCJnZW5lcmF0ZSIsMSwzMCwwLjksMSwwLDAuNywzMCwwLjksMS4wMDUsMTAwLDJdLCJ3aWRnZXRzX3ZhbHVlc19uYW1lZCI6eyJjYXB0aW9uIjoiIiwibHlyaWNzIjoiIiwiZHVyYXRpb24iOjMxLCJzZWVkIjo3LCJjb250cm9sX2FmdGVyX2dlbmVyYXRlIjoiZml4ZWQiLCJtYXhfYWJjX3Rva2VucyI6ODE5MiwicGxhbl9tb2RlIjoiZ2VuZXJhdGUiLCJwbGFuX21vZGUucGxhbl90ZW1wZXJhdHVyZSI6MSwicGxhbl9tb2RlLnBsYW5fdG9wX2siOjMwLCJwbGFuX21vZGUucGxhbl90b3BfcCI6MC45LCJwbGFuX21vZGUucGxhbl9yZXBldGl0aW9uX3BlbmFsdHkiOjEsInBsYW5fbW9kZS5wbGFuX3BlbmFsdHlfd2luZG93IjowLCJhYmNfdGVtcGVyYXR1cmUiOjAuNywiYWJjX3RvcF9rIjozMCwiYWJjX3RvcF9wIjowLjksImFiY19yZXBldGl0aW9uX3BlbmFsdHkiOjEuMDA1LCJhYmNfcGVuYWx0eV93aW5kb3ciOjEwMCwibG9vcF9kZXB0aCI6Mn19LHsiaWQiOjcsInR5cGUiOiJUZXh0RW5jb2RlQWNlTXVzaWNGbGFzaCIsInBvcyI6WzMwNSw2OTkuOTk5OTk5OTk5OTk5OV0sInNpemUiOls0NDAsNjU0XSwiZmxhZ3MiOnt9LCJvcmRlciI6NywibW9kZSI6MCwic2hvd0FkdmFuY2VkIjpmYWxzZSwicHJvcGVydGllcyI6eyJjbnJfaWQiOiJjb21meS1jb3JlIiwidmVyIjoiMC40OC4wIiwiTm9kZSBuYW1lIGZvciBTJlIiOiJUZXh0RW5jb2RlQWNlTXVzaWNGbGFzaCJ9LCJpbnB1dHMiOlt7Im5hbWUiOiJjbGlwIiwidHlwZSI6IkNMSVAiLCJsaW5rIjo2fSx7Im5hbWUiOiJjYXB0aW9uIiwidHlwZSI6IlNUUklORyIsIndpZGdldCI6eyJuYW1lIjoiY2FwdGlvbiJ9LCJsaW5rIjo3fSx7Im5hbWUiOiJseXJpY3MiLCJ0eXBlIjoiU1RSSU5HIiwid2lkZ2V0Ijp7Im5hbWUiOiJseXJpY3MifSwibGluayI6OH0seyJuYW1lIjoiZHVyYXRpb24iLCJ0eXBlIjoiRkxPQVQiLCJ3aWRnZXQiOnsibmFtZSI6ImR1cmF0aW9uIn0sImxpbmsiOjl9LHsibmFtZSI6InNlZWQiLCJ0eXBlIjoiSU5UIiwid2lkZ2V0Ijp7Im5hbWUiOiJzZWVkIn0sImxpbmsiOjEwfSx7Im5hbWUiOiJwbGFuX21vZGUucGxhbiIsInNoYXBlIjo3LCJ0eXBlIjoiU1RSSU5HIiwid2lkZ2V0Ijp7Im5hbWUiOiJwbGFuX21vZGUucGxhbiJ9LCJsaW5rIjoyNn0seyJuYW1lIjoiYWJjIiwic2hhcGUiOjcsInR5cGUiOiJTVFJJTkciLCJ3aWRnZXQiOnsibmFtZSI6ImFiYyJ9LCJsaW5rIjoxMn1dLCJvdXRwdXRzIjpbeyJuYW1lIjoiQ09ORElUSU9OSU5HIiwidHlwZSI6IkNPTkRJVElPTklORyIsInNsb3RfaW5kZXgiOjAsImxpbmtzIjpbMTQsMTZdfSx7Im5hbWUiOiJzZWNvbmRzIiwidHlwZSI6IkZMT0FUIiwic2xvdF9pbmRleCI6MSwibGlua3MiOlsxM119XSwid2lkZ2V0c192YWx1ZXMiOlsiIiwiIiwzMSw3LCJmaXhlZCIsZmFsc2UsInVzZSBzdXBwbGllZCBwbGFuIiwiIiwiIiwxLDEwMCwwLjk1LDEuMiw1MCwwLjcsMzAsMC45LDEuMDA1LDEwMCwyXSwid2lkZ2V0c192YWx1ZXNfbmFtZWQiOnsiY2FwdGlvbiI6IiIsImx5cmljcyI6IiIsImR1cmF0aW9uIjozMSwic2VlZCI6NywiY29udHJvbF9hZnRlcl9nZW5lcmF0ZSI6ImZpeGVkIiwidXNlX2FiYyI6ZmFsc2UsInBsYW5fbW9kZSI6InVzZSBzdXBwbGllZCBwbGFuIiwicGxhbl9tb2RlLnBsYW4iOiIiLCJhYmMiOiIiLCJtdXNpY190ZW1wZXJhdHVyZSI6MSwibXVzaWNfdG9wX2siOjEwMCwibXVzaWNfdG9wX3AiOjAuOTUsIm11c2ljX3JlcGV0aXRpb25fcGVuYWx0eSI6MS4yLCJtdXNpY19wZW5hbHR5X3dpbmRvdyI6NTAsImFiY190ZW1wZXJhdHVyZSI6MC43LCJhYmNfdG9wX2siOjMwLCJhYmNfdG9wX3AiOjAuOSwiYWJjX3JlcGV0aXRpb25fcGVuYWx0eSI6MS4wMDUsImFiY19wZW5hbHR5X3dpbmRvdyI6MTAwLCJsb29wX2RlcHRoIjoyfX0seyJpZCI6OCwidHlwZSI6IkVtcHR5QWNlTXVzaWNGbGFzaExhdGVudEF1ZGlvIiwicG9zIjpbODcwLDEwMF0sInNpemUiOlszMzAsMTEwXSwiZmxhZ3MiOnt9LCJvcmRlciI6OSwibW9kZSI6MCwicHJvcGVydGllcyI6eyJjbnJfaWQiOiJjb21meS1jb3JlIiwidmVyIjoiMC40OC4wIiwiTm9kZSBuYW1lIGZvciBTJlIiOiJFbXB0eUFjZU11c2ljRmxhc2hMYXRlbnRBdWRpbyJ9LCJpbnB1dHMiOlt7Im5hbWUiOiJzZWNvbmRzIiwidHlwZSI6IkZMT0FUIiwid2lkZ2V0Ijp7Im5hbWUiOiJzZWNvbmRzIn0sImxpbmsiOjEzfV0sIm91dHB1dHMiOlt7Im5hbWUiOiJMQVRFTlQiLCJ0eXBlIjoiTEFURU5UIiwic2xvdF9pbmRleCI6MCwibGlua3MiOlsxOF19XSwid2lkZ2V0c192YWx1ZXMiOlszMSwxXSwid2lkZ2V0c192YWx1ZXNfbmFtZWQiOnsic2Vjb25kcyI6MzEsImJhdGNoX3NpemUiOjF9fSx7ImlkIjo5LCJ0eXBlIjoiQ29uZGl0aW9uaW5nWmVyb091dCIsInBvcyI6WzU1MCwxMzkwXSwic2l6ZSI6WzMwMCw5MF0sImZsYWdzIjp7ImNvbGxhcHNlZCI6dHJ1ZX0sIm9yZGVyIjo4LCJtb2RlIjowLCJwcm9wZXJ0aWVzIjp7ImNucl9pZCI6ImNvbWZ5LWNvcmUiLCJ2ZXIiOiIwLjQ4LjAiLCJOb2RlIG5hbWUgZm9yIFMmUiI6IkNvbmRpdGlvbmluZ1plcm9PdXQifSwiaW5wdXRzIjpbeyJuYW1lIjoiY29uZGl0aW9uaW5nIiwidHlwZSI6IkNPTkRJVElPTklORyIsImxpbmsiOjE0fV0sIm91dHB1dHMiOlt7Im5hbWUiOiJDT05ESVRJT05JTkciLCJ0eXBlIjoiQ09ORElUSU9OSU5HIiwic2xvdF9pbmRleCI6MCwibGlua3MiOlsxN119XX0seyJpZCI6MTAsInR5cGUiOiJLU2FtcGxlciIsInBvcyI6Wzg4MCw0MzBdLCJzaXplIjpbMzMwLDMwMF0sImZsYWdzIjp7fSwib3JkZXIiOjEwLCJtb2RlIjowLCJwcm9wZXJ0aWVzIjp7ImNucl9pZCI6ImNvbWZ5LWNvcmUiLCJ2ZXIiOiIwLjQ4LjAiLCJOb2RlIG5hbWUgZm9yIFMmUiI6IktTYW1wbGVyIn0sImlucHV0cyI6W3sibmFtZSI6Im1vZGVsIiwidHlwZSI6Ik1PREVMIiwibGluayI6MTV9LHsibmFtZSI6InNlZWQiLCJ0eXBlIjoiSU5UIiwid2lkZ2V0Ijp7Im5hbWUiOiJzZWVkIn0sImxpbmsiOjE5fSx7Im5hbWUiOiJwb3NpdGl2ZSIsInR5cGUiOiJDT05ESVRJT05JTkciLCJsaW5rIjoxNn0seyJuYW1lIjoibmVnYXRpdmUiLCJ0eXBlIjoiQ09ORElUSU9OSU5HIiwibGluayI6MTd9LHsibmFtZSI6ImxhdGVudF9pbWFnZSIsInR5cGUiOiJMQVRFTlQiLCJsaW5rIjoxOH1dLCJvdXRwdXRzIjpbeyJuYW1lIjoiTEFURU5UIiwidHlwZSI6IkxBVEVOVCIsInNsb3RfaW5kZXgiOjAsImxpbmtzIjpbMjBdfV0sIndpZGdldHNfdmFsdWVzIjpbNywiZml4ZWQiLDE1LDEsImFiMyIsInNpbXBsZSIsMV0sIndpZGdldHNfdmFsdWVzX25hbWVkIjp7InNlZWQiOjcsImNvbnRyb2xfYWZ0ZXJfZ2VuZXJhdGUiOiJmaXhlZCIsInN0ZXBzIjoxNSwiY2ZnIjoxLCJzYW1wbGVyX25hbWUiOiJhYjMiLCJzY2hlZHVsZXIiOiJzaW1wbGUiLCJkZW5vaXNlIjoxfX0seyJpZCI6MTEsInR5cGUiOiJWQUVEZWNvZGVBdWRpbyIsInBvcyI6WzEzMTAsMzcwXSwic2l6ZSI6WzMwMCw5MF0sImZsYWdzIjp7ImNvbGxhcHNlZCI6ZmFsc2V9LCJvcmRlciI6MTEsIm1vZGUiOjAsInByb3BlcnRpZXMiOnsiY25yX2lkIjoiY29tZnktY29yZSIsInZlciI6IjAuNDguMCIsIk5vZGUgbmFtZSBmb3IgUyZSIjoiVkFFRGVjb2RlQXVkaW8ifSwiaW5wdXRzIjpbeyJuYW1lIjoic2FtcGxlcyIsInR5cGUiOiJMQVRFTlQiLCJsaW5rIjoyMH0seyJuYW1lIjoidmFlIiwidHlwZSI6IlZBRSIsImxpbmsiOjIxfV0sIm91dHB1dHMiOlt7Im5hbWUiOiJBVURJTyIsInR5cGUiOiJBVURJTyIsInNsb3RfaW5kZXgiOjAsImxpbmtzIjpbMjNdfV19LHsiaWQiOjEzLCJ0eXBlIjoiU2F2ZUF1ZGlvQWR2YW5jZWQiLCJwb3MiOlsxMzEwLDUxMF0sInNpemUiOls4ODAsMTYwXSwiZmxhZ3MiOnt9LCJvcmRlciI6MTIsIm1vZGUiOjAsInByb3BlcnRpZXMiOnsiY25yX2lkIjoiY29tZnktY29yZSIsInZlciI6IjAuNDguMCIsIk5vZGUgbmFtZSBmb3IgUyZSIjoiU2F2ZUF1ZGlvQWR2YW5jZWQifSwiaW5wdXRzIjpbeyJuYW1lIjoiYXVkaW8iLCJ0eXBlIjoiQVVESU8iLCJsaW5rIjoyM31dLCJvdXRwdXRzIjpbeyJuYW1lIjoiYXVkaW8iLCJ0eXBlIjoiQVVESU8iLCJsaW5rcyI6bnVsbH1dLCJ3aWRnZXRzX3ZhbHVlcyI6WyJhdWRpby9hY2VfbXVzaWNfZmxhc2giLCJtcDMiLCJWMCJdLCJ3aWRnZXRzX3ZhbHVlc19uYW1lZCI6eyJmaWxlbmFtZV9wcmVmaXgiOiJhdWRpby9hY2VfbXVzaWNfZmxhc2giLCJmb3JtYXQiOiJtcDMiLCJmb3JtYXQucXVhbGl0eSI6IlYwIn19LHsiaWQiOjE1LCJ0eXBlIjoiTWFya2Rvd25Ob3RlIiwicG9zIjpbODMwLDg1MF0sInNpemUiOls0MTAsNTUwXSwiZmxhZ3MiOnt9LCJvcmRlciI6NSwibW9kZSI6MCwicHJvcGVydGllcyI6eyJOb2RlIG5hbWUgZm9yIFMmUiI6Ik1hcmtkb3duTm90ZSJ9LCJpbnB1dHMiOltdLCJvdXRwdXRzIjpbXSwidGl0bGUiOiJUaGUgdHdvIGJpZyBub2RlcyDigJQgd2hhdCB0aGV5IGRvLCBob3cgdG8gdXNlIHRoZW0iLCJ3aWRnZXRzX3ZhbHVlcyI6WyIjIEFDRSBNdXNpYyBGbGFzaCBHZW5lcmF0ZSBBQkMg4oCUIHdyaXRlcyB0aGUgc2NvcmVcbmNhcHRpb24gKyBseXJpY3Mg4oaSIGFuIEFCQyBzY29yZSAodHdvIHZvaWNlcyArIGNob3JkIHN5bWJvbHMpIGFuZCBhIFlBTUwgcGxhbiAoYnBtIC8ga2V5IC8gbWV0cmUgLyBsYW5ndWFnZSkuICoqTm8gYXVkaW8uKipcblxuSXRzIGBhYmNgIGFuZCBgcGxhbmAgb3V0cHV0cyBhcmUgYWxyZWFkeSB3aXJlZCBpbnRvIEdlbmVyYXRlIE11c2ljLCBzbyBzY29yZSBhbmQgcGxhbiBzdGF5IGluIHN5bmMuIGBzZWVkYCBjaGFuZ2VzIHRoZSB0dW5lOyBgcGxhbl9tb2RlID0gdXNlIHN1cHBsaWVkIHBsYW5gIGlzIHRoZSBvbmx5IHdheSB0byBwaW4gYW4gZXhhY3QgYnBtIG9yIGBsYW5ndWFnZTogamFgLiBUbyBza2lwIHRoaXMgbm9kZTogc2VsZWN0IGl0LCAqKkN0cmwrQioqLlxuXG4jIEFDRSBNdXNpYyBGbGFzaCBHZW5lcmF0ZSBNdXNpYyDigJQgdHVybnMgdGV4dCBpbnRvIGF1ZGlvXG5jYXB0aW9uICsgbHlyaWNzICsgdGhlIHdpcmVkIHNjb3JlIOKGkiBhdWRpbyBjb2RlczogYENPTkRJVElPTklOR2AgZm9yIEtTYW1wbGVyIGFuZCBgc2Vjb25kc2AgZm9yIHRoZSBlbXB0eSBsYXRlbnQuICoqYHNlY29uZHNgIGlzIHRoZSByZWFsIGxlbmd0aCoqOyB5b3VyIGR1cmF0aW9uIG9ubHkgY2FwcyBpdC5cblxuSG93IHRvIHJ1biBpdDogc2NvcmUgd2lyZWQgKGRlZmF1bHQsIGJlc3Qgc3RydWN0dXJlKSDCtyAqKkN0cmwrQioqIG9uIHRoZSBBQkMgbm9kZSArIGB1c2VfYWJjID0gdHJ1ZWAgKHdyaXRlcyBpdHMgb3duIHNjb3JlKSDCtyAqKkN0cmwrQioqICsgYHVzZV9hYmMgPSBmYWxzZWAgKG5vIHNjb3JlLCBmYXN0ZXN0KS4gRW1wdHkgbHlyaWNzID0gaW5zdHJ1bWVudGFsLlxuXG5LZWVwIGBwbGFuX21vZGUgPSB1c2Ugc3VwcGxpZWQgcGxhbmAgd2hpbGUgdGhlIHBsYW4gd2lyZSBpcyBjb25uZWN0ZWQ7IGBnZW5lcmF0ZWAgd291bGQgaW52ZW50IGEgcGxhbiBhbmQgaWdub3JlIHRoYXQgd2lyZS4iXSwid2lkZ2V0c192YWx1ZXNfbmFtZWQiOnsidGV4dCI6IiMgQUNFIE11c2ljIEZsYXNoIEdlbmVyYXRlIEFCQyDigJQgd3JpdGVzIHRoZSBzY29yZVxuY2FwdGlvbiArIGx5cmljcyDihpIgYW4gQUJDIHNjb3JlICh0d28gdm9pY2VzICsgY2hvcmQgc3ltYm9scykgYW5kIGEgWUFNTCBwbGFuIChicG0gLyBrZXkgLyBtZXRyZSAvIGxhbmd1YWdlKS4gKipObyBhdWRpby4qKlxuXG5JdHMgYGFiY2AgYW5kIGBwbGFuYCBvdXRwdXRzIGFyZSBhbHJlYWR5IHdpcmVkIGludG8gR2VuZXJhdGUgTXVzaWMsIHNvIHNjb3JlIGFuZCBwbGFuIHN0YXkgaW4gc3luYy4gYHNlZWRgIGNoYW5nZXMgdGhlIHR1bmU7IGBwbGFuX21vZGUgPSB1c2Ugc3VwcGxpZWQgcGxhbmAgaXMgdGhlIG9ubHkgd2F5IHRvIHBpbiBhbiBleGFjdCBicG0gb3IgYGxhbmd1YWdlOiBqYWAuIFRvIHNraXAgdGhpcyBub2RlOiBzZWxlY3QgaXQsICoqQ3RybCtCKiouXG5cbiMgQUNFIE11c2ljIEZsYXNoIEdlbmVyYXRlIE11c2ljIOKAlCB0dXJucyB0ZXh0IGludG8gYXVkaW9cbmNhcHRpb24gKyBseXJpY3MgKyB0aGUgd2lyZWQgc2NvcmUg4oaSIGF1ZGlvIGNvZGVzOiBgQ09ORElUSU9OSU5HYCBmb3IgS1NhbXBsZXIgYW5kIGBzZWNvbmRzYCBmb3IgdGhlIGVtcHR5IGxhdGVudC4gKipgc2Vjb25kc2AgaXMgdGhlIHJlYWwgbGVuZ3RoKio7IHlvdXIgZHVyYXRpb24gb25seSBjYXBzIGl0LlxuXG5Ib3cgdG8gcnVuIGl0OiBzY29yZSB3aXJlZCAoZGVmYXVsdCwgYmVzdCBzdHJ1Y3R1cmUpIMK3ICoqQ3RybCtCKiogb24gdGhlIEFCQyBub2RlICsgYHVzZV9hYmMgPSB0cnVlYCAod3JpdGVzIGl0cyBvd24gc2NvcmUpIMK3ICoqQ3RybCtCKiogKyBgdXNlX2FiYyA9IGZhbHNlYCAobm8gc2NvcmUsIGZhc3Rlc3QpLiBFbXB0eSBseXJpY3MgPSBpbnN0cnVtZW50YWwuXG5cbktlZXAgYHBsYW5fbW9kZSA9IHVzZSBzdXBwbGllZCBwbGFuYCB3aGlsZSB0aGUgcGxhbiB3aXJlIGlzIGNvbm5lY3RlZDsgYGdlbmVyYXRlYCB3b3VsZCBpbnZlbnQgYSBwbGFuIGFuZCBpZ25vcmUgdGhhdCB3aXJlLiJ9LCJjb2xvciI6IiMyNjJiMzEiLCJiZ2NvbG9yIjoiIzE0MTYxOSJ9XSwibGlua3MiOltbMTMsNywxLDgsMCwiRkxPQVQiXSxbMTQsNywwLDksMCwiQ09ORElUSU9OSU5HIl0sWzE1LDEsMCwxMCwwLCJNT0RFTCJdLFsyMCwxMCwwLDExLDAsIkxBVEVOVCJdLFsyMSwxLDIsMTEsMSwiVkFFIl0sWzE5LDUsMCwxMCwxLCJJTlQiXSxbMTYsNywwLDEwLDIsIkNPTkRJVElPTklORyJdLFsxNyw5LDAsMTAsMywiQ09ORElUSU9OSU5HIl0sWzE4LDgsMCwxMCw0LCJMQVRFTlQiXSxbMSwxLDEsNiwwLCJDTElQIl0sWzIsMiwwLDYsMSwiU1RSSU5HIl0sWzMsMywwLDYsMiwiU1RSSU5HIl0sWzQsNCwwLDYsMywiRkxPQVQiXSxbNSw1LDAsNiw0LCJJTlQiXSxbMjMsMTEsMCwxMywwLCJBVURJTyJdLFs2LDEsMSw3LDAsIkNMSVAiXSxbNywyLDAsNywxLCJTVFJJTkciXSxbOCwzLDAsNywyLCJTVFJJTkciXSxbOSw0LDAsNywzLCJGTE9BVCJdLFsxMCw1LDAsNyw0LCJJTlQiXSxbMTIsNiwwLDcsNiwiU1RSSU5HIl0sWzI2LDYsMSw3LDUsIlNUUklORyJdXSwiZ3JvdXBzIjpbeyJpZCI6MSwidGl0bGUiOiIxIMK3IE1vZGVsIiwiYm91bmRpbmciOlstMjgwLC0zMCw1MTAsMjMwXSwiY29sb3IiOiIjNDQ0IiwiZmxhZ3MiOnt9fSx7ImlkIjoyLCJ0aXRsZSI6IjIgwrcgVXNlciBJbnB1dHMiLCJib3VuZGluZyI6Wy0yODAsMjQwLDUxMCwxMTYwXSwiY29sb3IiOiIjM2Y3ODllIiwiZmxhZ3MiOnt9fSx7ImlkIjozLCJ0aXRsZSI6IjMgwrcgTXVzaWMgdG9rZW5zICsgcGxhbiIsImJvdW5kaW5nIjpbMjYwLC0zMCw1MzAsMTQzMF0sImNvbG9yIjoiIzQ0NCIsImZsYWdzIjp7fX0seyJpZCI6NCwidGl0bGUiOiI0IMK3IGVtcHR5IGxhdGVudCIsImJvdW5kaW5nIjpbODMwLC0zMCw0MTAsMjkwXSwiY29sb3IiOiIjNDQ0IiwiZmxhZ3MiOnt9fSx7ImlkIjo1LCJ0aXRsZSI6IjUgwrcgU2FtcGxpbmcg4oCUIEtTYW1wbGVyIiwiYm91bmRpbmciOls4MzAsMjkwLDQxMCw1MDBdLCJjb2xvciI6IiM0NDQiLCJmbGFncyI6e319LHsiaWQiOjYsInRpdGxlIjoiNiDCtyBBdWRpbyBvdXRwdXQiLCJib3VuZGluZyI6WzEyNzAsMjkwLDk1MCw1MDBdLCJjb2xvciI6IiMzZjc4OWUiLCJmbGFncyI6e319XSwiY29uZmlnIjp7fSwiZXh0cmEiOnsiZHMiOnsic2NhbGUiOjAuOTY2MzQ5NDI1NDU1MTIsIm9mZnNldCI6WzczMC40MTgyMDI5OTI3Mzc3LDExMy40MDg1MjI1NzIyODc1XX0sImZyb250ZW5kVmVyc2lvbiI6IjEuNjEuMTciLCJWSFNfbGF0ZW50cHJldmlldyI6ZmFsc2UsIlZIU19sYXRlbnRwcmV2aWV3cmF0ZSI6MCwiVkhTX01ldGFkYXRhSW1hZ2UiOnRydWUsIlZIU19LZWVwSW50ZXJtZWRpYXRlIjp0cnVlfSwidmVyc2lvbiI6MC40LCJzZWVkX3dpZGdldHMiOnsiNSI6MCwiNiI6MywiNyI6MywiMTAiOjB9LCJ3aWRnZXRfaWR4X21hcCI6eyI1Ijp7InNlZWQiOjB9LCIxMCI6eyJzYW1wbGVyX25hbWUiOjQsInNjaGVkdWxlciI6NX19fQ==" title="导出 UI 工作流 JSON（13 个节点），拖回 ComfyUI 画布即可展开">工作流导出</a></h2><div class="panel"><table class="kv"><tr><th class="k">画布节点数（UI 图）</th><td>13</td></tr><tr><th class="k">实际执行节点数（API 图）</th><td>12</td></tr><tr><th class="k">节点状态分布（UI 图 mode）</th><td>active 13 · muted 0 · bypassed 0</td></tr><tr><th class="k">被 bypass 的节点</th><td>无</td></tr><tr><th class="k">被 mute 的节点</th><td>无</td></tr></table><details class="fold"><summary>节点详情 <span class="dim">12 个节点 · 1 个插件</span></summary><table class="nb"><tr class="hd"><th>节点名</th><th>插件名</th><th class="v">插件版本</th></tr><tr><td data-l="节点名"><code>AceMusicFlashGenerateABC</code></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>CheckpointLoaderSimple</code> <span class="dim">Checkpoint加载器（简易）</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>ConditioningZeroOut</code> <span class="dim">条件零化</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>EmptyAceMusicFlashLatentAudio</code></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>KSampler</code> <span class="dim">K采样器</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>PrimitiveFloat</code> <span class="dim">Maximum duration (seconds)</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>PrimitiveStringMultiline</code> <span class="dim">Caption</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>PrimitiveStringMultiline</code> <span class="dim">Lyrics</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>SaveAudioAdvanced</code> <span class="dim">保存音频（高级）</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>SeedNode</code> <span class="dim">种子</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>TextEncodeAceMusicFlash</code> <span class="dim">ACE Music Flash Generate Music</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr><tr><td data-l="节点名"><code>VAEDecodeAudio</code> <span class="dim">VAE解码（音频）</span></td><td data-l="插件名"><code>comfy-core</code></td><td data-l="插件版本"><code>0.48.0</code></td></tr></table></details></div>
+<h2>运行环境</h2><div class="panel"><table class="kv"><tr><th class="k">系统</th><td>Windows-11-10.0.22000-SP0 · AMD64 · build 10.0.22000</td></tr><tr><th class="k">物理内存</th><td>63.9 GB <span class="dim">(64G)</span></td></tr><tr><th class="k">GPU</th><td>Intel(R) Arc(TM) B580 Graphics <span class="dim">(0xE20B, 11946.2 MB, driver 1.17.39894+6)</span></td></tr><tr><th class="k">平台</th><td>Intel(R) oneAPI Unified Runtime over Level-Zero V2</td></tr><tr><th class="k">计算单元</th><td>160</td></tr><tr><th class="k">Python</th><td>3.13.11</td></tr><tr><th class="k">torch</th><td>2.15.0+xpu <span class="dim">(xpu available: True, devices: 1)</span></td></tr><tr><th class="k">ComfyUI</th><td>0.48.0 <span class="dim">preview=Latent2RGB</span></td></tr><tr><th class="k">插件数</th><td>73</td></tr><tr class="grp"><th colspan="2">加速栈</th></tr><tr><th>加速方案</th><td><b>omnixpu加速</b> <span class="dim">（工作流执行日志中 omni_xpu_kernel 0.2.0b4+torch215.bmg 生效，且出现 [OmniXPU] 插件标记）</span></td></tr><tr><th>OmniXPU 内核</th><td><code>omni_xpu_kernel 0.2.0b4+torch215.bmg</code> <span class="dim">已生效：sdp, norm, rotary, linear_fp8, int8, layout</span></td></tr><tr><th>OmniXPU 插件</th><td><code>ComfyUI-OmniXPU</code> <span class="dim">17 个 adapter applied、5 个 skipped</span></td></tr><tr><th>aimdo</th><td><code>comfy-aimdo 0.6.2</code> <span class="muted">未启用</span> <span class="dim">（disabled by env）</span></td></tr><tr><th>kitchen XPU</th><td><code>comfy-kitchen 0.2.44</code> <span class="muted">xpu 后端可用</span> <span class="dim">（adaln, apply_rope, apply_rope1, apply_rope1_… 共 51 项）</span></td></tr></table><div class="dim" style="margin-top:8px">加速方案 = 内核生效行 + 插件 <code>[OmniXPU]</code> 标记，两处都在工作流执行日志里才判「omnixpu加速」；aimdo / kitchen 是可选栈，不影响方案判定，也不进文件名。</div><details class="fold"><summary>运行时环境变量 <span class="dim">20 项</span></summary><table><tr><th style="width:230px">变量名</th><th>值</th></tr><tr><td><code>OCL_ICD_FILENAMES</code></td><td class="mono">;F:\Intel-oneAPI\compiler\latest\bin\intelocl64.dll</td></tr><tr><td><code>OMNIXPU_DEBUG</code></td><td class="mono">0</td></tr><tr><td><code>OMNIXPU_ENABLE</code></td><td class="mono">1</td></tr><tr><td><code>OMNIXPU_QWEN_IMAGE21_QKV</code></td><td class="mono">1</td></tr><tr><td><code>ONEAPI_CLANG_VERSION</code></td><td class="mono">23</td></tr><tr><td><code>ONEAPI_DEVICE_SELECTOR</code></td><td class="mono">level_zero:0</td></tr><tr><td><code>ONEAPI_PATH</code></td><td class="mono">F:\Intel-oneAPI</td></tr><tr><td><code>ONEAPI_ROOT</code></td><td class="mono">F:\Intel-oneAPI</td></tr><tr><td><code>SYCL_CACHE_DIR</code></td><td class="mono">D:\sycl_cache</td></tr><tr><td><code>SYCL_CACHE_MAX_SIZE</code></td><td class="mono">8192</td></tr><tr><td><code>SYCL_CACHE_PERSISTENT</code></td><td class="mono">1</td></tr><tr><td><code>SYCL_CACHE_THRESHOLD</code></td><td class="mono">30</td></tr><tr><td><code>SYCL_DEVICE_FILTER</code></td><td class="mono">level_zero</td></tr><tr><td><code>SYCL_PI_LEVEL_ZERO_DEVICE_SCOPE_EVENTS</code></td><td class="mono">0</td></tr><tr><td><code>SYCL_PI_LEVEL_ZERO_TRACK_INDIRECT_ACCESS_MEMORY</code></td><td class="mono">1</td></tr><tr><td><code>SYCL_PI_LEVEL_ZERO_USE_IMMEDIATE_COMMANDLISTS</code></td><td class="mono">1</td></tr><tr><td><code>UR_L0_ENABLE_RELAXED_ALLOCATION_LIMITS</code></td><td class="mono">1</td></tr><tr><td><code>UR_L0_USE_IMMEDIATE_COMMANDLISTS</code></td><td class="mono">1</td></tr><tr><td><code>ZE_DEVICE_SLEEP</code></td><td class="mono">0</td></tr><tr><td><code>ZE_ENABLE_PCI_ID_DEVICE_ORDER</code></td><td class="mono">1</td></tr></table></details></div>
+<h2>时间轴</h2><div class="panel"><table><tr><th>时刻</th><th class="numl">相对起点 s</th><th class="numl">增量 s</th><th>事件</th></tr><tr><td class="mono">01:04:42.822</td><td class="numl">0.03</td><td class="numl">0.03</td><td class="dim">下发存储策略 · ace_music_v1_flash_int8_convrot.safetensors</td></tr><tr><td class="mono">01:04:42.849</td><td class="numl">0.05</td><td class="numl">0.02</td><td class="dim">下发存储策略 · ace_music_v1_flash_int8_convrot.safetensors</td></tr><tr><td class="mono">01:04:44.348</td><td class="numl">1.55</td><td class="numl">1.50</td><td class="dim">下发存储策略 · ace_music_v1_flash_int8_convrot.safetensors</td></tr><tr><td class="mono">01:04:44.505</td><td class="numl">1.71</td><td class="numl">0.16</td><td class="">请求加载 AceMusicFlashTextEncoder</td></tr><tr><td class="mono">01:04:44.647</td><td class="numl">1.85</td><td class="numl">0.14</td><td class="dim">ace_music_v1_flash_int8_convrot.safetensors 就绪（4439 MB）</td></tr><tr><td class="mono">01:04:44.785</td><td class="numl">1.99</td><td class="numl">0.14</td><td class="dim">下发存储策略 · Temp</td></tr><tr><td class="mono">01:04:44.785</td><td class="numl">1.99</td><td class="numl">0.00</td><td class="">请求加载 KVCacheModel</td></tr><tr><td class="mono">01:04:44.802</td><td class="numl">2.01</td><td class="numl">0.02</td><td class="dim">KVCacheModel 就绪（59 MB）</td></tr><tr><td class="mono">01:05:19.774</td><td class="numl">36.98</td><td class="numl">34.97</td><td class="">请求加载 KVCacheModel</td></tr><tr><td class="mono">01:05:19.787</td><td class="numl">36.99</td><td class="numl">0.01</td><td class="dim">KVCacheModel 就绪（61 MB）</td></tr><tr><td class="mono">01:05:23.500</td><td class="numl">40.70</td><td class="numl">3.71</td><td class="">请求加载 KVCacheModel</td></tr><tr><td class="mono">01:05:23.513</td><td class="numl">40.72</td><td class="numl">0.02</td><td class="dim">KVCacheModel 就绪（174 MB）</td></tr><tr><td class="mono">01:06:56.100</td><td class="numl">133.30</td><td class="numl">92.58</td><td class="dim">ace_music_v1_flash_int8_convrot.safetensors 就绪（4439 MB）</td></tr><tr><td class="mono">01:06:56.117</td><td class="numl">133.32</td><td class="numl">0.02</td><td class="">请求加载 KVCacheModel</td></tr><tr><td class="mono">01:06:56.131</td><td class="numl">133.34</td><td class="numl">0.02</td><td class="dim">KVCacheModel 就绪（84 MB）</td></tr><tr><td class="mono">01:09:31.318</td><td class="numl">288.52</td><td class="numl">155.18</td><td class="">请求加载 AceMusicFlash</td></tr><tr><td class="mono">01:09:31.431</td><td class="numl">288.63</td><td class="numl">0.11</td><td class="dim">ace_music_v1_flash_int8_convrot.safetensors 就绪（1421 MB）</td></tr><tr><td class="mono">01:09:55.371</td><td class="numl">312.57</td><td class="numl">23.94</td><td class="">请求加载 AceMusicFlashDecoder</td></tr><tr><td class="mono">01:09:55.380</td><td class="numl">312.58</td><td class="numl">0.01</td><td class="dim">ace_music_v1_flash_int8_convrot.safetensors 就绪（345 MB）</td></tr><tr><td class="mono">01:10:17.933</td><td class="numl">335.14</td><td class="numl">22.56</td><td class="dim">执行完成</td></tr></table></div>
+<h2>原始日志<span class="hint">内嵌，不依赖 user/comfyui.log</span></h2><div class="panel"><div class="dim" style="margin-bottom:8px">来源 <code>user/comfyui.log</code> · 50 行 · 日志自报耗时 335.21 s</div><details open><summary>原始日志全文</summary><pre class="log"><span class="ln ">[2026-12-15 01:04:42.796] Found quantization metadata version 1</span><span class="ln ">[2026-12-15 01:04:42.796] Detected mixed precision quantization</span><span class="ln ">[2026-12-15 01:04:42.797] Using mixed precision operations</span><span class="ln ">[2026-12-15 01:04:42.797] Native ops: asym_w4a8_int8, int8_tensorwise, convrot_w4a4 , emulated ops: mxfp8, w5a8_int8, float8_e5m2, w3a8_int8, w6a8_int8, float8_e4m3fn, nvfp4</span><span class="ln ">[2026-12-15 01:04:42.818] model weight dtype torch.bfloat16, manual cast: torch.bfloat16</span><span class="ln ">[2026-12-15 01:04:42.820] model_type FLOW</span><span class="ln ">[2026-12-15 01:04:42.822] Model storage policy: fast_disk=False paths=[&#x27;F:\\ComfyUI-aki-v3\\ComfyUI\\models\\checkpoints\\ace_music_v1_flash_int8_convrot.safetensors&#x27;]</span><span class="ln ">[2026-12-15 01:04:42.849] Model storage policy: fast_disk=False paths=[&#x27;F:\\ComfyUI-aki-v3\\ComfyUI\\models\\checkpoints\\ace_music_v1_flash_int8_convrot.safetensors&#x27;]</span><span class="ln ">[2026-12-15 01:04:43.045] VAE load device: xpu:0, offload device: cpu, dtype: torch.float16</span><span class="ln ">[2026-12-15 01:04:44.348] Model storage policy: fast_disk=False paths=[&#x27;F:\\ComfyUI-aki-v3\\ComfyUI\\models\\checkpoints\\ace_music_v1_flash_int8_convrot.safetensors&#x27;]</span><span class="ln ">[2026-12-15 01:04:44.425] CLIP/text encoder model load device: xpu:0, offload device: cpu, current: cpu, dtype: torch.float16</span><span class="ln hl">[2026-12-15 01:04:44.505] Requested to load AceMusicFlashTextEncoder</span><span class="ln ">[2026-12-15 01:04:44.647] Model AceMusicFlashTextEncoder prepared for dynamic VRAM loading. 4439MB Staged. 0 patches attached. Force pre-loaded 237 weights: 423 KB.</span><span class="ln ">[2026-12-15 01:04:44.785] Model storage policy: fast_disk=False paths=[&#x27;C:\\Users\\Allan\\AppData\\Local\\Temp&#x27;]</span><span class="ln hl">[2026-12-15 01:04:44.785] Requested to load KVCacheModel</span><span class="ln ">[2026-12-15 01:04:44.802] Model KVCacheModel prepared for dynamic VRAM loading. 59MB Staged. 0 patches attached.</span><span class="ln ">[2026-12-15 01:04:48.883] [OmniXPU] norm first use: rms_norm_fn shape=torch.Size([1, 591, 2048])</span><span class="ln ">[2026-12-15 01:05:19.734] ACE Music Flash plan: 100%|███████████████████████████████████████████████████████| 178/178 [00:33&lt;00:00,  5.39token/s]</span><span class="ln hl">[2026-12-15 01:05:19.774] Requested to load KVCacheModel</span><span class="ln ">[2026-12-15 01:05:19.787] Model KVCacheModel prepared for dynamic VRAM loading. 61MB Staged. 0 patches attached.</span><span class="ln ">[2026-12-15 01:05:23.473] ACE Music Flash plan: 100%|█████████████████████████████████████████████████████████| 14/14 [00:03&lt;00:00,  3.80token/s]</span><span class="ln hl">[2026-12-15 01:05:23.500] Requested to load KVCacheModel</span><span class="ln ">[2026-12-15 01:05:23.513] Model KVCacheModel prepared for dynamic VRAM loading. 174MB Staged. 0 patches attached.</span><span class="ln ">[2026-12-15 01:06:55.930] ACE Music Flash ABC score: 100%|██████████████████████████████████████████████████| 931/931 [01:32&lt;00:00, 10.07token/s]</span><span class="ln ">[2026-12-15 01:06:56.100] Model AceMusicFlashTextEncoder prepared for dynamic VRAM loading. 4439MB Staged. 0 patches attached. Force pre-loaded 237 weights: 423 KB.</span><span class="ln hl">[2026-12-15 01:06:56.117] Requested to load KVCacheModel</span><span class="ln ">[2026-12-15 01:06:56.131] Model KVCacheModel prepared for dynamic VRAM loading. 84MB Staged. 0 patches attached.</span><span class="ln ">[2026-12-15 01:09:21.512] ACE Music Flash music tokens: 100%|█████████████████████████████████████████████| 1477/1477 [02:25&lt;00:00, 10.16token/s]</span><span class="ln ">[2026-12-15 01:09:31.317] [OmniXPU] AIMDO inference budget: devices=0 minimum=59.0MiB</span><span class="ln hl">[2026-12-15 01:09:31.318] Requested to load AceMusicFlash</span><span class="ln ">[2026-12-15 01:09:31.431] Model AceMusicFlash prepared for dynamic VRAM loading. 1421MB Staged. 0 patches attached. Force pre-loaded 81 weights: 5222 KB.</span><span class="ln ">[2026-12-15 01:09:33.244] [OmniXPU] attention fallback: dim_head=256,enable_gqa (seq=1947)</span><span class="ln ">[2026-12-15 01:09:36.523] [OmniXPU] attention fallback: dim_head=256,enable_gqa (seq=1947)</span><span class="ln ">[2026-12-15 01:09:37.481] [OmniXPU] attention fallback: dim_head=256,enable_gqa (seq=1947)</span><span class="ln ">[2026-12-15 01:09:38.448] [OmniXPU] attention fallback: dim_head=256,enable_gqa (seq=1947)</span><span class="ln ">[2026-12-15 01:09:39.231] [OmniXPU] attention fallback: cute_unsupported=dim128,q1476,kv16 (seq=1476)</span><span class="ln ">[2026-12-15 01:09:55.349] AB3 sampling: 100%|██████████████████████████████████████████████████████████████████| 15/15 [00:12&lt;00:00,  1.26step/s]AB3 sampling: 100%|██████████████████████████████████████████████████████████████████| 15/15 [00:12&lt;00:00,  1.24step/s]</span><span class="ln ">[2026-12-15 01:09:55.370] [OmniXPU] AIMDO inference budget: devices=0 minimum=1024.0MiB</span><span class="ln hl">[2026-12-15 01:09:55.371] Requested to load AceMusicFlashDecoder</span><span class="ln ">[2026-12-15 01:09:55.380] Model AceMusicFlashDecoder prepared for dynamic VRAM loading. 345MB Staged. 0 patches attached.</span><span class="ln ">[2026-12-15 01:10:07.879] ACE Music Flash VAE decode: 100%|███████████████████████████████████████████████████| 16/16 [00:12&lt;00:00,  3.36chunk/s]ACE Music Flash VAE decode: 100%|███████████████████████████████████████████████████| 16/16 [00:12&lt;00:00,  1.28chunk/s]</span><span class="ln hl2">[2026-12-15 01:10:17.933] Prompt executed in 335.21 seconds</span></pre></details></div>
+<footer><span>schema comfy-full-log/1</span><span>id <code>fulllog-ba5a8f04-7542-4347-8d9f-fdd7693e1bab-ace_music_flash_00001.mp3</code></span><span>run_id <code>ba5a8f04-7542-4347-8d9f-fdd7693e1bab</code></span><span>生成于 2026-12-15 01:13:31</span><span>env_hash <code>af57ef4055d2b96a</code></span><span>config_hash <code>652247917d981c72</code></span><span>点此返回同目录 JSON：<code>202612150104_ACE Music v1 Flash.full_log.json</code></span></footer></main></body></html>
