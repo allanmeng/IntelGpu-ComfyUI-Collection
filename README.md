@@ -41,7 +41,7 @@ Tag: Orig，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
 
 ---
 
-## llama-cpp-python-sycl-windows
+## llama-cpp-python-sycl-win
 
 为 Intel Arc（Alchemist / Battlemage）预编译的 **llama-cpp-python SYCL** wheel 集合，Windows 免编译直接安装。
 2026.11.13之后，改用oneAPI2026.2编译，所以请安装对应的toolkit
@@ -160,7 +160,7 @@ Tag: Orig，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
 
 ---
 
-## XeSS-Video-Enhancement-Suite
+## XeSS-Video-Enhancement
 
 基于 Intel XeSS 的 Windows 视频增强工具箱，提供 视频超分、双倍帧生成、中文 ComfyUI 节点及独立便携版。支持 AI 深度、光流、多帧融合和流式处理，并内置磁盘空间保护与自动安装脚本。
 
