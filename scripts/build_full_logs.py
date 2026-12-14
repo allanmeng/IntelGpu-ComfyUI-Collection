@@ -1292,7 +1292,9 @@ CSS = """
   }
   .chip-active { background: var(--intel-blue); color: #fff; border-color: var(--intel-blue); }
   .sort-banner {
-    margin: 28px 0 8px; background: linear-gradient(90deg, #e8f1fb, #f0f7fd);
+    /* 上边距 0：导航（header padding-bottom:24）→ 首块统一 24px，
+       与 index/links/cloud/opt/group/logs 一致（Allan 2026-12-14 定） */
+    margin: 0 0 8px; background: linear-gradient(90deg, #e8f1fb, #f0f7fd);
     border: 1px solid #c8e0f5; border-radius: 10px; padding: 10px 16px;
     font-size: 13px; color: var(--intel-blue-dark); text-align: center; line-height: 1.8;
   }
