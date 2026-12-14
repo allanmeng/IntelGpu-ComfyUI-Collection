@@ -28,6 +28,7 @@
     {"family": "MOSS-Image", "match": ["moss image"]},
     {"family": "Krea2", "match": ["krea2"]},
     {"family": "FLUX2-Klein", "match": ["flux2 klein"]},
+    {"family": "ACE-Music", "match": ["ace music"]},
     {"family": "SDXL", "match": ["illustrious", "sdxl"]}
   ],
   "exact": {
