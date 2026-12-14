@@ -700,7 +700,7 @@ __CARDS__
   <footer>
     由 <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection" target="_blank">IntelGpu-ComfyUI-Collection</a> 自动生成 ·
     <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection/blob/main/README.md" target="_blank">README 源文件</a> ·
-    最新生成时间：__GEN_TIME__
+    最新生成时间：__GEN_TIME__ · __UPD_OK__
   </footer>
 
 </div>
@@ -826,12 +826,22 @@ def build_index(readme_path, token):
     for it in items:
         it["updated"] = fmt_cn(fetch_repo_updated(it["repo"], it["path"], token))
     items.sort(key=lambda x: x["updated"], reverse=True)
+    # 取时间成功数：失败的卡面显示「—」并沉到末尾，页脚给一个总数（Allan 2026-12-14 定）。
+    # 曾经单次 API 抖动导致 1/28 静默显示「—」且排最后，页面上看不出是故障还是真无 commit，
+    # 所以既在页脚亮出分母，也在 stderr 点名——否则只能靠肉眼翻 28 张卡。
+    ok = [it["name"] for it in items if it["updated"]]
+    bad = [it["name"] for it in items if not it["updated"]]
+    if bad:
+        print("[warn] 更新时间获取失败 %d/%d：%s（这些卡片显示「—」并排在最后）"
+              % (len(bad), len(items), "、".join(bad)), file=sys.stderr)
+    upd_ok = "%d/%d 项目更新成功" % (len(ok), len(items))
     cards = "\n\n".join(_index_card(it) for it in items)
     gen_time = datetime.now(TZ_CN).strftime("%Y/%m/%d %H:%M:%S")
     return (INDEX_HTML
             .replace("__NAV__", nav_html("index.html"))
             .replace("__FILTER__", _index_filter_html(items))
             .replace("__CARDS__", cards)
+            .replace("__UPD_OK__", upd_ok)
             .replace("__GEN_TIME__", gen_time))
 
 
