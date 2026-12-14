@@ -3,7 +3,7 @@
 
 本仓库收集作者**亲自验证过、日常正在使用**的 Intel GPU ComfyUI 组件与插件。
 
-项目来自官方 和 社群《Intel GPU & ComfyUI 折腾群》的群友作品，QQ群号：220819365 
+项目来自官方 和 Q群《Intel GPU & ComfyUI 折腾群》的群友作品，QQ群号：220819365 
 
 <img width="240" height="240" alt="group_logo" src="https://github.com/user-attachments/assets/40a6707f-a438-4139-8efa-c7248d0ccb9d" />
 
@@ -22,7 +22,7 @@
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: 原始,社群,多架构适配,ComfyUI组件,综合方案
+Tag: Orig，Q群，IntelXPU通用，Windows，整合方案，ComfyUI
 
 ---
 
@@ -37,7 +37,7 @@ ComfyUI-XPUSYS-Monitor 是一款以 Intel Arc 为核心的 ComfyUI 硬件监控�
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: 原始,社群,多架构适配,ComfyUI插件
+Tag: Orig，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
 
 ---
 
@@ -53,7 +53,7 @@ Tag: 原始,社群,多架构适配,ComfyUI插件
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: fork,社群,多架构适配,ComfyUI组件,LLM推理
+Tag: Fork，Q群，IntelXPU通用，Windows，LLM推理，底层组件
 
 ---
 
@@ -65,7 +65,7 @@ MFV是一个无偏、交叉验证的模型量化格式逆向分析工具。 它�
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: 原始,社群,多架构适配,独立程序
+Tag: Orig，Q群，Windows+Linux，独立程序
 
 ---
 
@@ -80,7 +80,7 @@ Tag: 原始,社群,多架构适配,独立程序
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: 原始,社群,多架构适配,ComfyUI插件,LLM推理
+Tag: Orig，Q群，IntelXPU通用，Windows，ComfyUI插件
 
 ---
 
@@ -95,7 +95,7 @@ Tag: 原始,社群,多架构适配,ComfyUI插件,LLM推理
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: fork,社群,多架构适配,ComfyUI插件,LLM推理
+Tag: Fork，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
 
 ---
 
@@ -111,7 +111,7 @@ Aila 0.4 版本以后，引入了 A770(dg2）专用的 Aurex 算子库，支持 
 
 作者：[@Blackwood416](https://github.com/Blackwood416)
 
-Tag: 原始,社群,dg2,LLM推理,独立程序
+Tag: Orig，Q群，DG2/Xe-HPG，Windows，LLM推理，独立程序
 
 ---
 
@@ -127,7 +127,7 @@ Intel llm-scaler-omni 官方套件的独立 fork，为 **Arc A770 / DG2** 补齐
 
 作者：[@Blackwood416](https://github.com/Blackwood416)
 
-Tag: fork,社群,dg2,ComfyUI插件
+Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，ComfyUI插件，OmniXPU
 
 ---
 
@@ -136,16 +136,12 @@ Tag: fork,社群,dg2,ComfyUI插件
 Intel llm-scaler 中 omni_xpu_kernel 的独立 fork，为 **DG2（A770）** 增加 DPAS attention、ConvRot 融合量化、INT8 快速路径等原生内核，提供 Windows 预编译 wheel。
 
 【[A770专用_ComfyUI_加速组件_整合包](https://pan.quark.cn/s/fdc5d881f025?pwd=NAyj#/list/share)】    【[关联视频](https://www.bilibili.com/video/BV1pNHs6aEZD/)】   
-最新版本组件由oneAPI 2026.2编译，所以使用预编译包前,请给ComfyUi自带的python做如下升级：  
-pip install --no-deps intel-sycl-rt==2026.2.0   
-pip install --no-deps intel-sycl-rt==2026.2.0   
-pip install --no-deps intel-cmplr-lib-rt==2026.2.0   
 
 项目地址：https://github.com/Blackwood416/omni-xpu-kernel
 
 作者：[@Blackwood416](https://github.com/Blackwood416)
 
-Tag: fork,社群,dg2,ComfyUI组件
+Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，底层组件，OmniXPU
 
 ---
 
@@ -160,7 +156,7 @@ Tag: fork,社群,dg2,ComfyUI组件
 
 作者：[@JWLHS](https://github.com/JWLHS)
 
-Tag: 原始,社群,多架构适配,ComfyUI插件
+Tag: Orig，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
 
 ---
 
@@ -172,7 +168,7 @@ Tag: 原始,社群,多架构适配,ComfyUI插件
 
 作者：[@gggz114514-oss](https://github.com/gggz114514-oss)
 
-Tag: 原始,社群,多架构适配,ComfyUI插件,独立程序
+Tag: Orig，Q群，IntelXPU通用，Windows，ComfyUI插件，独立程序
 
 ---
 
@@ -184,19 +180,19 @@ Tag: 原始,社群,多架构适配,ComfyUI插件,独立程序
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: 原始,官方,bmg,ComfyUI插件
+Tag: Orig，Intel官方，BMG/Xe2，Windows+Linux，ComfyUI插件，OmniXPU
 
 ---
 
 ## omni-xpu-kernel
 
-供 llm-scaler 项目使用的原生 Intel XPU (**Xe2 / BMG, Arc Pro B70**) 内核。该软件包在精简的 PyTorch API 之下融合了 SYCL/ESIMD 内核、基于 oneDNN 的量化 GEMM，以及基于 CUTLASS-SYCL 的注意力后端。
+供 llm-scaler 项目使用的原生 Intel XPU (**Xe2 / BMG, B系列**) 内核。该软件包在精简的 PyTorch API 之下融合了 SYCL/ESIMD 内核、基于 oneDNN 的量化 GEMM，以及基于 CUTLASS-SYCL 的注意力后端。
 
 项目地址：https://github.com/intel/llm-scaler/tree/main/omni/omni_xpu_kernel
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: 原始,官方,bmg,ComfyUI组件
+Tag: Orig，Intel官方，BMG/Xe2，Windows+Linux，底层组件，OmniXPU
 
 ---
 
@@ -211,7 +207,7 @@ AI 模型动态卸载器 (AI Model Dynamic Offloader)该项目是一款 PyTorch 
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: fork,官方,bmg,ComfyUI组件
+Tag: Fork，Intel官方，BMG/Xe2，Windows+Linux，底层组件，OmniXPU
 
 ---
 
@@ -223,7 +219,7 @@ Tag: fork,官方,bmg,ComfyUI组件
 
 作者：[@Blackwood416](https://github.com/Blackwood416)
 
-Tag: 原始,社群,多架构适配,独立程序
+Tag: Orig，Q群，IntelXPU通用，Windows+Linux，开发工具，独立程序
 
 ---
 
@@ -235,7 +231,7 @@ Intel XPU 集成适用于 Comfy-Org/comfy-kitchen，并由可选的 omni_xpu_ker
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: fork,官方,bmg,ComfyUI组件
+Tag: Fork，Intel官方,BMG/Xe2，Windows+Linux，底层组件，OmniXPU
 
 ---
 
@@ -247,7 +243,7 @@ ai-toolkit-xpu 是 ostris/ai-toolkit 的 Intel Arc XPU 适配版，让这套开�
 
 作者：[@JWLHS](https://github.com/JWLHS)
 
-Tag: fork,社群,多架构适配,独立程序,模型训练
+Tag: Fork，Q群，IntelXPU通用，Windows，模型训练，独立程序
 
 ---
 
@@ -261,7 +257,7 @@ Tag: fork,社群,多架构适配,独立程序,模型训练
 
 作者：[@Blackwood416](https://github.com/Blackwood416)
 
-Tag: fork,社群,dg2,ComfyUI组件
+Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，底层组件，OmniXPU
 
 ---
 
@@ -273,7 +269,7 @@ Tag: fork,社群,dg2,ComfyUI组件
 
 作者：[@Blackwood416](https://github.com/Blackwood416)
 
-Tag: fork,社群,dg2,ComfyUI插件
+Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，ComfyUI插件，OmniXPU
 
 ---
 
@@ -285,7 +281,7 @@ Tag: fork,社群,dg2,ComfyUI插件
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: 原始,官方,bmg,ComfyUI插件
+Tag: Orig，Intel官方，BMG/Xe2，Windows+Linux，ComfyUI插件，OmniXPU
 
 ---
 
@@ -297,7 +293,7 @@ inferzero 是一个用 C++ 从零编写、走 Level Zero 后端的 Intel GPU 本
 
 作者：[@rizagp](https://github.com/rizagp)
 
-Tag: 原始,第三方,多架构适配,LLM推理,独立程序
+Tag: Orig，社区，多架构，Windows+Linux，LLM推理，独立程序
 
 ---
 
@@ -311,7 +307,7 @@ Tag: 原始,第三方,多架构适配,LLM推理,独立程序
 
 作者：[@Blackwood416](https://github.com/Blackwood416)
 
-Tag: 原始,社群,dg2,AgentSkill
+Tag: Orig，Q群，DG2/Xe-HPG，Windows+Linux，AgentSkill
 
 ---
 
@@ -323,7 +319,7 @@ Tag: 原始,社群,dg2,AgentSkill
 
 作者：[@Niluthon](https://github.com/Niluthon)
 
-Tag: 原始,第三方,bmg,LLM推理,独立程序
+Tag: Orig，社区，BMG/Xe2，Linux，LLM推理，独立程序
 
 ---
 
@@ -335,7 +331,7 @@ sd-scripts-xpu 是 kohya-ss/sd-scripts 的 Intel XPU 适配分支，面向 Arc �
 
 作者：[@Jianmiao](https://github.com/Jianmiao)
 
-Tag: fork,社群,多架构适配,模型训练
+Tag: Fork，Q群，IntelXPU通用，Windows+Linux，模型训练，独立程序
 
 ---
 
@@ -347,7 +343,7 @@ ComfyUI-GGUF-XPU 是 ComfyUI-GGUF 的 Intel 显卡分支，让 GGUF 量化模型
 
 作者：[@ggg233m](https://github.com/ggg233m)
 
-Tag: fork,社群,多架构适配,ComfyUI插件
+Tag: Fork，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
 
 ---
 
@@ -359,7 +355,7 @@ Strata-xpu 是上游 Strata 推理引擎的一个社区驱动分支，核心使�
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: fork,第三方,bmg,LLM推理,独立程序
+Tag: Fork，社区，BMG/Xe2，Linux，LLM推理，独立程序
 
 ---
 
@@ -371,7 +367,7 @@ XeStrata 由 MistVVK 维护，起点是 Strata 0.1.24，GPU 计算层已从 CUDA
 
 作者：[@MistVVK](https://github.com/MistVVK)
 
-Tag: fork,第三方,多架构适配,LLM推理,独立程序
+Tag: Fork，社区，多架构，Windows+Linux，LLM推理，独立程序
 
 ---
 
@@ -385,4 +381,4 @@ Tag: fork,第三方,多架构适配,LLM推理,独立程序
 
 作者：[@zhaoyshine](https://github.com/zhaoyshine)
 
-Tag: fork,社群,多架构适配,LLM推理,独立程序
+Tag: Fork，Q群，多架构，Linux，LLM推理，独立程序
