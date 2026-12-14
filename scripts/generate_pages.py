@@ -179,43 +179,83 @@ def nav_html(active, prefix=""):
 
 
 # ---------------------------------------------------------------------------
-# index.html —— Tag 三维度体系（2026-11-22 改版）
+# index.html —— Tag 七维度体系（2026-12-14 改版）
 # ---------------------------------------------------------------------------
-# 三维度：项目派生 / 维护方 / 适用架构。**同维度同色**（Allan 定：fork 与原始同色、
-# 官方/社群/第三方同色、多架构适配/bmg/dg2 同色），所以颜色按「维度」给，不按取值给。
+# 七维度：仓库类型 / 维护方 / GPU架构 / 运行平台 / 项目特征 / 所属生态。
+# **同维度同色**：颜色只用来区分「维度」，同一维度的不同取值靠文字分辨。
 #
-# 显式标注制：README 必须写全各维度的取值。没写的维度就没有对应 data-f-*，
-# 筛选器选中该值时这张卡不显示（Allan 明确否掉了「缺省即归类」）。
+# 筛选器只有五个：维护方 / GPU架构 / 运行平台 / 项目特征 / 所属生态。
+# 仓库类型（Orig/Fork）只出徽章，不进筛选器（Allan 2026-12-14 定）。
+# 每组单选、首项「不限」；下拉只列**当前数据真用过的取值**（顺序仍按取值表固定），
+# 一个取值都没用过的维度整组不渲染（「随数据陆续展开」）。
 #
-# 前三个维度语义互斥（一个项目只能有一个派生/维护方/架构），第四个「特征」不同：
-# 一个项目可以有多个特征（如 XeSS = ComfyUI插件 + 独立程序），所以 data-f-feature
-# 存的是 `|` 分隔的多值，筛选侧用「整词包含」判断。筛选器本身仍是单选。
+# 显式标注制：README 必须写全各维度。没写的维度就没有对应 data-f-*，
+# 筛选器选中该值时这张卡不显示（Allan 否掉了「缺省即归类」）。
+#
+# 匹配口径（Allan 2026-12-14 定）：整词精确匹配，取值之间**没有包含关系**——
+# 选 Windows 命中不到 Windows+Linux 的项目；复合取值 Windows+Linux 是独立取值，
+# 不是「两个平台的多值」。同一维度写多个取值 = `|` 拼接、命中任一即可，
+# 打标签时不做互斥校验（Allan 明确「不用检查」）。
 INDEX_FACETS = (
-    # (data-f 键, 中文名, 该维度合法取值（顺序即 <option> 顺序）, 徽章 class)
-    ("derive", "项目派生", ("原始", "fork"), "badge-derive"),
-    ("owner", "维护方", ("官方", "社群", "第三方"), "badge-owner"),
-    ("arch", "适用架构", ("多架构适配", "bmg", "dg2"), "badge-arch"),
-    ("feature", "特征", ("ComfyUI插件", "ComfyUI组件", "独立程序",
-                         "综合方案", "LLM推理", "模型训练",
-                         "AgentSkill"), "badge-feature"),
+    # (data-f 键, 中文名, 取值（顺序即 <option> 顺序）, 徽章 class, 是否进筛选器)
+    ("derive", "仓库类型", ("Orig", "Fork"), "badge-derive", False),
+    ("owner", "维护方", ("Intel官方", "ComfyUI官方", "社区", "Q群"),
+     "badge-owner", True),
+    ("arch", "GPU架构", ("DG2/Xe-HPG", "BMG/Xe2", "Xe3", "多架构", "IntelXPU通用"),
+     "badge-arch", True),
+    ("platform", "运行平台", ("Windows", "Linux", "Windows+Linux", "macOS", "其他平台"),
+     "badge-platform", True),
+    ("feature", "项目特征",
+     ("LLM推理", "图像生成", "视频处理", "模型训练", "性能加速", "显存优化", "硬件管理",
+      "ComfyUI插件", "独立程序", "底层组件", "Python库", "开发工具", "AgentSkill",
+      "整合方案"), "badge-feature", True),
+    ("eco", "所属生态", ("OmniXPU", "ComfyUI", "OpenVINO", "SYCL/oneAPI",
+                         "独立项目", "其他生态"), "badge-eco", True),
 )
 
-# 允许同一维度多值的维度键。其余维度即使 README 写多了也只取第一个（保持原行为）。
-INDEX_MULTI_FACETS = ("feature",)
+INDEX_FILTER_FACETS = tuple(f for f in INDEX_FACETS if f[4])
 
-# 取值 → (维度键, 规范写法, 徽章 class)。比对用小写，兼容 fork/FORK/Bmg 等手写差异。
+# 筛选条上显示用的短名（aria-label 仍用 INDEX_FACETS 里的全称）。
+# 五组「标签 + 110px 下拉 + 右侧状态」要挤进 1022px 内的一行，
+# 三个 4 字标签缩成 2 字刚好省出 78px（Allan 2026-12-14 要求状态与下拉同行）。
+INDEX_SHORT_LABEL = {
+    "platform": "平台",
+    "feature": "特征",
+    "eco": "生态",
+}
+
+# GPU 架构徽章的悬停注释（Allan 2026-12-14 定）：蓝底那组是唯一带色徽章，
+# 取值本身有行话（DG2/Xe-HPG、IntelXPU通用），鼠标悬停给出大白话解释。
+# 键 = 规范取值（照 INDEX_FACETS 里的 arch 那一行写），值 = 原生 title 文本。
+INDEX_ARCH_TIP = {
+    "DG2/Xe-HPG": "Arc A 系列等",
+    "BMG/Xe2": "Arc B 系列",
+    "Xe3": "更新一代 Xe3 架构",
+    "多架构": "明确支持多个 GPU 架构",
+    "IntelXPU通用": "不限定具体架构的 XPU 方案",
+}
+
+
+def _facet_key(t):
+    """取值比对键：去掉全部空白 + 小写。
+
+    这样 README 里写 `ComfyUI 插件` / `comfyui插件` 都能命中规范写法；
+    而 `多架构适配` vs `多架构`、`Orig` vs `原始` 这类真正的改名仍算不同取值（会 warn）。
+    """
+    return re.sub(r"\s+", "", t).lower()
+
+
+# 取值 → (维度键, 规范写法, 徽章 class)
 _INDEX_FACET_OF = {}
-for _fkey, _flabel, _fvals, _fcls in INDEX_FACETS:
+for _fkey, _flabel, _fvals, _fcls, _ffilter in INDEX_FACETS:
     for _fv in _fvals:
-        _INDEX_FACET_OF[_fv.lower()] = (_fkey, _fv, _fcls)
-# 旧写法兼容（README 历史遗留）：指定卡 → 架构维度
-_INDEX_FACET_OF["指定卡"] = ("arch", "指定卡", "badge-arch")
+        _INDEX_FACET_OF[_facet_key(_fv)] = (_fkey, _fv, _fcls)
 
 
 def _index_norm_tag(t):
-    """归一化单个 tag：去空白、大小写归一到规范写法；未登记的原样返回（稍后 warn）。"""
+    """归一化单个 tag：归一到规范写法；未登记的原样返回（稍后 warn）。"""
     t = t.strip()
-    hit = _INDEX_FACET_OF.get(t.lower())
+    hit = _INDEX_FACET_OF.get(_facet_key(t))
     return hit[1] if hit else t
 
 
@@ -224,16 +264,24 @@ def badge_html(tags):
 
     注意：此处**不可**用 `if t in cls` 过滤——曾因过滤导致 README 里的 dg2/bmg
     徽章被静默丢弃（2026-10-23 修复）。未知标签改为按默认样式渲染并打 warn。
+        已知取值统一显示规范写法（md 里写 `ComfyUI 插件` 也显示成 `ComfyUI插件`）。
+    GPU 架构徽章额外带 `title`（浏览器原生悬停提示，见 INDEX_ARCH_TIP）。
     """
     out = []
     for t in tags:
-        hit = _INDEX_FACET_OF.get(t.lower())
+        hit = _INDEX_FACET_OF.get(_facet_key(t))
         if hit:
-            out.append('<span class="badge %s">%s</span>' % (hit[2], t))
+            tip = INDEX_ARCH_TIP.get(hit[1]) if hit[0] == "arch" else None
+            title = ' title="%s"' % _esc(tip) if tip else ""
+            out.append('<span class="badge %s"%s>%s</span>'
+                       % (hit[2], title, _esc(hit[1])))
         else:
-            print("[warn] 未登记的 Tag：%r（已按默认样式渲染，建议补进 INDEX_FACETS）" % t,
-                  file=sys.stderr)
-            out.append('<span class="badge badge-unknown">%s</span>' % t)
+            # 分隔符里已不含 `/`（取值要用它），作者若拿 `/` 当分隔符会粘成一个 tag，
+            # 这里直接把可能原因指出来，免得只看到一句「未登记」无从下手
+            hint = ("（可能是用 `/` 分隔了多个 tag：本仓库分隔符为 `,` `，` `、`）"
+                    if "/" in t else "")
+            print("[warn] 未登记的 Tag：%r%s" % (t, hint), file=sys.stderr)
+            out.append('<span class="badge badge-unknown">%s</span>' % _esc(t))
     return "".join(out)
 
 
@@ -256,11 +304,16 @@ def _index_extract_author(body):
 
 
 def _index_extract_tags(body):
-    """抽 Tag 行。分隔符容错：半角逗号 / 中文逗号 / 顿号 / 斜杠（手写 md 易混）。"""
+    """抽 Tag 行。分隔符只认 半角逗号 / 全角逗号 / 顿号。
+
+    `/` **不是**分隔符：`DG2/Xe-HPG`、`SYCL/oneAPI` 是可用的取值（2026-12-14 Allan 定）。
+    空格不分隔（`ComfyUI 插件` 去空白后正好命中规范写法）。
+    分号 `;` 不分隔 → 会粘成一个未登记取值，构建日志有 warn。
+    """
     for line in body:
         m = re.match(r"^\s*Tags?\s*[：:]\s*(.+?)\s*$", line, re.I)
         if m:
-            parts = re.split(r"[,，、/]", m.group(1))
+            parts = re.split(r"[,，、]", m.group(1))
             return [_index_norm_tag(t) for t in parts if t.strip()]
     return []
 
@@ -326,25 +379,32 @@ def _index_card(item):
     updated = item.get("updated") or "—"
     # 各维度各出一个 data-f-<key>：该维度没有标注就不输出这个属性，
     # 筛选器选中该值时自然跳过这张卡（显式标注制，无缺省归类）。
-    # 多值维度（特征）用 `|` 拼在一起，筛选侧做整词包含判断。
+    # 只给进筛选器的维度输出（仓库类型不筛选）；同维度多值用 `|` 拼在一起，
+    # 筛选侧做整词精确匹配 → 命中任一即可，不做互斥校验。
     facet_attr = ""
-    for fkey, _lbl, _vals, _cls in INDEX_FACETS:
+    for fkey, _lbl, _vals, _cls, is_filter in INDEX_FACETS:
+        if not is_filter:
+            continue
         hits = []
         for t in tags:
-            hit = _INDEX_FACET_OF.get(t.lower())
+            hit = _INDEX_FACET_OF.get(_facet_key(t))
             if hit and hit[0] == fkey and hit[1] not in hits:
                 hits.append(hit[1])
-                if fkey not in INDEX_MULTI_FACETS:
-                    break
         if not hits:
             continue
-        if len(hits) > 3:
-            print("[warn] %r 的「%s」有 %d 个取值（%s），多值易稀释筛选语义，建议收紧"
-                  % (item["name"], _lbl, len(hits), "|".join(hits)), file=sys.stderr)
         facet_attr += ' data-f-%s="%s"' % (fkey, _esc("|".join(hits)))
+    # 仓库类型（Orig/Fork）不留在 footer：跟着**项目标题**排（Allan 2026-12-14 定），
+    # 因为它回答「这仓库是原始的还是 fork」，属于标题的身份信息，不是特性。
+    # 其余维度（进筛选器的那些）仍留在作者下方。
+    derive_tags, other_tags = [], []
+    for t in tags:
+        hit = _INDEX_FACET_OF.get(_facet_key(t))
+        (derive_tags if hit and hit[0] == "derive" else other_tags).append(t)
+    kind_html = badge_html(derive_tags)
     # tags 放 footer 右侧（原「项目地址」按钮的位置）；一个 tag 都没有时整块不渲染，
     # 此时 footer 只剩作者，不会有空白占位
-    tags_html = ('\n        <div class="card-tags">%s</div>' % badge_html(tags)) if tags else ""
+    tags_html = ('\n        <div class="card-tags">%s</div>'
+                 % badge_html(other_tags)) if other_tags else ""
     author_html = ""
     if item.get("author"):
         name, url, label = item["author"]
@@ -355,7 +415,7 @@ def _index_card(item):
             author_html = '<div class="author">%s：@%s</div>' % (label, name)
     return """    <article class="card" data-repo="%(repo)s" data-name="%(name)s"%(facet)s>
       <div class="card-top">
-        <div class="card-name">%(icon)s<a href="%(link)s" target="_blank">%(display)s</a></div>
+        <div class="card-name">%(icon)s<a href="%(link)s" target="_blank">%(display)s</a>%(kind)s</div>
         <span class="updated">更新：<span class="upd-time">%(updated)s</span></span>
       </div>
       <div class="card-desc">%(desc)s</div>
@@ -369,6 +429,7 @@ def _index_card(item):
         "link": item["link"],
         "facet": facet_attr,
         "icon": _INDEX_GH_ICON,
+        "kind": kind_html,
         "updated": updated,
         "desc": item["desc"],
         "author": author_html,
@@ -377,20 +438,32 @@ def _index_card(item):
 
 
 def _index_filter_html(items):
-    """生成筛选条。各维度**固定全出**——取值域写死在 INDEX_FACETS，不随数据漂移。
+    """生成筛选条。**只列当前数据真用过的取值**（Allan 2026-12-14 定，
+    推翻 11-22 的「固定全出」）：没项目用过的取值不出现在下拉里。
 
-    Allan 2026-11-22 定：显式标注制，某取值当前 0 命中时选项照常列出（选中即 0 条），
-    不做「取值 <2 就隐藏」。
+    取值顺序仍按 INDEX_FACETS 的固定顺序，不按命中数排——否则每次重建
+    下拉里的位置都在跳。某个维度一条取值都没用上时，整组不渲染
+    （新维度刚上线就是这个状态，页面自动退化成少几组）。
     """
+    used = {}
+    for it in items:
+        for t in it["tags"]:
+            hit = _INDEX_FACET_OF.get(_facet_key(t))
+            if hit:
+                used.setdefault(hit[0], set()).add(hit[1])
     groups = []
-    for fkey, flabel, fvals, _cls in INDEX_FACETS:
-        opts = ['<option value="">全部</option>']
-        for v in fvals:
+    for fkey, flabel, fvals, _cls, is_filter in INDEX_FILTER_FACETS:
+        live = [v for v in fvals if v in used.get(fkey, ())]
+        if not live:
+            continue
+        opts = ['<option value="">不限</option>']
+        for v in live:
             opts.append('<option value="%s">%s</option>' % (_esc(v), _esc(v)))
         groups.append(
             '<label class="f-item"><span class="f-label">%s</span>'
-            '<select data-f="%s" aria-label="按%s筛选">%s</select></label>'
-            % (_esc(flabel), fkey, _esc(flabel), "".join(opts)))
+            '<select data-f="%s" aria-label="按%s筛选" title="%s">%s</select></label>'
+            % (_esc(INDEX_SHORT_LABEL.get(fkey, flabel)), fkey, _esc(flabel),
+               _esc(flabel), "".join(opts)))
     total = len(items)
     reset_icon = ('<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" '
                   'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
@@ -421,6 +494,10 @@ INDEX_HTML = """<!DOCTYPE html>
     --amber-text: #854f0b;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* 筛选（或任意交互）让卡片少到一屏装下时，滚动条消失会让视口宽多 15px，
+     整个 .container 随之右移 —— Allan 2026-12-14 反馈「选模型训练后页面整体位移」。
+     预留滚动条槽位，有/无滚动条时内容宽度恒定。 */
+  html { scrollbar-gutter: stable; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
     background: var(--bg);
@@ -458,28 +535,31 @@ INDEX_HTML = """<!DOCTYPE html>
     display: inline-block; vertical-align: middle; margin-right: 6px;
   }
 
-  /* ---------- 筛选条（形态照搬 full-logs.html，四组「标签 + 下拉」+ 右侧状态） ---------- */
+  /* ---------- 筛选条（五组「标签 + 下拉」+ 右侧状态，桌面端**一行**） ---------- */
   .filter-bar {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 10px 18px; flex-wrap: wrap;
+    /* wrap 仍然保留：1100 容器以下（1022px 内宽放不下）时状态行会自动掉到第二行 */
+    gap: 10px 14px; flex-wrap: wrap;
     /* 下边距 = 卡片间距 16px：筛选条到首卡的距离与卡片之间完全一致 */
     margin: 0 0 16px; padding: 10px 18px;
     background: var(--card);
     border: 1px solid var(--border); border-radius: 14px;
     box-shadow: 0 1px 2px rgba(16, 42, 67, 0.05);
   }
-  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
-  .f-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
-  /* 标签宽度自适应：绝不能固定 4em。四个标签是 4/3/4/2 个汉字，
-     固定宽度会给「维护方」「特征」后面留下 1em / 2em 空白，
-     导致组内「标题 → 下拉」的视觉间隔分别为 8/21/8/34px（Allan 2026-11-22 指出）。
-     自适应后四组组内间隔统一 8px，组与组之间统一 22px（.filters column-gap）。 */
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .f-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
+  /* 标签宽度自适应：绝不能固定 4em。标签是 3/6/2/2/2 字宽，
+     固定宽度会给「维护方」「GPU架构」后面留下空白，组内间隔就不一致了。
+     自适应后组内间隔统一 6px，组与组之间统一 12px（.filters column-gap）。 */
   .f-label { flex: none; white-space: nowrap; }
   .f-item select {
     font: inherit; font-size: 13px; padding: 5px 10px;
-    /* 四个下拉等宽：随内容伸缩会让各项宽度不一、切值还微调。
-       124px 是能放下最长取值「ComfyUI插件」且四组仍与右侧状态同行的上限 */
-    width: 124px; min-width: 88px; max-width: 40vw;
+    /* 宽度按内容自适应（2026-12-14 修：固定 110px 在 Allan 的 Chrome 上会把
+       选中值「ComfyUI插件」裁掉；auto 的固有宽度 = 该维度最长取值 + 箭头，
+       随字体/取值变化自动够宽，永不再截断）。实测五组为 94/118/134/118/98px，
+       合计 562px，1280 起仍与右侧状态同一行（barH=53）。
+       不要改回固定宽度——那是「5 组排一行」和「不裁字」只能二选一的根源。 */
+    width: auto; min-width: 88px; max-width: 40vw;
     border: 1px solid var(--border); border-radius: 8px; background: var(--card);
     color: var(--text); cursor: pointer;
   }
@@ -504,7 +584,7 @@ INDEX_HTML = """<!DOCTYPE html>
   /* 这三处自己声明了 display（card=flex / filter-bar=flex / grid=grid），
      会盖掉 [hidden] 的 UA 默认 display:none，必须显式写回来 */
   .card[hidden], .filter-bar[hidden], .ix-empty[hidden] { display: none; }
-  /* 窄屏：下拉放开固定宽度，按内容自适应，避免 4×124px 横向挤爆 */
+  /* 窄屏：下拉放开固定宽度，按内容自适应，避免 5×110px 横向挤爆 */
   @media (max-width: 700px) {
     .filter-bar { padding: 10px 12px; gap: 8px 12px; }
     .filters { gap: 8px 14px; }
@@ -541,20 +621,28 @@ INDEX_HTML = """<!DOCTYPE html>
     display: inline-flex; align-items: center; justify-content: center;
   }
   .ic-gh svg { display: block; }
+  /* Tag 胶囊：尺寸/间距回到 2026-11-22 原样（11px 字 / 2px 8px padding），
+     只在颜色上做区分（Allan 2026-12-14 定：28px 太高，改回原样式） */
   .badge {
+    display: inline-block; line-height: 1.5;
     font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500;
     white-space: nowrap;
   }
-  /* tags 移到 footer 右侧（原「项目地址」按钮的位置）。
-     margin-left:auto 让 tags 贴右，且窄屏换行成独立一行后依然贴右 */
-  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-left: auto; }
-  /* 同维度同色：颜色只用来区分「维度」，同一维度里的具体取值靠文字分辨（2026-11-22 定）
-     派生（原始/fork）→ 琥珀 · 维护方（官方/社群/第三方）→ 蓝 · 架构（多架构适配/bmg/dg2）→ 浅红 */
-  .badge-derive { background: var(--amber-bg); color: var(--amber-text); border: 1px solid #ead9b8; }
-  .badge-owner  { background: #e8f1fb; color: #0c447c; border: 1px solid #c8e0f5; }
-  .badge-arch   { background: #fdecea; color: #b3261e; border: 1px solid #f5c6c2; }
-  .badge-feature { background: #f4efff; color: #6b3fc4; border: 1px solid #ded0f7; }
-  .badge-unknown { background: #f3f4f6; color: var(--text-muted); border: 1px solid var(--border); }
+  /* Tag 放在作者**下方**、左对齐（作者独占一行，Allan 2026-12-14 定） */
+  .card-tags {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    justify-content: flex-start; margin-left: 0;
+  }
+  /* 颜色不再编码维度：所有 Tag 统一基准浅灰底，**只有 GPU 架构用蓝底**做锚点
+     （Allan 2026-12-14 定，取代 11-22 的「七维度七色」）。维度区分交给筛选器。 */
+  .badge-derive,
+  .badge-owner,
+  .badge-platform,
+  .badge-feature,
+  .badge-eco { background: #f3f4f6; color: #57606a; border: 1px solid #e5e7eb; }
+  .badge-arch { background: #e8f1fb; color: #0c447c; border: 1px solid #c8e0f5; }
+  /* 未登记取值：白底虚线 + 更浅文字，和正常灰胶囊一眼可分（构建日志同时有 warn） */
+  .badge-unknown { background: #fff; color: #8c959f; border: 1px dashed #d0d7de; }
   .updated {
     font-size: 12px; color: var(--text-muted); white-space: nowrap;
     background: #f3f4f6; border-radius: 6px; padding: 3px 8px;
@@ -564,10 +652,11 @@ INDEX_HTML = """<!DOCTYPE html>
   .card-desc a { color: var(--intel-blue); text-decoration: none; }
   .card-desc a:hover { text-decoration: underline; }
 
-  /* footer：左「作者」右「tags」。行间距 8（换行时）列间距 12（作者与 tags 之间） */
+  /* footer：作者独占一行，Tag 从左起排在他下方（Allan 2026-12-14 定）
+     → 从「左右两端」改成纵向堆叠，多值项目也不会把作者挤到换行后居中 */
   .card-footer {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 8px 12px; flex-wrap: wrap;
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 8px;
     padding-top: 10px; border-top: 1px solid #eef0f2;
   }
   .author { font-size: 13px; color: var(--text-muted); }
@@ -625,7 +714,7 @@ __CARDS__
   })();
 </script>
 <script>
-  /* 三维度筛选：只切 hidden，不取数不渲染。无 JS 时筛选条整体 hidden、19 张卡全显示。 */
+  /* 五维度筛选：只切 hidden，不取数不渲染。无 JS 时筛选条整体 hidden、卡片全显示。 */
   (function () {
     var bar = document.getElementById('ix-bar');
     if (!bar) return;                       // 页面没有筛选条 → 不启用
@@ -643,7 +732,8 @@ __CARDS__
         for (var i = 0; i < sels.length; i++) {
           var v = sels[i].value;
           // 显式标注制：卡片若没有该维度的 data-f-*，选中任何取值都不命中。
-          // 多值维度（特征）用 | 分隔，这里做整词包含判断；单值也走同一条路径。
+          // 同一维度多值用 | 分隔，这里做整词精确匹配：取值之间没有包含关系
+          // （选 Windows 命中不到 Windows+Linux 的卡）。单值走同一条路径。
           var fv = c.getAttribute('data-f-' + keyOf(sels[i])) || '';
           if (v && ('|' + fv + '|').indexOf('|' + v + '|') < 0) { ok = false; break; }
         }
@@ -711,6 +801,12 @@ def build_index(readme_path, token):
             path = name
         else:
             path = subpath
+        tags = _index_extract_tags(body)
+        if not tags:
+            # 漏写 Tag 行原本是完全静默的（无徽章、五个筛选器都查不到），
+            # 28 个项目里漏一行很难发现 → 构建期直接点名
+            print("[warn] 「%s」小节没有 Tag 行——卡上无徽章，五个筛选器都筛不到它"
+                  % name, file=sys.stderr)
         items.append({
             "name": name,
             "display": clean_title(title),
@@ -719,7 +815,7 @@ def build_index(readme_path, token):
             "repo": repo,
             "path": path,
             "author": _index_extract_author(body),
-            "tags": _index_extract_tags(body),
+            "tags": tags,
             "updated": "",
         })
     for it in items:
