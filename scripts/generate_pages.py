@@ -523,8 +523,11 @@ INDEX_HTML = """<!DOCTYPE html>
     background: var(--intel-blue); color: #fff; border-color: var(--intel-blue);
   }
 
+  /* 导航 → 首个内容块 的间距与其他页统一为 24px（= header 的 padding-bottom）：
+     原来 banner 自己再加 28px 上边距，导致首页这里是 52px、links/cloud/opt/group
+     是 24px，视觉上「首页更松」（Allan 2026-12-14 指出）。banner 上边距归零即可。 */
   .sort-banner {
-    margin: 28px 0 16px;
+    margin: 0 0 16px;
     background: linear-gradient(90deg, #e8f1fb, #f0f7fd);
     border: 1px solid #c8e0f5; border-radius: 10px;
     padding: 10px 16px; font-size: 13px; color: var(--intel-blue-dark);
@@ -633,14 +636,16 @@ INDEX_HTML = """<!DOCTYPE html>
     display: flex; flex-wrap: wrap; gap: 6px;
     justify-content: flex-start; margin-left: 0;
   }
-  /* 颜色不再编码维度：所有 Tag 统一基准浅灰底，**只有 GPU 架构用蓝底**做锚点
-     （Allan 2026-12-14 定，取代 11-22 的「七维度七色」）。维度区分交给筛选器。 */
+  /* 颜色只给两个维度上色，其余统一基准浅灰（Allan 2026-12-14 定：
+     先是只有 GPU 架构蓝底，17:14 追加「运行平台用绿色」）：
+       GPU 架构 → 蓝（8.63:1）· 运行平台 → 绿（5.85:1）· 其余 → 灰（5.81:1）
+     三个对比度都在 5.5 以上，11px 小字也清楚。 */
   .badge-derive,
   .badge-owner,
-  .badge-platform,
   .badge-feature,
   .badge-eco { background: #f3f4f6; color: #57606a; border: 1px solid #e5e7eb; }
   .badge-arch { background: #e8f1fb; color: #0c447c; border: 1px solid #c8e0f5; }
+  .badge-platform { background: #e6f4ea; color: #0f6b2e; border: 1px solid #c6e8d1; }
   /* 未登记取值：白底虚线 + 更浅文字，和正常灰胶囊一眼可分（构建日志同时有 warn） */
   .badge-unknown { background: #fff; color: #8c959f; border: 1px dashed #d0d7de; }
   .updated {
@@ -672,7 +677,7 @@ INDEX_HTML = """<!DOCTYPE html>
 
   <header>
     <h1>IntelGpu-ComfyUI-Collection</h1>
-    <p class="note">以下项目多数由社群中作者维护，少量是Intel官方维护（官方的这几个项目需要紧盯）</p>
+    <p class="note">标注“Q群”的项目均能直接联系到作者；标注“Intel官方”的项目需要紧盯</p>
     <div class="chips">
 __NAV__
     </div>
