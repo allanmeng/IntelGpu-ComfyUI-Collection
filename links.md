@@ -10,6 +10,9 @@
 
 中国站：https://www.intel.cn/content/www/cn/zh/download/785597/intel-arc-graphics-windows.html
 
+
+Beta版：https://www.intel.com/content/www/us/en/download/934191/intel-graphics-beta-feature-driver.html
+
 ---
 
 ## 📖 PyTorch XPU
