@@ -43,6 +43,11 @@ ComfyUI Portable 是一个独立打包、下载就能用的 Windows 完整版 Co
 维护者：[@Blackwood416](https://github.com/Blackwood416)
 
 
+### ComfyUI官方版本、ComfyUI-IntelOmni 两个版本整合包 的关系
+
+<img width="1920" height="1102" alt="omnixpu_1920" src="https://github.com/user-attachments/assets/e9a98771-4123-4f64-8677-523e6f28db90" />
+
+
 ### 备注
 
 - 不管使用哪个整合包，强烈建议安装独立的 [oneAPI环境](https://pan.quark.cn/s/f15076f4f9d0)
