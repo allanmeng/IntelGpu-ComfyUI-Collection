@@ -394,3 +394,15 @@ Tag: Fork，Q群，多架构，Linux，LLM推理，独立程序
 作者：[@Jianmiao](https://github.com/Jianmiao)
 
 Tag: Orig，Q群，NPU，Windows，底层组件，性能加速
+
+---
+
+## xe-serve
+
+一款专为 Linux 下的 Intel Arc Battlemage（Xe2 架构）独立显卡打造的轻量级 C++20 大模型推理引擎。它基于底层 Level-Zero 接口开发，完全摆脱了臃肿的 oneAPI、SYCL 与 Python 依赖，内置硬件级调优的预编译 Xe2 内核，安装即用。该引擎支持直接加载 Hugging Face 公开的 EXL3、XeBit 及原生 FP8/MXFP4 权重，无需繁琐的离线转换；并通过显存-内存-NVMe 三级流式卸载技术，让 10GB 显存起步的显卡（B570 至 Pro B70）也能流畅运行 Qwen4、DeepSeek 等大型模型，同时原生兼容 OpenAI 与 Anthropic 等主流 Agent 编程接口。
+
+项目地址：https://github.com/SergiioB/xe-serve
+
+作者：[@SergiioB](https://github.com/SergiioB)
+
+Tag: Orig，社区，BMG/Xe2，Linux，LLM推理，独立程序
