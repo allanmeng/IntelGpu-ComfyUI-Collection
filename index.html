@@ -225,6 +225,42 @@
 
   <div class="grid">
 
+    <article class="card" data-repo="Jianmiao/npux" data-name="npux" data-f-owner="Q群" data-f-platform="Windows" data-f-feature="底层组件|性能加速">
+      <div class="card-top">
+        <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/Jianmiao/npux" target="_blank">npux</a><span class="badge badge-derive">Orig</span></div>
+        <span class="updated">更新：<span class="upd-time">2026/12/20-01:47:21</span></span>
+      </div>
+      <div class="card-desc">面向 <b>Intel Meteor Lake 平台</b>的自研推理后端：核心路径绕开 OpenVINO runtime， 直接使用编译器 C 接口（VCL）与 Level Zero 扩展（ZE_extension_graph）在 NPU3720 上执行； 同时支持 Intel Arc GPU（PyTorch XPU）参与 SDXL 计算，让 NPU 与 GPU 共用同一份 DRAM 原始权重池并行推理。 NPUX 自研整图执行后端只保留 NPU 与 CPU 两套；原实验性自研 OpenCL GPU 后端与离线 QDQ 实验已移除。</div>
+      <div class="card-footer">
+        <div class="author">作者：<a href="https://github.com/Jianmiao" target="_blank">@Jianmiao</a></div>
+        <div class="card-tags"><span class="badge badge-owner">Q群</span><span class="badge badge-unknown">NPU</span><span class="badge badge-platform">Windows</span><span class="badge badge-feature">底层组件</span><span class="badge badge-feature">性能加速</span></div>
+      </div>
+    </article>
+
+    <article class="card" data-repo="SergiioB/xe-serve" data-name="xe-serve" data-f-owner="社区" data-f-arch="BMG/Xe2" data-f-platform="Linux" data-f-feature="LLM推理|独立程序">
+      <div class="card-top">
+        <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/SergiioB/xe-serve" target="_blank">xe-serve</a><span class="badge badge-derive">Orig</span></div>
+        <span class="updated">更新：<span class="upd-time">2026/12/20-00:56:03</span></span>
+      </div>
+      <div class="card-desc">一款专为 Linux 下的 Intel Arc Battlemage（Xe2 架构）独立显卡打造的轻量级 C++20 大模型推理引擎。它基于底层 Level-Zero 接口开发，完全摆脱了臃肿的 oneAPI、SYCL 与 Python 依赖，内置硬件级调优的预编译 Xe2 内核，安装即用。该引擎支持直接加载 Hugging Face 公开的 EXL3、XeBit 及原生 FP8/MXFP4 权重，无需繁琐的离线转换；并通过显存-内存-NVMe 三级流式卸载技术，让 10GB 显存起步的显卡（B570 至 Pro B70）也能流畅运行 Qwen4、DeepSeek 等大型模型，同时原生兼容 OpenAI 与 Anthropic 等主流 Agent 编程接口。</div>
+      <div class="card-footer">
+        <div class="author">作者：<a href="https://github.com/SergiioB" target="_blank">@SergiioB</a></div>
+        <div class="card-tags"><span class="badge badge-owner">社区</span><span class="badge badge-arch" title="Arc B 系列">BMG/Xe2</span><span class="badge badge-platform">Linux</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">独立程序</span></div>
+      </div>
+    </article>
+
+    <article class="card" data-repo="rizagp/inferzero" data-name="inferzero" data-f-owner="社区" data-f-arch="多架构" data-f-platform="Windows+Linux" data-f-feature="LLM推理|独立程序">
+      <div class="card-top">
+        <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/rizagp/inferzero" target="_blank">inferzero</a><span class="badge badge-derive">Orig</span></div>
+        <span class="updated">更新：<span class="upd-time">2026/12/20-00:27:49</span></span>
+      </div>
+      <div class="card-desc">inferzero 是一个用 C++ 从零编写、走 Level Zero 后端的 Intel GPU 本地 LLM 推理引擎，直接加载 GGUF，自带 OpenAI / Anthropic / Ollama 兼容 API 和 Web UI。以笔记本集显起家（Meteor Lake / Lunar Lake / Panther Lake 的 Arc Graphics），2026 年 10 月底起已实测覆盖 Arc 独显（B580 / Pro B60 / Pro B70 / A770 / A750 / A580），支持单卡运行与 --gpus N 多卡切分；同文件下 prompt 处理是 llama.cpp Vulkan / SYCL 的 2.7-7.4 倍。</div>
+      <div class="card-footer">
+        <div class="author">作者：<a href="https://github.com/rizagp" target="_blank">@rizagp</a></div>
+        <div class="card-tags"><span class="badge badge-owner">社区</span><span class="badge badge-arch" title="明确支持多个 GPU 架构">多架构</span><span class="badge badge-platform">Windows+Linux</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">独立程序</span></div>
+      </div>
+    </article>
+
     <article class="card" data-repo="Blackwood416/InferRef" data-name="InferRef" data-f-owner="Q群" data-f-arch="IntelXPU通用" data-f-platform="Windows+Linux" data-f-feature="开发工具|独立程序">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/Blackwood416/InferRef" target="_blank">InferRef</a><span class="badge badge-derive">Orig</span></div>
@@ -234,42 +270,6 @@
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/Blackwood416" target="_blank">@Blackwood416</a></div>
         <div class="card-tags"><span class="badge badge-owner">Q群</span><span class="badge badge-arch" title="不限定具体架构的 XPU 方案">IntelXPU通用</span><span class="badge badge-platform">Windows+Linux</span><span class="badge badge-feature">开发工具</span><span class="badge badge-feature">独立程序</span></div>
-      </div>
-    </article>
-
-    <article class="card" data-repo="Jianmiao/npux" data-name="npux" data-f-owner="Q群" data-f-platform="Windows" data-f-feature="底层组件|性能加速">
-      <div class="card-top">
-        <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/Jianmiao/npux" target="_blank">npux</a><span class="badge badge-derive">Orig</span></div>
-        <span class="updated">更新：<span class="upd-time">2026/12/19-23:35:43</span></span>
-      </div>
-      <div class="card-desc">面向 <b>Intel Meteor Lake 平台</b>的自研推理后端：核心路径绕开 OpenVINO runtime， 直接使用编译器 C 接口（VCL）与 Level Zero 扩展（ZE_extension_graph）在 NPU3720 上执行； 同时支持 Intel Arc GPU（PyTorch XPU）参与 SDXL 计算，让 NPU 与 GPU 共用同一份 DRAM 原始权重池并行推理。 NPUX 自研整图执行后端只保留 NPU 与 CPU 两套；原实验性自研 OpenCL GPU 后端与离线 QDQ 实验已移除。</div>
-      <div class="card-footer">
-        <div class="author">作者：<a href="https://github.com/Jianmiao" target="_blank">@Jianmiao</a></div>
-        <div class="card-tags"><span class="badge badge-owner">Q群</span><span class="badge badge-unknown">NPU</span><span class="badge badge-platform">Windows</span><span class="badge badge-feature">底层组件</span><span class="badge badge-feature">性能加速</span></div>
-      </div>
-    </article>
-
-    <article class="card" data-repo="rizagp/inferzero" data-name="inferzero" data-f-owner="社区" data-f-arch="多架构" data-f-platform="Windows+Linux" data-f-feature="LLM推理|独立程序">
-      <div class="card-top">
-        <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/rizagp/inferzero" target="_blank">inferzero</a><span class="badge badge-derive">Orig</span></div>
-        <span class="updated">更新：<span class="upd-time">2026/12/19-23:33:47</span></span>
-      </div>
-      <div class="card-desc">inferzero 是一个用 C++ 从零编写、走 Level Zero 后端的 Intel GPU 本地 LLM 推理引擎，直接加载 GGUF，自带 OpenAI / Anthropic / Ollama 兼容 API 和 Web UI。以笔记本集显起家（Meteor Lake / Lunar Lake / Panther Lake 的 Arc Graphics），2026 年 10 月底起已实测覆盖 Arc 独显（B580 / Pro B60 / Pro B70 / A770 / A750 / A580），支持单卡运行与 --gpus N 多卡切分；同文件下 prompt 处理是 llama.cpp Vulkan / SYCL 的 2.7-7.4 倍。</div>
-      <div class="card-footer">
-        <div class="author">作者：<a href="https://github.com/rizagp" target="_blank">@rizagp</a></div>
-        <div class="card-tags"><span class="badge badge-owner">社区</span><span class="badge badge-arch" title="明确支持多个 GPU 架构">多架构</span><span class="badge badge-platform">Windows+Linux</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">独立程序</span></div>
-      </div>
-    </article>
-
-    <article class="card" data-repo="SergiioB/xe-serve" data-name="xe-serve" data-f-owner="社区" data-f-arch="BMG/Xe2" data-f-platform="Linux" data-f-feature="LLM推理|独立程序">
-      <div class="card-top">
-        <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/SergiioB/xe-serve" target="_blank">xe-serve</a><span class="badge badge-derive">Orig</span></div>
-        <span class="updated">更新：<span class="upd-time">2026/12/19-22:24:25</span></span>
-      </div>
-      <div class="card-desc">一款专为 Linux 下的 Intel Arc Battlemage（Xe2 架构）独立显卡打造的轻量级 C++20 大模型推理引擎。它基于底层 Level-Zero 接口开发，完全摆脱了臃肿的 oneAPI、SYCL 与 Python 依赖，内置硬件级调优的预编译 Xe2 内核，安装即用。该引擎支持直接加载 Hugging Face 公开的 EXL3、XeBit 及原生 FP8/MXFP4 权重，无需繁琐的离线转换；并通过显存-内存-NVMe 三级流式卸载技术，让 10GB 显存起步的显卡（B570 至 Pro B70）也能流畅运行 Qwen4、DeepSeek 等大型模型，同时原生兼容 OpenAI 与 Anthropic 等主流 Agent 编程接口。</div>
-      <div class="card-footer">
-        <div class="author">作者：<a href="https://github.com/SergiioB" target="_blank">@SergiioB</a></div>
-        <div class="card-tags"><span class="badge badge-owner">社区</span><span class="badge badge-arch" title="Arc B 系列">BMG/Xe2</span><span class="badge badge-platform">Linux</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">独立程序</span></div>
       </div>
     </article>
 
@@ -592,7 +592,7 @@
   <footer>
     由 <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection" target="_blank">IntelGpu-ComfyUI-Collection</a> 自动生成 ·
     <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection/blob/main/README.md" target="_blank">README 源文件</a> ·
-    最新生成时间：2026/12/20 00:00:51 · 30/30 项目更新成功
+    最新生成时间：2026/12/20 02:00:54 · 30/30 项目更新成功
   </footer>
 
 </div>
