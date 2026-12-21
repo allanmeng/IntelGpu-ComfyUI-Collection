@@ -259,7 +259,7 @@ INDEX_FACETS = (
     ("feature", "项目特征",
      ("LLM推理", "图像生成", "视频处理", "模型训练", "性能加速", "显存优化", "硬件管理",
       "ComfyUI插件", "独立程序", "底层组件", "Python库", "开发工具", "AgentSkill",
-      "整合方案"), "badge-feature", True),
+      "整合方案", "bench"), "badge-feature", True),
     ("eco", "所属生态", ("OmniXPU", "ComfyUI", "OpenVINO", "SYCL/oneAPI",
                          "独立项目", "其他生态"), "badge-eco", True),
 )
@@ -341,18 +341,51 @@ def badge_html(tags):
 # index.html —— README.md 独立规则 + 独立模板 INDEX_HTML
 # ---------------------------------------------------------------------------
 
-def _index_extract_author(body):
+# 作者行可带「群内昵称」注释（Allan 2026-12-21 定）：
+#   作者：[@allanmeng](https://github.com/allanmeng)（群内：Allan）
+# 也兼容注释写在链接文字里 [@allanmeng（群内：Allan）](url) 与裸写 @name（群内：Allan）。
+# 解析结果统一为四元组 (name, url, label, nick)，nick 可为空串。
+_RE_AUTHOR_NICK = re.compile(
+    r"[（(]\s*(?:群内昵称|QQ群昵称|群昵称|群内)\s*[：:]\s*([^）)]*?)\s*[）)]")
+
+
+def _parse_author_line(body):
     for line in body:
         m = re.match(r"^\s*(作者|维护者)[：:]\s*(.+?)\s*$", line)
         if m:
             label = m.group(1)
             content = m.group(2)
-            m2 = re.match(r"\[@([^\]]+)\]\(([^)]+)\)", content)
+            m2 = re.match(r"\[@([^\]]+)\]\(([^)]+)\)\s*(.*)$", content)
             if m2:
-                return m2.group(1), m2.group(2), label
-            if content.startswith("@"):
-                return content[1:], "", label
+                name, url, tail = m2.group(1), m2.group(2), m2.group(3)
+            elif content.startswith("@"):
+                m3 = re.match(r"@([^\s（(]+)\s*(.*)$", content)
+                name, url, tail = m3.group(1), "", m3.group(2)
+            else:
+                continue
+            nick = ""
+            nm = _RE_AUTHOR_NICK.search(name)
+            if nm:
+                nick = nm.group(1).strip()
+                name = name[:nm.start()].strip()
+            elif tail:
+                nm = _RE_AUTHOR_NICK.search(tail)
+                if nm:
+                    nick = nm.group(1).strip()
+            return name, url, label, nick
     return None
+
+
+def _author_nick_html(nick):
+    """作者行尾的群内昵称注释：灰字小号、非链接（与 @handle 区分）。"""
+    if not nick:
+        return ""
+    return ('<span class="author-nick" title="QQ 群内昵称">（群内：%s）</span>'
+            % _esc(nick))
+
+
+def _index_extract_author(body):
+    return _parse_author_line(body)
 
 
 def _index_extract_tags(body):
@@ -459,12 +492,12 @@ def _index_card(item):
                  % badge_html(other_tags)) if other_tags else ""
     author_html = ""
     if item.get("author"):
-        name, url, label = item["author"]
+        name, url, label, nick = item["author"]
         if url:
-            author_html = ('<div class="author">%s：<a href="%s" target="_blank">@%s</a></div>'
-                           % (label, url, name))
+            author_html = ('<div class="author">%s：<a href="%s" target="_blank">@%s</a>%s</div>'
+                           % (label, url, name, _author_nick_html(nick)))
         else:
-            author_html = '<div class="author">%s：@%s</div>' % (label, name)
+            author_html = '<div class="author">%s：@%s%s</div>' % (label, name, _author_nick_html(nick))
     return """    <article class="card" data-repo="%(repo)s" data-name="%(name)s"%(facet)s>
       <div class="card-top">
         <div class="card-name">%(icon)s<a href="%(link)s" target="_blank">%(display)s</a>%(kind)s</div>
@@ -718,6 +751,7 @@ INDEX_HTML = """<!DOCTYPE html>
   }
   .author { font-size: 13px; color: var(--text-muted); }
   .author a { color: var(--intel-blue); text-decoration: none; font-weight: 600; }
+  .author-nick { font-size: 12px; color: var(--text-muted); font-weight: 400; }
   footer { text-align: center; margin-top: 40px; font-size: 12px; color: var(--text-muted); }
   footer a { color: var(--intel-blue); text-decoration: none; }
 </style>
@@ -902,17 +936,7 @@ def build_index(readme_path, token):
 # ---------------------------------------------------------------------------
 
 def _links_extract_author(body):
-    for line in body:
-        m = re.match(r"^\s*(作者|维护者)[：:]\s*(.+?)\s*$", line)
-        if m:
-            label = m.group(1)
-            content = m.group(2)
-            m2 = re.match(r"\[@([^\]]+)\]\(([^)]+)\)", content)
-            if m2:
-                return m2.group(1), m2.group(2), label
-            if content.startswith("@"):
-                return content[1:], "", label
-    return None
+    return _parse_author_line(body)
 
 
 def _links_extract_urls(body):
@@ -967,12 +991,12 @@ def _links_render_desc(body):
 def _links_card(item):
     author_html = ""
     if item.get("author"):
-        name, url, label = item["author"]
+        name, url, label, nick = item["author"]
         if url:
-            author_html = ('<div class="author-row">%s：<a href="%s" target="_blank">@%s</a></div>'
-                           % (label, url, name))
+            author_html = ('<div class=\"author-row\">%s：<a href=\"%s\" target=\"_blank\">@%s</a>%s</div>'
+                           % (label, url, name, _author_nick_html(nick)))
         else:
-            author_html = '<div class="author-row">%s：@%s</div>' % (label, name)
+            author_html = '<div class="author-row">%s：@%s%s</div>' % (label, name, _author_nick_html(nick))
     addr_rows = "".join(
         '<div class="addr-row">%s<a href="%s" target="_blank">%s</a>%s</div>'
         % ('<span class="label">%s：</span>' % lbl if lbl else "", u, t,
@@ -1063,6 +1087,7 @@ LINKS_HTML = """<!DOCTYPE html>
   .addr-row a:hover { text-decoration: underline; }
   .author-row { font-size: 13px; color: var(--text-muted); }
   .author-row a { color: var(--intel-blue); text-decoration: none; font-weight: 600; }
+  .author-nick { font-size: 12px; color: var(--text-muted); font-weight: 400; }
 
   footer { text-align: center; margin-top: 40px; font-size: 12px; color: var(--text-muted); }
   footer a { color: var(--intel-blue); text-decoration: none; }
@@ -1144,17 +1169,7 @@ def _cloud_split_subsections(body):
 
 
 def _cloud_extract_author(body):
-    for line in body:
-        m = re.match(r"^\s*(作者|维护者)[：:]\s*(.+?)\s*$", line)
-        if m:
-            label = m.group(1)
-            content = m.group(2)
-            m2 = re.match(r"\[@([^\]]+)\]\(([^)]+)\)", content)
-            if m2:
-                return m2.group(1), m2.group(2), label
-            if content.startswith("@"):
-                return content[1:], "", label
-    return None
+    return _parse_author_line(body)
 
 
 def _cloud_extract_urls(body):
@@ -1248,12 +1263,12 @@ def _cloud_sub_block(sub):
     addr_rows = _cloud_render_addr_rows(urls)
     author_html = ""
     if author:
-        name, url, label = author
+        name, url, label, nick = author
         if url:
-            author_html = ('<div class="author-row">%s：<a href="%s" target="_blank">@%s</a></div>'
-                           % (label, url, name))
+            author_html = ('<div class=\"author-row\">%s：<a href=\"%s\" target=\"_blank\">@%s</a>%s</div>'
+                           % (label, url, name, _author_nick_html(nick)))
         else:
-            author_html = '<div class="author-row">%s：@%s</div>' % (label, name)
+            author_html = '<div class="author-row">%s：@%s%s</div>' % (label, name, _author_nick_html(nick))
     return ('<div class="sub-block">'
             '<div class="sub-title">%s</div>'
             '<div class="card-desc">%s</div>'
@@ -1266,12 +1281,12 @@ def _cloud_card(item):
     if not item.get("subs"):
         author_html = ""
         if item.get("author"):
-            name, url, label = item["author"]
+            name, url, label, nick = item["author"]
             if url:
-                author_html = ('<div class="author-row">%s：<a href="%s" target="_blank">@%s</a></div>'
-                               % (label, url, name))
+                author_html = ('<div class="author-row">%s：<a href="%s" target="_blank">@%s</a>%s</div>'
+                               % (label, url, name, _author_nick_html(nick)))
             else:
-                author_html = '<div class="author-row">%s：@%s</div>' % (label, name)
+                author_html = '<div class="author-row">%s：@%s%s</div>' % (label, name, _author_nick_html(nick))
         addr_rows = _cloud_render_addr_rows(item["urls"])
         return """    <article class="card">
       <div class="card-name"><a href="%(link)s" target="_blank">%(display)s</a></div>
@@ -1371,6 +1386,7 @@ CLOUD_HTML = """<!DOCTYPE html>
   .addr-row a:hover { text-decoration: underline; }
   .author-row { font-size: 13px; color: var(--text-muted); }
   .author-row a { color: var(--intel-blue); text-decoration: none; font-weight: 600; }
+  .author-nick { font-size: 12px; color: var(--text-muted); font-weight: 400; }
 
   .sub-block {
     border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px;
@@ -1465,17 +1481,7 @@ def _opt_split_subsections(body):
 
 
 def _opt_extract_author(body):
-    for line in body:
-        m = re.match(r"^\s*(作者|维护者)[：:]\s*(.+?)\s*$", line)
-        if m:
-            label = m.group(1)
-            content = m.group(2)
-            m2 = re.match(r"\[@([^\]]+)\]\(([^)]+)\)", content)
-            if m2:
-                return m2.group(1), m2.group(2), label
-            if content.startswith("@"):
-                return content[1:], "", label
-    return None
+    return _parse_author_line(body)
 
 
 def _opt_extract_urls(body):
@@ -1556,12 +1562,12 @@ def _opt_sub_block(sub):
     addr_rows = _opt_render_addr_rows(urls)
     author_html = ""
     if author:
-        name, url, label = author
+        name, url, label, nick = author
         if url:
-            author_html = ('<div class="author-row">%s：<a href="%s" target="_blank">@%s</a></div>'
-                           % (label, url, name))
+            author_html = ('<div class=\"author-row\">%s：<a href=\"%s\" target=\"_blank\">@%s</a>%s</div>'
+                           % (label, url, name, _author_nick_html(nick)))
         else:
-            author_html = '<div class="author-row">%s：@%s</div>' % (label, name)
+            author_html = '<div class="author-row">%s：@%s%s</div>' % (label, name, _author_nick_html(nick))
     return ('<div class="sub-block">'
             '<div class="sub-title">%s</div>'
             '<div class="card-desc">%s</div>'
@@ -1574,12 +1580,12 @@ def _opt_card(item):
     if not item.get("subs"):
         author_html = ""
         if item.get("author"):
-            name, url, label = item["author"]
+            name, url, label, nick = item["author"]
             if url:
-                author_html = ('<div class="author-row">%s：<a href="%s" target="_blank">@%s</a></div>'
-                               % (label, url, name))
+                author_html = ('<div class="author-row">%s：<a href="%s" target="_blank">@%s</a>%s</div>'
+                               % (label, url, name, _author_nick_html(nick)))
             else:
-                author_html = '<div class="author-row">%s：@%s</div>' % (label, name)
+                author_html = '<div class="author-row">%s：@%s%s</div>' % (label, name, _author_nick_html(nick))
         addr_rows = _opt_render_addr_rows(item["urls"])
         return """    <article class="card">
       <div class="card-name"><a href="%(link)s" target="_blank">%(display)s</a></div>
@@ -1672,6 +1678,7 @@ OPT_HTML = """<!DOCTYPE html>
   .addr-row a:hover { text-decoration: underline; }
   .author-row { font-size: 13px; color: var(--text-muted); }
   .author-row a { color: var(--intel-blue); text-decoration: none; font-weight: 600; }
+  .author-nick { font-size: 12px; color: var(--text-muted); font-weight: 400; }
 
   .sub-block {
     border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px;
@@ -1825,6 +1832,7 @@ GROUP_HTML = """<!DOCTYPE html>
   .addr-row a:hover { text-decoration: underline; }
   .author-row { font-size: 13px; color: var(--text-muted); }
   .author-row a { color: var(--intel-blue); text-decoration: none; font-weight: 600; }
+  .author-nick { font-size: 12px; color: var(--text-muted); font-weight: 400; }
 
   .group-hero {
     max-width: 700px; margin: 40px auto; text-align: center;
