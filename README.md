@@ -109,7 +109,7 @@ Aila 0.4 版本以后，引入了 A770(dg2）专用的 Aurex 算子库，支持 
 
 项目地址：https://github.com/Blackwood416/Aila
 
-作者：[@Blackwood416](https://github.com/Blackwood416)
+作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
 Tag: Orig，Q群，DG2/Xe-HPG，Windows，LLM推理，独立程序
 
@@ -125,7 +125,7 @@ Intel llm-scaler-omni 官方套件的独立 fork，为 **Arc A770 / DG2** 补齐
 
 项目地址：https://github.com/Blackwood416/ComfyUI-OmniXPU
 
-作者：[@Blackwood416](https://github.com/Blackwood416)
+作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
 Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，ComfyUI插件，OmniXPU
 
@@ -139,7 +139,7 @@ Intel llm-scaler 中 omni_xpu_kernel 的独立 fork，为 **DG2（A770）** 增�
 
 项目地址：https://github.com/Blackwood416/omni-xpu-kernel
 
-作者：[@Blackwood416](https://github.com/Blackwood416)
+作者：[@Blackwood416](https://github.com/Blackwood416)  （群内：Blackwood）
 
 Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，底层组件，OmniXPU
 
@@ -154,7 +154,7 @@ Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，底层组件，OmniXPU
 
 项目地址：https://github.com/JWLHS/int4-omnixpu
 
-作者：[@JWLHS](https://github.com/JWLHS)
+作者：[@JWLHS](https://github.com/JWLHS) （群内：老黄书）
 
 Tag: Orig，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
 
@@ -166,7 +166,7 @@ Tag: Orig，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
 
 项目地址：https://github.com/gggz114514-oss/XeSS-Video-Enhancement-Suite
 
-作者：[@gggz114514-oss](https://github.com/gggz114514-oss)
+作者：[@gggz114514-oss](https://github.com/gggz114514-oss) （群内：灰葉白鸠）
 
 Tag: Orig，Q群，IntelXPU通用，Windows，ComfyUI插件，独立程序
 
@@ -241,7 +241,7 @@ ai-toolkit-xpu 是 ostris/ai-toolkit 的 Intel Arc XPU 适配版，让这套开�
 
 项目地址：https://github.com/JWLHS/ai-toolkit-xpu
 
-作者：[@JWLHS](https://github.com/JWLHS)
+作者：[@JWLHS](https://github.com/JWLHS) （群内：老黄书）
 
 Tag: Fork，Q群，IntelXPU通用，Windows，模型训练，独立程序
 
@@ -255,7 +255,7 @@ Tag: Fork，Q群，IntelXPU通用，Windows，模型训练，独立程序
 
 项目地址：https://github.com/Blackwood416/comfy-aimdo-xpu
 
-作者：[@Blackwood416](https://github.com/Blackwood416)
+作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
 Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，底层组件，OmniXPU
 
@@ -267,7 +267,7 @@ Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，底层组件，OmniXPU
 
 项目地址：https://github.com/Blackwood416/comfy-mono-decode-xpu
 
-作者：[@Blackwood416](https://github.com/Blackwood416)
+作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
 Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，ComfyUI插件，OmniXPU
 
@@ -305,7 +305,7 @@ Tag: Orig，社区，多架构，Windows+Linux，LLM推理，独立程序
 
 项目地址：https://github.com/Blackwood416/A770-Kernel-Optimization
 
-作者：[@Blackwood416](https://github.com/Blackwood416)
+作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
 Tag: Orig，Q群，DG2/Xe-HPG，Windows+Linux，AgentSkill
 
@@ -329,7 +329,7 @@ sd-scripts-xpu 是 kohya-ss/sd-scripts 的 Intel XPU 适配分支，面向 Arc �
 
 项目地址：https://github.com/Jianmiao/sd-scripts-xpu
 
-作者：[@Jianmiao](https://github.com/Jianmiao)
+作者：[@Jianmiao](https://github.com/Jianmiao) （群内：Jianmiao坚喵）
 
 Tag: Fork，Q群，IntelXPU通用，Windows+Linux，模型训练，独立程序
 
@@ -341,7 +341,7 @@ ComfyUI-GGUF-XPU 是 ComfyUI-GGUF 的 Intel 显卡分支，让 GGUF 量化模型
 
 项目地址：https://github.com/ggg233m/ComfyUI-GGUF-XPU
 
-作者：[@ggg233m](https://github.com/ggg233m)
+作者：[@ggg233m](https://github.com/ggg233m) （群内：233喵）
 
 Tag: Fork，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
 
@@ -379,7 +379,7 @@ Tag: Fork，社区，多架构，Windows+Linux，LLM推理，独立程序
 
 项目地址：https://github.com/zhaoyshine/c0ven
 
-作者：[@zhaoyshine](https://github.com/zhaoyshine)
+作者：[@zhaoyshine](https://github.com/zhaoyshine) （群内：tron）
 
 Tag: Fork，Q群，多架构，Linux，LLM推理，独立程序
 
@@ -391,7 +391,7 @@ Tag: Fork，Q群，多架构，Linux，LLM推理，独立程序
 
 项目地址：https://github.com/Jianmiao/npux
 
-作者：[@Jianmiao](https://github.com/Jianmiao)
+作者：[@Jianmiao](https://github.com/Jianmiao) （群内：Jianmiao坚喵）
 
 Tag: Orig，Q群，NPU，Windows，底层组件，性能加速
 
