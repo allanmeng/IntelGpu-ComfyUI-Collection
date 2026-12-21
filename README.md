@@ -387,7 +387,7 @@ Tag: Fork，Q群，多架构，Linux，LLM推理，独立程序
 
 ## npux
 
-面向 **Intel Meteor Lake 平台**的自研推理后端：核心路径绕开 OpenVINO runtime， 直接使用编译器 C 接口（VCL）与 Level Zero 扩展（ZE_extension_graph）在 NPU3720 上执行； 同时支持 Intel Arc GPU（PyTorch XPU）参与 SDXL 计算，让 NPU 与 GPU 共用同一份 DRAM 原始权重池并行推理。 NPUX 自研整图执行后端只保留 NPU 与 CPU 两套；原实验性自研 OpenCL GPU 后端与离线 QDQ 实验已移除。
+面向 **Intel NPU**的自研推理后端：核心路径绕开 OpenVINO runtime， 直接使用编译器 C 接口（VCL）与 Level Zero 扩展（ZE_extension_graph）在 NPU3720 上执行； 同时支持 Intel Arc GPU（PyTorch XPU）参与 SDXL 计算，让 NPU 与 GPU 共用同一份 DRAM 原始权重池并行推理。 NPUX 自研整图执行后端只保留 NPU 与 CPU 两套；原实验性自研 OpenCL GPU 后端与离线 QDQ 实验已移除。
 
 项目地址：https://github.com/Jianmiao/npux
 
