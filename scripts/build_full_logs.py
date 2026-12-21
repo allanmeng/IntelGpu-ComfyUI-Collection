@@ -1024,12 +1024,70 @@ CHROME_CHIPS = (
     ("../links.html", "环境依赖", 0),
     ("../cloud_drive_collection.html", "资源聚合", 0),
     ("../comfyui_opt.html", "工作台优化", 0),
-    ("../logs.html", "执行日志", 0),
     ("../full-logs.html", "完整日志", 1),
     ("../group.html", "互助社群", 0),
-    ("https://blog.blackwood.cv/news/latest", "Intel GPU生态日报 ↗", 2),
-    ("https://comfyui-wiki.com/zh/news", "ComfyUI新闻动态 ↗", 2),
 )
+
+# ---------------------------------------------------------------------------
+# 顶部通栏（站外资源）：与 scripts/generate_pages.py 的 TOPBAR_LINKS / TOPBAR_CSS /
+# topbar_html() 保持同一份内容（2026-12-21 Allan 定：站外入口进顶条，主导航只留
+# 站内栏目；旧版「执行日志」撤出导航）。详情页由 decorate_text() 插到 <body> 后，
+# 聚合页由 build_html() 直接写进模版。
+# ---------------------------------------------------------------------------
+TOPBAR_LINKS = (
+    ("Intel GPU 生态日报", "https://blog.blackwood.cv/news/latest"),
+    ("ComfyUI 新闻动态", "https://comfyui-wiki.com/zh/news"),
+    ("B65 LLM 基准看板", "https://fogliaye91-cmd.github.io/arc-b65-llm-bench/"),
+)
+
+TOPBAR_CSS = """/* 顶部通栏：站外资源（样式与 groupx 参考页一致） */
+.topbar{width:100%;background:#005a99;color:#eaf4fd}
+.topbar-inner{
+  max-width:1100px;margin:0 auto;padding:0 20px;
+  min-height:30px;display:flex;align-items:center;justify-content:space-between;
+  gap:6px 16px;flex-wrap:wrap;font-size:12px;line-height:1.5;
+}
+.topbar-brand{color:#b9dcf7;letter-spacing:.3px;white-space:nowrap;padding:5px 0}
+.topbar-links{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.topbar-links a{color:#fff;text-decoration:none;white-space:nowrap;padding:5px 0}
+.topbar-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.topbar-links a:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:3px}
+.topbar-links .sep{color:#a6d0f0;user-select:none}
+@media (max-width:560px){
+  .topbar-inner{justify-content:center;padding:4px 12px 5px;font-size:11px}
+  .topbar-brand{display:none}
+  .topbar-links{justify-content:center;gap:2px 7px}
+}
+"""
+
+TOPBAR_START = "<!--fl-topbar:start-->"
+TOPBAR_END = "<!--fl-topbar:end-->"
+TOPBAR_RE = re.compile(r"\n?" + re.escape(TOPBAR_START) + r".*?" + re.escape(TOPBAR_END) + r"\n?",
+                       re.S)
+
+
+def topbar_html():
+    """顶条 HTML：左「站外资源」标签 + 右侧常驻站外链接（新标签页打开）。"""
+    links = []
+    for i, (label, url) in enumerate(TOPBAR_LINKS):
+        if i:
+            links.append('      <span class="sep">·</span>')
+        links.append('      <a href="%s" target="_blank" rel="noopener">%s ↗</a>'
+                     % (esc(url), esc(label)))
+    return ('<div class="topbar">\n'
+            '  <div class="topbar-inner">\n'
+            '    <span class="topbar-brand">站外资源</span>\n'
+            '    <nav class="topbar-links" aria-label="站外资源">\n'
+            '%s\n'
+            '    </nav>\n'
+            '  </div>\n'
+            '</div>' % "\n".join(links))
+
+
+def topbar_block():
+    """详情页注入块：<style> + 顶条，整块插在 <body> 之后（全宽、在 main 容器外）。"""
+    return (TOPBAR_START + "\n<style>\n" + TOPBAR_CSS + "</style>\n"
+            + topbar_html() + "\n" + TOPBAR_END)
 
 # 头部说明行：固定文案，不随档案变化（档案名/时间在分割线下面的正文标题里）
 CHROME_NOTE = ("每份档案 = 一次执行的完整上下文：运行环境、模型加载、时间轴、"
@@ -1111,11 +1169,15 @@ def decorate_text(s):
     """
     orig = s
     s = CHROME_RE.sub("", s)
+    s = TOPBAR_RE.sub("", s)
     if "<main>" not in s:
         return orig, "no-anchor"
-    if CHROME_START in s:  # 只可能出现在正文里，别乱插
+    if CHROME_START in s or TOPBAR_START in s:  # 只可能出现在正文里，别乱插
         return orig, "no-anchor"
     s = s.replace("<main>", "<main>\n" + chrome_block(), 1)
+    m = re.search(r"<body[^>]*>", s)
+    if m:
+        s = s[:m.end()] + "\n" + topbar_block() + s[m.end():]
     if s == orig:
         return orig, "same"
     return s, "ok"
@@ -1173,6 +1235,7 @@ def html_matches(src, dst):
     with open(dst, encoding="utf-8") as f:
         b = f.read()
     b = CHROME_RE.sub("", b)
+    b = TOPBAR_RE.sub("", b)
     return a == b
 
 
@@ -1306,6 +1369,8 @@ CSS = """
     border: 1px solid #c8e0f5; border-radius: 10px; padding: 10px 16px;
     font-size: 13px; color: var(--intel-blue-dark); text-align: center; line-height: 1.8;
   }
+  .sort-banner a { color: var(--intel-blue-dark); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+  .sort-banner a:hover { color: var(--intel-blue); }
   /* 筛选器：整条做成一张胶囊卡片（白底 / 细边 / 轻投影 / 大圆角）。
      左侧「标签 + 下拉」三组，右侧「找到 x 条 共 N 条 + ↻ 重置」。
      窄屏自然换行，靠 margin-left:auto 保证换行后状态仍贴右。 */
@@ -1482,11 +1547,8 @@ CHIPS = """      <a class="chip" href="index.html">项目收集</a>
       <a class="chip" href="links.html">环境依赖</a>
       <a class="chip" href="cloud_drive_collection.html">资源聚合</a>
       <a class="chip" href="comfyui_opt.html">工作台优化</a>
-      <a class="chip" href="logs.html">执行日志</a>
       <span class="chip chip-active">完整日志</span>
-      <a class="chip" href="group.html">互助社群</a>
-      <a class="chip" href="https://blog.blackwood.cv/news/latest" target="_blank" rel="noopener">Intel GPU生态日报 ↗</a>
-      <a class="chip" href="https://comfyui-wiki.com/zh/news" target="_blank" rel="noopener">ComfyUI新闻动态 ↗</a>"""
+      <a class="chip" href="group.html">互助社群</a>"""
 
 
 def role_by_key(key, value, cls=""):
@@ -2021,6 +2083,7 @@ def cmd_build(dry):
 <style>%(css)s</style>
 </head>
 <body>
+%(topbar)s
 <div class="container">
 
   <header>
@@ -2032,7 +2095,7 @@ def cmd_build(dry):
   </header>
 
   <div class="sort-banner">
-    共 %(n)d 份档案 · 按时间倒排（新 → 旧）· 由本地脚本从各档案的 <code>.full_log.json</code> 渲染，远端不参与生成 · 点击卡片进入完整档案
+    共 %(n)d 份档案 · 按时间倒排（新 → 旧）· 由本地脚本从各档案的 <code>.full_log.json</code> 渲染，远端不参与生成 · 点击卡片进入完整档案 · <a href="logs.html" target="_blank" rel="noopener">从这里查询旧档案</a>
   </div>
 
 %(filters)s%(body)s
@@ -2045,8 +2108,8 @@ def cmd_build(dry):
 </div>
 %(script)s</body>
 </html>
-""" % {"css": CSS, "chips": CHIPS, "n": len(rows),
-       "filters": fbar, "body": body, "script": script_block}
+""" % {"css": CSS + TOPBAR_CSS, "chips": CHIPS, "n": len(rows),
+       "topbar": topbar_html(), "filters": fbar, "body": body, "script": script_block}
 
     if dry:
         print("[dry-run] 将写入 %s（%d 份档案）" % (PAGE, len(rows)))

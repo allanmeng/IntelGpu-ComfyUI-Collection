@@ -159,9 +159,39 @@
   .lg-omni { color: #005a99; }
   .lg-prog { color: #8c959f; }
 
+  /* 顶部通栏：站外资源（2026-12-21 定稿，样式与 groupx 参考页一致） */
+  .topbar { width: 100%; background: #005a99; color: #eaf4fd; }
+  .topbar-inner {
+    max-width: 1100px; margin: 0 auto; padding: 0 20px;
+    min-height: 30px; display: flex; align-items: center; justify-content: space-between;
+    gap: 6px 16px; flex-wrap: wrap; font-size: 12px; line-height: 1.5;
+  }
+  .topbar-brand { color: #b9dcf7; letter-spacing: 0.3px; white-space: nowrap; padding: 5px 0; }
+  .topbar-links { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
+  .topbar-links a { color: #ffffff; text-decoration: none; white-space: nowrap; padding: 5px 0; }
+  .topbar-links a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
+  .topbar-links a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; border-radius: 3px; }
+  .topbar-links .sep { color: #a6d0f0; user-select: none; }
+  @media (max-width: 560px) {
+    .topbar-inner { justify-content: center; padding: 4px 12px 5px; font-size: 11px; }
+    .topbar-brand { display: none; }
+    .topbar-links { justify-content: center; gap: 2px 7px; }
+  }
 </style>
 </head>
 <body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="topbar-brand">站外资源</span>
+    <nav class="topbar-links" aria-label="站外资源">
+      <a href="https://blog.blackwood.cv/news/latest" target="_blank" rel="noopener">Intel GPU 生态日报 ↗</a>
+      <span class="sep">·</span>
+      <a href="https://comfyui-wiki.com/zh/news" target="_blank" rel="noopener">ComfyUI 新闻动态 ↗</a>
+      <span class="sep">·</span>
+      <a href="https://fogliaye91-cmd.github.io/arc-b65-llm-bench/" target="_blank" rel="noopener">B65 LLM 基准看板 ↗</a>
+    </nav>
+  </div>
+</div>
 <div class="container">
 
   <header>
@@ -172,11 +202,8 @@
       <a class="chip" href="../links.html">环境依赖</a>
       <a class="chip" href="../cloud_drive_collection.html">资源聚合</a>
       <a class="chip" href="../comfyui_opt.html">工作台优化</a>
-      <span class="chip chip-active">执行日志</span>
       <a class="chip" href="../full-logs.html">完整日志</a>
       <a class="chip" href="../group.html">互助社群</a>
-      <a class="chip" href="https://blog.blackwood.cv/news/latest" target="_blank" rel="noopener">Intel GPU生态日报 ↗</a>
-      <a class="chip" href="https://comfyui-wiki.com/zh/news" target="_blank" rel="noopener">ComfyUI新闻动态 ↗</a>
     </div>
   </header>
 

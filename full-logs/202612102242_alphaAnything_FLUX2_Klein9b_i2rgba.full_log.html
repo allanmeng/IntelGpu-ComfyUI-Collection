@@ -213,7 +213,41 @@ table.stack td>span.dim{grid-column:2}
    显眼的空条，居中更好看（图片留白是同色，看不出来，所以只对视频这么做） */
 .art video{max-height:360px;margin:0 auto}
 }
-</style></head><body><main>
+</style></head><body>
+<!--fl-topbar:start-->
+<style>
+/* 顶部通栏：站外资源（样式与 groupx 参考页一致） */
+.topbar{width:100%;background:#005a99;color:#eaf4fd}
+.topbar-inner{
+  max-width:1100px;margin:0 auto;padding:0 20px;
+  min-height:30px;display:flex;align-items:center;justify-content:space-between;
+  gap:6px 16px;flex-wrap:wrap;font-size:12px;line-height:1.5;
+}
+.topbar-brand{color:#b9dcf7;letter-spacing:.3px;white-space:nowrap;padding:5px 0}
+.topbar-links{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.topbar-links a{color:#fff;text-decoration:none;white-space:nowrap;padding:5px 0}
+.topbar-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.topbar-links a:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:3px}
+.topbar-links .sep{color:#a6d0f0;user-select:none}
+@media (max-width:560px){
+  .topbar-inner{justify-content:center;padding:4px 12px 5px;font-size:11px}
+  .topbar-brand{display:none}
+  .topbar-links{justify-content:center;gap:2px 7px}
+}
+</style>
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="topbar-brand">站外资源</span>
+    <nav class="topbar-links" aria-label="站外资源">
+      <a href="https://blog.blackwood.cv/news/latest" target="_blank" rel="noopener">Intel GPU 生态日报 ↗</a>
+      <span class="sep">·</span>
+      <a href="https://comfyui-wiki.com/zh/news" target="_blank" rel="noopener">ComfyUI 新闻动态 ↗</a>
+      <span class="sep">·</span>
+      <a href="https://fogliaye91-cmd.github.io/arc-b65-llm-bench/" target="_blank" rel="noopener">B65 LLM 基准看板 ↗</a>
+    </nav>
+  </div>
+</div>
+<!--fl-topbar:end--><main>
 <!--fl-chrome:start-->
 <style>
 /* 站点头部：照抄 exelog 详情页（居中 30px 蓝色站名 / 一行说明 / 胶囊 chips） */
@@ -244,7 +278,7 @@ main > h1{overflow-wrap:anywhere}
   <header>
     <h1>IntelGpu-ComfyUI-Collection</h1>
       <p class="note">每份档案 = 一次执行的完整上下文：运行环境、模型加载、时间轴、原始日志、工作流结构、产物</p>
-    <div class="chips"><a class="chip" href="../index.html">项目收集</a><a class="chip" href="../links.html">环境依赖</a><a class="chip" href="../cloud_drive_collection.html">资源聚合</a><a class="chip" href="../comfyui_opt.html">工作台优化</a><a class="chip" href="../logs.html">执行日志</a><span class="chip chip-active">完整日志</span><a class="chip" href="../group.html">互助社群</a><a class="chip" href="https://blog.blackwood.cv/news/latest" target="_blank" rel="noopener">Intel GPU生态日报 ↗</a><a class="chip" href="https://comfyui-wiki.com/zh/news" target="_blank" rel="noopener">ComfyUI新闻动态 ↗</a></div>
+    <div class="chips"><a class="chip" href="../index.html">项目收集</a><a class="chip" href="../links.html">环境依赖</a><a class="chip" href="../cloud_drive_collection.html">资源聚合</a><a class="chip" href="../comfyui_opt.html">工作台优化</a><span class="chip chip-active">完整日志</span><a class="chip" href="../group.html">互助社群</a></div>
   </header>
   <hr class="rule">
   <a class="back" href="../full-logs.html" id="fl-back">&#8592; 返回档案列表</a>

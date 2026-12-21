@@ -4,3 +4,6 @@ __pycache__/
 
 # build_full_logs.py --rm 的回收站：删掉的档案挪到这里，不入库也不发布
 full-logs/_trash/
+
+# groupx.html：顶条/群友出品的本地参考预览稿，只给 Allan 看效果，不入库、不同步远端（2026-12-21 定）
+groupx.html

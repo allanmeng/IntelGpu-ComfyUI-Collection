@@ -42,6 +42,8 @@
     border: 1px solid #c8e0f5; border-radius: 10px; padding: 10px 16px;
     font-size: 13px; color: var(--intel-blue-dark); text-align: center; line-height: 1.8;
   }
+  .sort-banner a { color: var(--intel-blue-dark); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+  .sort-banner a:hover { color: var(--intel-blue); }
   /* 筛选器：整条做成一张胶囊卡片（白底 / 细边 / 轻投影 / 大圆角）。
      左侧「标签 + 下拉」三组，右侧「找到 x 条 共 N 条 + ↻ 重置」。
      窄屏自然换行，靠 margin-left:auto 保证换行后状态仍贴右。 */
@@ -212,9 +214,39 @@
   .empty { text-align: center; color: var(--text-muted); font-size: 14px; padding: 48px 0; }
   footer { text-align: center; margin-top: 40px; font-size: 12px; color: var(--text-muted); }
   footer a { color: var(--intel-blue); text-decoration: none; }
+/* 顶部通栏：站外资源（样式与 groupx 参考页一致） */
+.topbar{width:100%;background:#005a99;color:#eaf4fd}
+.topbar-inner{
+  max-width:1100px;margin:0 auto;padding:0 20px;
+  min-height:30px;display:flex;align-items:center;justify-content:space-between;
+  gap:6px 16px;flex-wrap:wrap;font-size:12px;line-height:1.5;
+}
+.topbar-brand{color:#b9dcf7;letter-spacing:.3px;white-space:nowrap;padding:5px 0}
+.topbar-links{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.topbar-links a{color:#fff;text-decoration:none;white-space:nowrap;padding:5px 0}
+.topbar-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.topbar-links a:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:3px}
+.topbar-links .sep{color:#a6d0f0;user-select:none}
+@media (max-width:560px){
+  .topbar-inner{justify-content:center;padding:4px 12px 5px;font-size:11px}
+  .topbar-brand{display:none}
+  .topbar-links{justify-content:center;gap:2px 7px}
+}
 </style>
 </head>
 <body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="topbar-brand">站外资源</span>
+    <nav class="topbar-links" aria-label="站外资源">
+      <a href="https://blog.blackwood.cv/news/latest" target="_blank" rel="noopener">Intel GPU 生态日报 ↗</a>
+      <span class="sep">·</span>
+      <a href="https://comfyui-wiki.com/zh/news" target="_blank" rel="noopener">ComfyUI 新闻动态 ↗</a>
+      <span class="sep">·</span>
+      <a href="https://fogliaye91-cmd.github.io/arc-b65-llm-bench/" target="_blank" rel="noopener">B65 LLM 基准看板 ↗</a>
+    </nav>
+  </div>
+</div>
 <div class="container">
 
   <header>
@@ -225,16 +257,13 @@
       <a class="chip" href="links.html">环境依赖</a>
       <a class="chip" href="cloud_drive_collection.html">资源聚合</a>
       <a class="chip" href="comfyui_opt.html">工作台优化</a>
-      <a class="chip" href="logs.html">执行日志</a>
       <span class="chip chip-active">完整日志</span>
       <a class="chip" href="group.html">互助社群</a>
-      <a class="chip" href="https://blog.blackwood.cv/news/latest" target="_blank" rel="noopener">Intel GPU生态日报 ↗</a>
-      <a class="chip" href="https://comfyui-wiki.com/zh/news" target="_blank" rel="noopener">ComfyUI新闻动态 ↗</a>
     </div>
   </header>
 
   <div class="sort-banner">
-    共 18 份档案 · 按时间倒排（新 → 旧）· 由本地脚本从各档案的 <code>.full_log.json</code> 渲染，远端不参与生成 · 点击卡片进入完整档案
+    共 18 份档案 · 按时间倒排（新 → 旧）· 由本地脚本从各档案的 <code>.full_log.json</code> 渲染，远端不参与生成 · 点击卡片进入完整档案 · <a href="logs.html" target="_blank" rel="noopener">从这里查询旧档案</a>
   </div>
 
   <div class="filter-bar" id="fl-wrap" hidden>

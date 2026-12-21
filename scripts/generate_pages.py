@@ -149,20 +149,73 @@ NAV_TABS = [
     ("links.html", "环境依赖"),
     ("cloud_drive_collection.html", "资源聚合"),
     ("comfyui_opt.html", "工作台优化"),
-    ("logs.html", "执行日志"),
     ("full-logs.html", "完整日志"),
     ("group.html", "互助社群"),
 ]
 
-# 站外导航（chips 末尾追加，新标签页打开）
-EXTERNAL_NAV = [
-    ("Intel GPU生态日报", "https://blog.blackwood.cv/news/latest"),
-    ("ComfyUI新闻动态", "https://comfyui-wiki.com/zh/news"),
+# 顶部通栏（站外资源）：取代原先混在 chips 末尾的站外链接。
+# 2026-12-21 Allan 定：站外常驻入口放超窄顶条，主导航只留站内栏目；
+# 旧版「执行日志」(logs.html) 已停更，撤出主导航，仅在 full-logs.html 里留入口。
+TOPBAR_LINKS = [
+    ("Intel GPU 生态日报", "https://blog.blackwood.cv/news/latest"),
+    ("ComfyUI 新闻动态", "https://comfyui-wiki.com/zh/news"),
+    ("B65 LLM 基准看板", "https://fogliaye91-cmd.github.io/arc-b65-llm-bench/"),
 ]
+
+TOPBAR_CSS = """  /* 顶部通栏：站外资源（2026-12-21 定稿，样式与 groupx 参考页一致） */
+  .topbar { width: 100%; background: #005a99; color: #eaf4fd; }
+  .topbar-inner {
+    max-width: 1100px; margin: 0 auto; padding: 0 20px;
+    min-height: 30px; display: flex; align-items: center; justify-content: space-between;
+    gap: 6px 16px; flex-wrap: wrap; font-size: 12px; line-height: 1.5;
+  }
+  .topbar-brand { color: #b9dcf7; letter-spacing: 0.3px; white-space: nowrap; padding: 5px 0; }
+  .topbar-links { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
+  .topbar-links a { color: #ffffff; text-decoration: none; white-space: nowrap; padding: 5px 0; }
+  .topbar-links a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
+  .topbar-links a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; border-radius: 3px; }
+  .topbar-links .sep { color: #a6d0f0; user-select: none; }
+  @media (max-width: 560px) {
+    .topbar-inner { justify-content: center; padding: 4px 12px 5px; font-size: 11px; }
+    .topbar-brand { display: none; }
+    .topbar-links { justify-content: center; gap: 2px 7px; }
+  }
+"""
+
+
+def topbar_html():
+    """顶条 HTML：左「站外资源」标签 + 右侧常驻站外链接（新标签页打开）。"""
+    links = []
+    for i, (label, url) in enumerate(TOPBAR_LINKS):
+        if i:
+            links.append('      <span class="sep">·</span>')
+        links.append('      <a href="%s" target="_blank" rel="noopener">%s ↗</a>' % (url, label))
+    return ('<div class="topbar">\n'
+            '  <div class="topbar-inner">\n'
+            '    <span class="topbar-brand">站外资源</span>\n'
+            '    <nav class="topbar-links" aria-label="站外资源">\n'
+            '%s\n'
+            '    </nav>\n'
+            '  </div>\n'
+            '</div>' % "\n".join(links))
+
+
+def inject_topbar(html):
+    """把顶部通栏注入最终页面：首个 </style> 前插 TOPBAR_CSS，<body> 后插 topbar_html()。
+
+    对已含 class="topbar" 的页面幂等，重复调用不会叠两遍。
+    """
+    if 'class="topbar"' in html:
+        return html
+    if "</style>" in html:
+        html = html.replace("</style>", TOPBAR_CSS + "</style>", 1)
+    else:
+        html = html.replace("</head>", "<style>\n" + TOPBAR_CSS + "</style>\n</head>", 1)
+    return html.replace("<body>", "<body>\n" + topbar_html(), 1)
 
 
 def nav_html(active, prefix=""):
-    """Chips navigation, 'active' highlighted; 站内 tab + 站外链接（新标签页）。
+    """Chips navigation, 'active' highlighted（仅站内栏目；站外入口在顶条）。
 
     prefix：子目录页面（如 logs/<slug>.html）传 "../"，使相对链接回到站根。
     默认空串，站根页面输出与历史版本逐字节一致。
@@ -173,8 +226,6 @@ def nav_html(active, prefix=""):
             out.append('      <span class="chip chip-active">%s</span>' % label)
         else:
             out.append('      <a class="chip" href="%s%s">%s</a>' % (prefix, href, label))
-    for label, url in EXTERNAL_NAV:
-        out.append('      <a class="chip" href="%s" target="_blank" rel="noopener">%s ↗</a>' % (url, label))
     return "\n".join(out)
 
 
@@ -837,7 +888,7 @@ def build_index(readme_path, token):
     upd_ok = "%d/%d 项目更新成功" % (len(ok), len(items))
     cards = "\n\n".join(_index_card(it) for it in items)
     gen_time = datetime.now(TZ_CN).strftime("%Y/%m/%d %H:%M:%S")
-    return (INDEX_HTML
+    return inject_topbar(INDEX_HTML
             .replace("__NAV__", nav_html("index.html"))
             .replace("__FILTER__", _index_filter_html(items))
             .replace("__CARDS__", cards)
@@ -1064,7 +1115,7 @@ def build_links(links_path):
             "author": _links_extract_author(body),
         })
     cards = "\n\n".join(_links_card(it) for it in items)
-    return (LINKS_HTML
+    return inject_topbar(LINKS_HTML
             .replace("__NAV__", nav_html("links.html"))
             .replace("__CARDS__", cards))
 
@@ -1385,7 +1436,7 @@ def build_cloud_drive(cloud_path):
             "author": _cloud_extract_author(body),
         })
     cards = "\n\n".join(_cloud_card(it) for it in items)
-    return (CLOUD_HTML
+    return inject_topbar(CLOUD_HTML
             .replace("__NAV__", nav_html("cloud_drive_collection.html"))
             .replace("__CARDS__", cards))
 
@@ -1686,7 +1737,7 @@ def build_comfyui_opt(opt_path):
             "author": _opt_extract_author(body),
         })
     cards = "\n\n".join(_opt_card(it) for it in items)
-    return (OPT_HTML
+    return inject_topbar(OPT_HTML
             .replace("__NAV__", nav_html("comfyui_opt.html"))
             .replace("__CARDS__", cards))
 
@@ -1826,7 +1877,7 @@ __CARDS__
 
 def build_group():
     """group.html：静态社群页（独立模板 GROUP_HTML，结构与其他页无关）。"""
-    return (GROUP_HTML
+    return inject_topbar(GROUP_HTML
             .replace("__NAV__", nav_html("group.html"))
             .replace("__CARDS__", GROUP_CARD_HTML))
 
@@ -2622,7 +2673,7 @@ __NAV__
   </header>
 
   <div class="sort-banner">
-    <span class="dot"></span>按日期与时刻倒排（新 → 旧） · 指标由脚本从原始日志正则抽取 · 日期与时刻取自文件名（<code>YYYYMMDD-HHMM</code>），未标时刻时回退到首次入库时间 · 点击日志进入全文
+    <span class="dot"></span>旧版 · 2026-11-02 起不再新增
   </div>
 
   <h2 class="sec-title">全部日志</h2>
@@ -2773,7 +2824,7 @@ def _logs_detail(e):
     stamp = " ".join(x for x in [e.get("date_display"), e.get("time")] if x)
     subtitle = "%s · %s" % (e["file"], stamp) if stamp else e["file"]
 
-    return (LOG_DETAIL_HTML
+    return inject_topbar(LOG_DETAIL_HTML
             .replace("__CSS__", LOGS_CSS)
             .replace("__NAV__", nav_html("logs.html", prefix="../"))
             .replace("__PAGETITLE__", _esc(e["title"]))
@@ -2795,7 +2846,7 @@ def build_logs(logs_dir, out_dir):
     else:
         cards = '    <p class="empty">log-analysis/ 下还没有日志。</p>'
 
-    index = (LOGS_INDEX_HTML
+    index = inject_topbar(LOGS_INDEX_HTML
              .replace("__CSS__", LOGS_CSS)
              .replace("__NAV__", nav_html("logs.html"))
              .replace("__CARDS__", cards))
