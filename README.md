@@ -406,3 +406,29 @@ Tag: Orig，Q群，NPU，Windows，底层组件，性能加速
 作者：[@SergiioB](https://github.com/SergiioB)
 
 Tag: Orig，社区，BMG/Xe2，Linux，LLM推理，独立程序
+
+---
+
+## qwen4-a770-zen5-opt
+
+本项目针对 Intel Arc A770 16GB + Ryzen 7 9700X（Zen 5） 平台，系统优化 Qwen4-35B-A3B 模型的推理性能。基于 llama.cpp（Vulkan XMX + Zen 5 VNNI）与 Strata SYCL 双引擎，提供算子补丁、硬件取证、逐 token 等价校验及瓶颈拆账报告，并附带可复用的 Windows 快速部署脚本与实测数据。
+
+项目地址：https://github.com/solosunny211/qwen4-a770-zen5-opt
+
+作者：[@solosunny211](https://github.com/solosunny211) （群内：mmm）
+
+Tag: Orig，Q群，DG2/Xe-HPG，Windows，LLM推理，性能加速
+
+---
+
+## arc-b65-llm-bench
+
+该项目是 Intel Arc Pro B65 双卡平台的本地 LLM 推理基准库，强调测试可复现、结果可审计。仓库公开测试规范、冻结题库、测试台账与原始结果，覆盖多模型、长上下文及双卡张量并行场景，并提供性能对比数据和在线看板，整体面向 Linux/SYCL 环境，适合需要严谨性能参考的开发者。
+
+[查看交互看板](https://fogliaye91-cmd.github.io/arc-b65-llm-bench/)
+
+项目地址：https://github.com/fogliaye91-cmd/arc-b65-llm-bench
+
+作者：[@fogliaye91-cmd](https://github.com/fogliaye91-cmd) （群内：Yerik）
+
+Tag: Orig，Q群，BMG/Xe2，LLM推理，Bench
