@@ -206,21 +206,22 @@ table.stack td>span.dim{grid-column:2}
 </style></head><body>
 <!--fl-topbar:start-->
 <style>
-/* 顶部通栏：站外资源（样式与 groupx 参考页一致） */
-.topbar{width:100%;background:#005a99;color:#eaf4fd}
+/* 顶部通栏：站外资源（方案A 浅蓝低对比，与 groupx 参考页一致） */
+.topbar{width:100%;background:#eef5fc;color:#3b556d;border-bottom:1px solid #d5e4f3}
 .topbar-inner{
   max-width:1100px;margin:0 auto;padding:0 20px;
-  min-height:30px;display:flex;align-items:center;justify-content:space-between;
+  min-height:28px;display:flex;align-items:center;justify-content:space-between;
   gap:6px 16px;flex-wrap:wrap;font-size:12px;line-height:1.5;
 }
-.topbar-brand{color:#b9dcf7;letter-spacing:.3px;white-space:nowrap;padding:5px 0}
+.topbar-brand{color:#7b97b0;letter-spacing:.3px;white-space:nowrap;padding:4px 0}
 .topbar-links{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
-.topbar-links a{color:#fff;text-decoration:none;white-space:nowrap;padding:5px 0}
-.topbar-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
-.topbar-links a:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:3px}
-.topbar-links .sep{color:#a6d0f0;user-select:none}
+.topbar-links a{color:#0a63a8;text-decoration:none;white-space:nowrap;padding:4px 0}
+.topbar-links a:hover{color:#004e85;text-decoration:underline;text-underline-offset:3px}
+.topbar-links a:focus-visible{outline:2px solid #0071c5;outline-offset:1px;border-radius:3px}
+.topbar-links .sep{color:#b6cde0;user-select:none}
+.topbar-links .is-pending{color:#8aa5bc;border-bottom:1px dotted #b3c9dc;white-space:nowrap}
 @media (max-width:560px){
-  .topbar-inner{justify-content:center;padding:4px 12px 5px;font-size:11px}
+  .topbar-inner{justify-content:center;padding:4px 12px;font-size:11px}
   .topbar-brand{display:none}
   .topbar-links{justify-content:center;gap:2px 7px}
 }
