@@ -1,0 +1,1984 @@
+{
+  "schema": "comfy-full-log/1",
+  "id": "fulllog-3af29627-e1e8-4d8d-a654-c6ffbfdde744-Moss_00015_.png",
+  "generated_at": "2026-12-24T18:27:41.319+08:00",
+  "run": {
+    "run_id": "3af29627-e1e8-4d8d-a654-c6ffbfdde744",
+    "session_id": "sess-20261224-182041",
+    "sequence": 1,
+    "started_at": "2026-12-24T18:21:37.015+08:00",
+    "ended_at": "2026-12-24T18:26:00.417+08:00",
+    "duration_s": 271.22,
+    "duration_event_s": 263.4,
+    "status": "success",
+    "error": null,
+    "label": "冷启",
+    "label_basis": "本会话首次加载：Qwen35TEModel_、AutoencoderKL、MOSSImage",
+    "load_classes": [
+      "Qwen35TEModel_",
+      "AutoencoderKL",
+      "MOSSImage"
+    ],
+    "deliverable_count": 1,
+    "log_ref": {
+      "file": "user/comfyui.log",
+      "line_count": 39,
+      "segment_seconds": 263.4,
+      "seconds_from_log": 271.22,
+      "mode": "file"
+    }
+  },
+  "deliverable": {
+    "filename": "Moss_00015_.png",
+    "subfolder": "SnapRef",
+    "type": "output",
+    "node_id": "10",
+    "batch_index": 0,
+    "format": null,
+    "media": "image",
+    "size_bytes": 3049018,
+    "mtime": "2026-12-24T18:26:00.400+08:00",
+    "fingerprint": {
+      "algo": "sha256",
+      "value": "9610f70209f9b86449ccbce92d96d599bc546e71a2ff161a4539c9f1e1c82c8a"
+    },
+    "present": true,
+    "media_meta": {
+      "width": 1680,
+      "height": 1248,
+      "pixels": 2096640,
+      "source": "header",
+      "kind": "image"
+    },
+    "archive_name": "202612241821_SnapRef_Moss_双角色+模型优化_1.png"
+  },
+  "deliverables": [
+    {
+      "filename": "Moss_00015_.png",
+      "subfolder": "SnapRef",
+      "type": "output",
+      "node_id": "10",
+      "batch_index": 0,
+      "format": null,
+      "media": "image",
+      "size_bytes": 3049018,
+      "mtime": "2026-12-24T18:26:00.400+08:00",
+      "fingerprint": {
+        "algo": "sha256",
+        "value": "9610f70209f9b86449ccbce92d96d599bc546e71a2ff161a4539c9f1e1c82c8a"
+      },
+      "present": true,
+      "media_meta": {
+        "width": 1680,
+        "height": 1248,
+        "pixels": 2096640,
+        "source": "header",
+        "kind": "image"
+      },
+      "archive_name": "202612241821_SnapRef_Moss_双角色+模型优化_1.png"
+    }
+  ],
+  "repro": {
+    "env_hash": "bff96adf121e82df",
+    "config_hash": "b6d8764f59ec792a",
+    "run_hash": "026249704548f31b",
+    "seed": 125780443157150,
+    "note": "统计时按 run.run_id 去重：同一次执行的多份 full_log 共用同一 run_id，不是独立样本。"
+  },
+  "tags": {
+    "stamp": "202612241821",
+    "workflow": "SnapRef/Moss",
+    "scheme": "omnixpu加速",
+    "card": "B580",
+    "memory": "64G",
+    "test": "冷启",
+    "suggested_name": "202612241821_SnapRef/Moss_omnixpu加速_B580_64G_冷启",
+    "sources": {
+      "workflow": "输出节点 filename_prefix",
+      "scheme": "工作流执行日志中 omni_xpu_kernel 0.2.0b4+torch216.bmg 生效，且出现 [OmniXPU] 插件标记",
+      "card": "torch.xpu device_id",
+      "memory": "psutil 物理内存",
+      "test": "同一会话内模型加载顺序"
+    }
+  },
+  "accel": {
+    "scheme": "omnixpu加速",
+    "omnixpu": true,
+    "kernel": {
+      "active": true,
+      "version": "0.2.0b4+torch216.bmg",
+      "ops": "sdp, norm, rotary, linear_fp8, int8, layout",
+      "evidence": "omni_xpu_kernel 0.2.0b4+torch216.bmg - available: sdp, norm, rotary, linear_fp8, int8, layout"
+    },
+    "plugin": {
+      "active": true,
+      "installed": true,
+      "commit": null,
+      "adapters": {
+        "aimdo_memory_compiler_adapter": {
+          "state": "skipped",
+          "note": "disabled by env"
+        },
+        "quantized_matmul_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "sparse_attention_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "h3_te_int8_cr_adapter": {
+          "state": "skipped",
+          "note": "disabled by env"
+        },
+        "attention_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "rotary_adapter": {
+          "state": "skipped",
+          "note": "LTX split-half RoPE function not available"
+        },
+        "norm_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "qwen35_gdn_precision": {
+          "state": "applied",
+          "note": ""
+        },
+        "h3_rms_modulation_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "fp8_model_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "int8_ffn_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "dynamic_vram_boundary_trim": {
+          "state": "applied",
+          "note": ""
+        },
+        "xpu_ram_staging_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "lora_memory_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "writable_weight_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "qwen_image21_qkv_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "qwen_image21_cache_adapter": {
+          "state": "skipped",
+          "note": "unsupported Qwen Image 2.1 wrapper/cache contract"
+        },
+        "seedvr_ada_reshape_patch": {
+          "state": "applied",
+          "note": ""
+        },
+        "seedvr_capacity_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "large_video_preprocess_adapter": {
+          "state": "applied",
+          "note": ""
+        },
+        "legacy_interpolate_fix": {
+          "state": "skipped",
+          "note": "disabled by env"
+        },
+        "legacy_median_fix": {
+          "state": "skipped",
+          "note": "disabled by env"
+        }
+      },
+      "applied_count": 16,
+      "skipped_count": 6,
+      "evidence": "日志 44 行 [OmniXPU] 标记；日志有 ComfyUI-OmniXPU 加载耗时行"
+    },
+    "aimdo_XPU": {
+      "active": true,
+      "state": "enabled",
+      "version": "0.6.2",
+      "note": "",
+      "xpu_hook": true,
+      "dynamic_vram": true
+    },
+    "kitchen_XPU": {
+      "active": true,
+      "state": "available",
+      "version": "0.2.45",
+      "backend": "xpu",
+      "caps": "adaln, apply_rope, apply_rope1, apply_rope1_…",
+      "caps_count": 51
+    },
+    "env_flag": "1",
+    "basis": "工作流执行日志中 omni_xpu_kernel 0.2.0b4+torch216.bmg 生效，且出现 [OmniXPU] 插件标记",
+    "log_file": "F:\\ComfyUI-aki-v3\\ComfyUI\\user\\comfyui.log"
+  },
+  "env": {
+    "os": {
+      "platform": "Windows-11-10.0.22000-SP0",
+      "machine": "AMD64",
+      "hostname": "DESKTOP-53P5FI9",
+      "windows_build": "10.0.22000"
+    },
+    "python": {
+      "version": "3.13.11",
+      "executable": "F:\\ComfyUI-aki-v3\\python\\python.exe"
+    },
+    "torch": {
+      "version": "2.16.0+xpu",
+      "xpu_available": true,
+      "xpu_device_count": 1,
+      "mkldnn_enabled": true
+    },
+    "devices": [
+      {
+        "index": 0,
+        "name": "Intel(R) Arc(TM) B580 Graphics",
+        "device_id": 57867,
+        "device_id_hex": "0xE20B",
+        "model": "B580",
+        "total_memory_mb": 11946.2,
+        "driver_version": "1.17.39894+6",
+        "platform_name": "Intel(R) oneAPI Unified Runtime over Level-Zero V2",
+        "max_compute_units": 160
+      }
+    ],
+    "memory": {
+      "total_gb": 63.9,
+      "total_mb": 65405,
+      "label": "64G"
+    },
+    "comfy": {
+      "version": "0.50.0",
+      "argv": [],
+      "cpu": false,
+      "highvram": false,
+      "preview_method": "Latent2RGB",
+      "packages": {
+        "torch": "2.16.0+xpu",
+        "torchvision": "0.29.2+xpu",
+        "torchaudio": "2.11.1+xpu",
+        "psutil": "6.0.0",
+        "numpy": "2.3.2",
+        "accelerate": "1.12.0",
+        "transformers": "5.21.0",
+        "safetensors": "0.8.0",
+        "comfyui-frontend-package": "1.62.3",
+        "comfyui-workflow-templates": "0.11.145",
+        "comfyui-embedded-docs": "0.5.21",
+        "pillow": "12.3.0",
+        "aiohttp": "3.13.3"
+      }
+    },
+    "custom_nodes": [
+      {
+        "name": ".disabled",
+        "commit": null,
+        "remote": null
+      },
+      {
+        "name": "ComfyUI-AdvancedLivePortrait",
+        "commit": "3bba732915e22f18af0d221b9c5c282990181f1b",
+        "remote": "https://github.com/PowerHouseMan/ComfyUI-AdvancedLivePortrait"
+      },
+      {
+        "name": "ComfyUI-Aila-XPU",
+        "commit": "740fcd50be35ab172e19f98db06f7a172a577cc5",
+        "remote": "https://github.com/allanmeng/ComfyUI-Aila-XPU.git"
+      },
+      {
+        "name": "ComfyUI-CacheDiT",
+        "commit": "1d92bbd86ec59aa6223fe2368849b7413a1acb93",
+        "remote": "https://github.com/Jasonzzt/ComfyUI-CacheDiT"
+      },
+      {
+        "name": "ComfyUI-ClipProj",
+        "commit": "c01ba8fb8f41b4f2094dbd0b185cdc238fb6134c",
+        "remote": "https://github.com/nicolab28/ComfyUI-ClipProj"
+      },
+      {
+        "name": "ComfyUI-ConditioningKrea2Rebalance",
+        "commit": "a6adca736d986971f92b0c35a2cd040109589ea6",
+        "remote": "https://github.com/nova452/ComfyUI-ConditioningKrea2Rebalance"
+      },
+      {
+        "name": "ComfyUI-Custom-Scripts",
+        "commit": "609f3afaa74b2f88ef9ce8d939626065e3247469",
+        "remote": "https://github.com/pythongosssss/ComfyUI-Custom-Scripts"
+      },
+      {
+        "name": "ComfyUI-Easy-Use",
+        "commit": "f552f400d00bd4d5f9b87fde72ec5759a7626a10",
+        "remote": "https://github.com/yolain/ComfyUI-Easy-Use"
+      },
+      {
+        "name": "ComfyUI-EasyColorCorrector",
+        "commit": null,
+        "remote": null
+      },
+      {
+        "name": "ComfyUI-Frame-Interpolation",
+        "commit": "1dc610da0a3785753c8746eea1ffda77db1b2665",
+        "remote": "https://github.com/Fannovel16/ComfyUI-Frame-Interpolation"
+      },
+      {
+        "name": "ComfyUI-FreeMemory",
+        "commit": "44fc13f97feec9fdb50ccf342ad64eeb52a95512",
+        "remote": "https://github.com/ShmuelRonen/ComfyUI-FreeMemory"
+      },
+      {
+        "name": "ComfyUI-FullLog",
+        "commit": null,
+        "remote": null
+      },
+      {
+        "name": "ComfyUI-GGUF",
+        "commit": "6ea2651e7df66d7585f6ffee804b20e92fb38b8a",
+        "remote": "https://github.com/city96/ComfyUI-GGUF"
+      },
+      {
+        "name": "ComfyUI-GGUF-XPU",
+        "commit": "499d599eaff8c58307b680e0cd835a8be7ef882e",
+        "remote": "https://github.com/ggg233m/ComfyUI-GGUF-XPU.git"
+      },
+      {
+        "name": "ComfyUI-Image-Saver",
+        "commit": "f6ac6f0255da225ed433a4cb0ee34a9669433896",
+        "remote": "https://github.com/alexopus/ComfyUI-Image-Saver"
+      },
+      {
+        "name": "ComfyUI-Impact-Pack",
+        "commit": "662a650a1242881b6f364bb8c23a34e7fe5686a8",
+        "remote": "https://github.com/ltdrdata/ComfyUI-Impact-Pack"
+      },
+      {
+        "name": "ComfyUI-Impact-Subpack",
+        "commit": "b4bf952cde06df01eb3deff27d6dc6a9fc9d464a",
+        "remote": "https://github.com/ltdrdata/ComfyUI-Impact-Subpack"
+      },
+      {
+        "name": "ComfyUI-Inpaint-CropAndStitch",
+        "commit": "6005efc02f7745649118edd89cdd084c2b9bd3ae",
+        "remote": "https://github.com/lquesada/ComfyUI-Inpaint-CropAndStitch"
+      },
+      {
+        "name": "ComfyUI-Inspire-Pack",
+        "commit": "bf8bdbe697a12a267c6739fcddfb59b1e49f9690",
+        "remote": "https://github.com/ltdrdata/ComfyUI-Inspire-Pack"
+      },
+      {
+        "name": "ComfyUI-KJNodes",
+        "commit": "01cec8f4519e35fdbd4f3e40c8e72bcf3fe692db",
+        "remote": "https://github.com/kijai/ComfyUI-KJNodes"
+      },
+      {
+        "name": "ComfyUI-LTXVideo",
+        "commit": "ced6bad92b82f90028e1e1fd5a37527302550fc5",
+        "remote": "https://github.com/Lightricks/ComfyUI-LTXVideo"
+      },
+      {
+        "name": "ComfyUI-MMAudio",
+        "commit": "8eaeb72edc3aaf2059b57f2d96a1f6f689f19ae2",
+        "remote": "https://github.com/kijai/ComfyUI-MMAudio"
+      },
+      {
+        "name": "ComfyUI-Manager",
+        "commit": "9692e46d79d977644dd6535de2ba1479e4f751bc",
+        "remote": "https://github.com/Comfy-Org/ComfyUI-Manager"
+      },
+      {
+        "name": "ComfyUI-MimoV2TTS",
+        "commit": "af5284d6967989d6de8dea7bd6051b4b05c93c9d",
+        "remote": "https://github.com/allanmeng/ComfyUI-MimoV2TTS.git"
+      },
+      {
+        "name": "ComfyUI-MiniMaxH3-Accelerator",
+        "commit": "9ced63c0434fd7acb5f5c2f359185148824c9907",
+        "remote": "https://github.com/skolastick/ComfyUI-MiniMaxH3-Accelerator"
+      },
+      {
+        "name": "ComfyUI-OmniXPU",
+        "commit": null,
+        "remote": null
+      },
+      {
+        "name": "ComfyUI-Qwen3TTS-XPU",
+        "commit": "26b7caef49e9fb0f0d82eec232e8280c02bcbad1",
+        "remote": "https://github.com/allanmeng/ComfyUI-Qwen3TTS-XPU.git"
+      },
+      {
+        "name": "ComfyUI-QwenImage21-PixelHead",
+        "commit": "0229da9f87929adf7cb4723349be045ce2187bc1",
+        "remote": "https://github.com/Wither033/ComfyUI-QwenImage21-PixelHead"
+      },
+      {
+        "name": "ComfyUI-QwenVL",
+        "commit": "e8a0c9e9d8b6c4bb7f97c46abe2fc8d8a11921ab",
+        "remote": "https://github.com/1038lab/ComfyUI-QwenVL"
+      },
+      {
+        "name": "ComfyUI-RMBG",
+        "commit": "d97dbd2133439a213085425ffe668856a815036f",
+        "remote": "https://github.com/1038lab/ComfyUI-RMBG"
+      },
+      {
+        "name": "ComfyUI-ReActor",
+        "commit": "a64b1e0b6a4e956cd589dbd705ae0526da25dc17",
+        "remote": "https://github.com/Gourieff/ComfyUI-ReActor"
+      },
+      {
+        "name": "ComfyUI-ReservedVRAM",
+        "commit": "367a100a26d0839203d5875aed9b340ca3c249ea",
+        "remote": "https://github.com/Windecay/ComfyUI-ReservedVRAM"
+      },
+      {
+        "name": "ComfyUI-SAM2",
+        "commit": "1d29f4eda7ee00a639014f5e0833d4599276d2c0",
+        "remote": "https://github.com/neverbiasu/ComfyUI-SAM2"
+      },
+      {
+        "name": "ComfyUI-SnapRef-Moss",
+        "commit": null,
+        "remote": null
+      },
+      {
+        "name": "ComfyUI-SolAttn",
+        "commit": "ba969bf03814506264e35ba02bcadbc889c814c0",
+        "remote": "https://github.com/xiangyuT/ComfyUI-SolAttn_xpu.git"
+      },
+      {
+        "name": "ComfyUI-TiledDiffusion",
+        "commit": "a155b1bac39147381aeaa52b9be42e545626a44f",
+        "remote": "https://github.com/shiimizu/ComfyUI-TiledDiffusion"
+      },
+      {
+        "name": "ComfyUI-UnetBnbModelLoader",
+        "commit": "af96deedad835cd11a502717b7d364e33a1d55a0",
+        "remote": "https://github.com/mengqin/ComfyUI-UnetBnbModelLoader"
+      },
+      {
+        "name": "ComfyUI-Unload-Model",
+        "commit": "ac5ffb4ed05546545ce7cf38e7b69b5152714eed",
+        "remote": "https://github.com/SeanScripts/ComfyUI-Unload-Model"
+      },
+      {
+        "name": "ComfyUI-VFI",
+        "commit": "6176a430f12cd16003f4664c1e3c6af8e96cc3c6",
+        "remote": "https://github.com/GACLove/ComfyUI-VFI.git"
+      },
+      {
+        "name": "ComfyUI-VideoHelperSuite",
+        "commit": "079c7abc852394afeec2f516696b13372e23fb35",
+        "remote": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite"
+      },
+      {
+        "name": "ComfyUI-WD14-Tagger",
+        "commit": "9e0a6e700299182fc05c58b62e7ad9f72182a78b",
+        "remote": "https://github.com/pythongosssss/ComfyUI-WD14-Tagger.git"
+      },
+      {
+        "name": "ComfyUI-WanVideoWrapper",
+        "commit": "a7439db30bed0c5b5fa437d77ae8a7bb220dfd00",
+        "remote": "https://github.com/kijai/ComfyUI-WanVideoWrapper"
+      },
+      {
+        "name": "ComfyUI-XPUSYS-Monitor",
+        "commit": "ee9f634c7d82ee1ea7c6c201eac3903624dd9ac3",
+        "remote": "https://github.com/allanmeng/ComfyUI-XPUSYS-Monitor.git"
+      },
+      {
+        "name": "ComfyUI-XeSS",
+        "commit": null,
+        "remote": null
+      },
+      {
+        "name": "ComfyUI-YarvixPA",
+        "commit": "2d87f9d4a66556a8de7596045d427348e2b830ff",
+        "remote": "https://github.com/YarvixPA/ComfyUI-YarvixPA"
+      },
+      {
+        "name": "ComfyUI-batching-nodes",
+        "commit": "e531b0901e1111fd0b66dbcbcea33799d8af877f",
+        "remote": "https://github.com/Hahihula/ComfyUI-batching-nodes"
+      },
+      {
+        "name": "ComfyUI-llama-multimodal",
+        "commit": "0325ac050ffdcba22dd58343256a430f4e3dfb21",
+        "remote": "https://github.com/craftingmod/ComfyUI-llama-multimodal"
+      },
+      {
+        "name": "ComfyUI_Comfyroll_CustomNodes",
+        "commit": "d78b780ae43fcf8c6b7c6505e6ffb4584281ceca",
+        "remote": "https://github.com/Suzie1/ComfyUI_Comfyroll_CustomNodes"
+      },
+      {
+        "name": "ComfyUI_Custom_Nodes_AlekPet",
+        "commit": "6a908cf0c9f7188945c0c4cf665e6b9d7294673a",
+        "remote": "https://github.com/AlekPet/ComfyUI_Custom_Nodes_AlekPet"
+      },
+      {
+        "name": "ComfyUI_Eclipse",
+        "commit": "acb3673dca6e64a27c46cba5dbe740113f7b1edd",
+        "remote": "https://github.com/r-vage/ComfyUI_Eclipse"
+      },
+      {
+        "name": "ComfyUI_IPAdapter_plus",
+        "commit": "a0f451a5113cf9becb0847b92884cb10cbdec0ef",
+        "remote": "https://github.com/cubiq/ComfyUI_IPAdapter_plus"
+      },
+      {
+        "name": "ComfyUI_KV_Edit",
+        "commit": "7edc4823e6710d4cbd540c70e966ddfafef9843e",
+        "remote": "https://github.com/smthemex/ComfyUI_KV_Edit"
+      },
+      {
+        "name": "ComfyUI_LayerStyle",
+        "commit": "51063f76d61af469e964a1d6b812f9099b69e5c3",
+        "remote": "https://github.com/chflame163/ComfyUI_LayerStyle.git"
+      },
+      {
+        "name": "ComfyUI_TiledKSampler",
+        "commit": "2fd9b05d97ecffc604c642ffbb40220b182966b2",
+        "remote": "https://github.com/BlenderNeko/ComfyUI_TiledKSampler"
+      },
+      {
+        "name": "ComfyUI_UltimateSDUpscale",
+        "commit": "a5547db9e1d07d3318bb21e9e9c474f4c1e9c8df",
+        "remote": "https://github.com/ssitu/ComfyUI_UltimateSDUpscale"
+      },
+      {
+        "name": "ComfyUI_bnb_nf4_fp4_Loaders",
+        "commit": null,
+        "remote": null
+      },
+      {
+        "name": "ComfyUI_essentials",
+        "commit": "9d9f4bedfc9f0321c19faf71855e228c93bd0dc9",
+        "remote": "https://github.com/cubiq/ComfyUI_essentials"
+      },
+      {
+        "name": "Comfyui-Simple-Json-Node",
+        "commit": "7fd5864c1dcb16f3da267aea829ca32abff68b96",
+        "remote": "https://github.com/Q-Bug4/Comfyui-Simple-Json-Node"
+      },
+      {
+        "name": "ControlNet-LLLite-ComfyUI",
+        "commit": "103a4457d44fe0d3be586c6d6b32ec5ccdbd0793",
+        "remote": "https://github.com/kohya-ss/ControlNet-LLLite-ComfyUI"
+      },
+      {
+        "name": "HivisionIDPhotos-ComfyUI",
+        "commit": "dbff026bad34f1d68eb2a89705681488f68e7c5e",
+        "remote": "https://github.com/AIFSH/HivisionIDPhotos-ComfyUI"
+      },
+      {
+        "name": "TE-Speed-MiniMaxH3",
+        "commit": "5e5213aee1793124dcd80bbb7abc49c40580f491",
+        "remote": "https://github.com/tl2012tl/TE-Speed-MiniMaxH3"
+      },
+      {
+        "name": "anima_sampler_kit",
+        "commit": null,
+        "remote": null
+      },
+      {
+        "name": "comfy-mono-decode-xpu",
+        "commit": "5dee673ed9b25683048c31c83c200754da768bd2",
+        "remote": "https://github.com/xiangyuT/comfy-mono-decode-xpu.git"
+      },
+      {
+        "name": "comfyui-krea2edit",
+        "commit": "13ef60f20828949becada815d3cbc371eb5ccaab",
+        "remote": "https://github.com/lbouaraba/comfyui-krea2edit"
+      },
+      {
+        "name": "comfyui-openvino",
+        "commit": null,
+        "remote": null
+      },
+      {
+        "name": "comfyui-sg-llama-cpp",
+        "commit": "7a7b96d873a70e5eaff534b99c306d6bd46f9e2d",
+        "remote": "https://github.com/allanmeng/comfyui-sg-llama-cpp.git"
+      },
+      {
+        "name": "comfyui_controlnet_aux",
+        "commit": "31f5a0558a8453ba1305d5fc10b4f75ed8f82b7c",
+        "remote": "https://github.com/Fannovel16/comfyui_controlnet_aux.git"
+      },
+      {
+        "name": "comfyui_memory_cleanup",
+        "commit": null,
+        "remote": null
+      },
+      {
+        "name": "comfyui_openvino",
+        "commit": "ff731d2f473219cb4b35d0c0c3d1fec4a7c98b38",
+        "remote": "https://github.com/openvino-dev-samples/comfyui_openvino"
+      },
+      {
+        "name": "comfyui_prompt_assistant",
+        "commit": "7c40382d2e4d708f719b522d7671c8b81081bf23",
+        "remote": "https://github.com/yawiii/comfyui_prompt_assistant"
+      },
+      {
+        "name": "efficiency-nodes-comfyui",
+        "commit": "4579b7d6076b2870998a08f5d37883fbc8261ff2",
+        "remote": "https://github.com/jags111/efficiency-nodes-comfyui"
+      },
+      {
+        "name": "int4-omnixpu",
+        "commit": "784eca13b91ab097bda55d9bd7bab82f49b20431",
+        "remote": "https://github.com/JWLHS/int4-omnixpu"
+      },
+      {
+        "name": "moss-image-mini-encoder",
+        "commit": "3c27b9d6017f038144596ba4046262ce4b66f986",
+        "remote": "https://github.com/1cyberlangke1/moss-image-mini-encoder"
+      },
+      {
+        "name": "rgthree-comfy",
+        "commit": "274be266c91a00b99123230ba6b7cba210e48fd5",
+        "remote": "https://github.com/rgthree/rgthree-comfy"
+      }
+    ],
+    "runtime": {
+      "env_vars": {
+        "OCL_ICD_FILENAMES": ";F:\\Intel-oneAPI\\compiler\\latest\\bin\\intelocl64.dll",
+        "OMNIXPU_DEBUG": "0",
+        "OMNIXPU_ENABLE": "1",
+        "OMNIXPU_QWEN_IMAGE21_QKV": "1",
+        "ONEAPI_CLANG_VERSION": "23",
+        "ONEAPI_DEVICE_SELECTOR": "level_zero:0",
+        "ONEAPI_PATH": "F:\\Intel-oneAPI",
+        "ONEAPI_ROOT": "F:\\Intel-oneAPI",
+        "SYCL_CACHE_DIR": "D:\\sycl_cache",
+        "SYCL_CACHE_MAX_SIZE": "8192",
+        "SYCL_CACHE_PERSISTENT": "1",
+        "SYCL_CACHE_THRESHOLD": "30",
+        "SYCL_DEVICE_FILTER": "level_zero",
+        "SYCL_PI_LEVEL_ZERO_DEVICE_SCOPE_EVENTS": "0",
+        "SYCL_PI_LEVEL_ZERO_TRACK_INDIRECT_ACCESS_MEMORY": "1",
+        "SYCL_PI_LEVEL_ZERO_USE_IMMEDIATE_COMMANDLISTS": "1",
+        "UR_L0_ENABLE_RELAXED_ALLOCATION_LIMITS": "1",
+        "UR_L0_USE_IMMEDIATE_COMMANDLISTS": "1",
+        "ZES_ENABLE_SYSMAN": "1",
+        "ZE_DEVICE_SLEEP": "0",
+        "ZE_ENABLE_PCI_ID_DEVICE_ORDER": "1"
+      }
+    },
+    "captured_at": "2026-12-24T18:26:00.417+08:00",
+    "custom_nodes_total": 74,
+    "custom_nodes_with_commit": 64
+  },
+  "structure": {
+    "ui_node_count": 13,
+    "api_node_count": 12,
+    "mode_distribution": {
+      "active": 12,
+      "muted": 0,
+      "bypassed": 1
+    },
+    "bypassed_node_ids": [
+      "7"
+    ],
+    "muted_node_ids": [],
+    "stale_bypass_node_ids": [],
+    "stale_mute_node_ids": [],
+    "ui_only_node_ids": [],
+    "bypassed_titles": {
+      "7": "SkipLayerGuidanceDiTSimple"
+    },
+    "stale_titles": {},
+    "packages_used": [
+      {
+        "cnr_id": "comfy-core",
+        "version": "0.50.0",
+        "nodes": 4
+      },
+      {
+        "cnr_id": "comfyui-kjnodes",
+        "version": "01cec8f4519e35fdbd4f3e40c8e72bcf3fe692db",
+        "nodes": 2
+      },
+      {
+        "cnr_id": "comfy-core",
+        "version": "0.41.0",
+        "nodes": 2
+      },
+      {
+        "cnr_id": "comfyui-snapref-moss",
+        "version": "unknown",
+        "nodes": 1
+      },
+      {
+        "cnr_id": "(local/unknown)",
+        "version": "ee1855e5a6997b10f1d89745d3cf5709cb9f8914",
+        "nodes": 1
+      },
+      {
+        "cnr_id": "comfy-core",
+        "version": "0.11.1",
+        "nodes": 1
+      },
+      {
+        "cnr_id": "(local/unknown)",
+        "version": "unknown",
+        "nodes": 1
+      }
+    ],
+    "workflow_format": {
+      "version": 0.4,
+      "revision": 0
+    }
+  },
+  "metrics": {
+    "steps": 28,
+    "total_steps": 28,
+    "sec_per_it": 7.45,
+    "sampling_s": 208,
+    "peak_model_mb": 5162,
+    "peak_model_src": "staged",
+    "attention": [
+      {
+        "kernel": "CUTE",
+        "count": 3,
+        "heads": [
+          24
+        ],
+        "seq": [
+          2028
+        ]
+      }
+    ],
+    "quantization": {
+      "native_ops": [
+        "asym_w4a8_int8",
+        "int8_tensorwise",
+        "convrot_w4a4"
+      ],
+      "emulated_ops": [
+        "w5a8_int8",
+        "mxfp8",
+        "nvfp4",
+        "float8_e4m3fn",
+        "w6a8_int8",
+        "w3a8_int8",
+        "float8_e5m2"
+      ]
+    },
+    "models": [
+      {
+        "role": "text_encoder",
+        "class": "Qwen35TEModel_",
+        "file": "qwen3.5-4b-w4a8.safetensors",
+        "path": "E:\\\\model\\\\qwen3.5-4b-w4a8.safetensors",
+        "mem_mb": 3774,
+        "mem_src": "staged",
+        "load_s": 0.145,
+        "mb_per_s": 26027.6,
+        "path_source": "graph"
+      },
+      {
+        "role": "vae",
+        "class": "AutoencoderKL",
+        "file": "flux2-vae_small.safetensors",
+        "path": "flux2-vae_small.safetensors",
+        "mem_mb": 118,
+        "mem_src": "staged",
+        "load_s": 0.051,
+        "mb_per_s": 2313.7,
+        "path_source": "graph"
+      },
+      {
+        "role": "base",
+        "class": "MOSSImage",
+        "file": "moss_image_base_int8_convrot.safetensors",
+        "path": "ext\\moss_image_base_int8_convrot.safetensors",
+        "mem_mb": 5162,
+        "mem_src": "staged",
+        "load_s": 0.097,
+        "mb_per_s": 53216.5,
+        "path_source": "graph"
+      }
+    ],
+    "model_count": 3,
+    "loaded_total_mb": 9054,
+    "omnixpu_markers": 8,
+    "timeline": [
+      {
+        "t": "2026-12-24 18:21:37.300",
+        "offset_s": 0.0,
+        "delta_s": 0.0,
+        "event": "下发存储策略 · flux2-vae_small.safetensors",
+        "kind": "policy"
+      },
+      {
+        "t": "2026-12-24 18:21:38.554",
+        "offset_s": 1.25,
+        "delta_s": 1.25,
+        "event": "下发存储策略 · qwen3.5-4b-w4a8.safetensors",
+        "kind": "policy"
+      },
+      {
+        "t": "2026-12-24 18:21:38.869",
+        "offset_s": 1.57,
+        "delta_s": 0.32,
+        "event": "请求加载 Qwen35TEModel_",
+        "kind": "req"
+      },
+      {
+        "t": "2026-12-24 18:21:39.014",
+        "offset_s": 1.71,
+        "delta_s": 0.14,
+        "event": "qwen3.5-4b-w4a8.safetensors 就绪（3774 MB）",
+        "kind": "loaded"
+      },
+      {
+        "t": "2026-12-24 18:21:54.552",
+        "offset_s": 17.25,
+        "delta_s": 15.54,
+        "event": "qwen3.5-4b-w4a8.safetensors 就绪（3774 MB）",
+        "kind": "loaded"
+      },
+      {
+        "t": "2026-12-24 18:21:56.103",
+        "offset_s": 18.8,
+        "delta_s": 1.55,
+        "event": "下发存储策略 · moss_image_base_int8_convrot.safetensors",
+        "kind": "policy"
+      },
+      {
+        "t": "2026-12-24 18:22:00.010",
+        "offset_s": 22.71,
+        "delta_s": 3.91,
+        "event": "请求加载 AutoencoderKL",
+        "kind": "req"
+      },
+      {
+        "t": "2026-12-24 18:22:00.061",
+        "offset_s": 22.76,
+        "delta_s": 0.05,
+        "event": "flux2-vae_small.safetensors 就绪（118 MB）",
+        "kind": "loaded"
+      },
+      {
+        "t": "2026-12-24 18:22:06.759",
+        "offset_s": 29.46,
+        "delta_s": 6.7,
+        "event": "flux2-vae_small.safetensors 就绪（118 MB）",
+        "kind": "loaded"
+      },
+      {
+        "t": "2026-12-24 18:22:06.885",
+        "offset_s": 29.59,
+        "delta_s": 0.13,
+        "event": "请求加载 MOSSImage",
+        "kind": "req"
+      },
+      {
+        "t": "2026-12-24 18:22:06.982",
+        "offset_s": 29.68,
+        "delta_s": 0.09,
+        "event": "MOSSImage 就绪（5162 MB）",
+        "kind": "loaded"
+      },
+      {
+        "t": "2026-12-24 18:25:43.452",
+        "offset_s": 246.15,
+        "delta_s": 216.47,
+        "event": "flux2-vae_small.safetensors 就绪（118 MB）",
+        "kind": "loaded"
+      },
+      {
+        "t": "2026-12-24 18:26:08.233",
+        "offset_s": 270.93,
+        "delta_s": 24.78,
+        "event": "执行完成",
+        "kind": "done"
+      }
+    ]
+  },
+  "log": {
+    "file": "user/comfyui.log",
+    "mode": "file",
+    "line_count": 39,
+    "seconds_from_log": 271.22,
+    "text": "[2026-12-24 18:21:37.300] Model storage policy: fast_disk=False paths=['F:\\\\ComfyUI-aki-v3\\\\ComfyUI\\\\models\\\\vae\\\\flux2-vae_small.safetensors']\r\n[2026-12-24 18:21:37.306] Using pytorch attention in VAE\r\n[2026-12-24 18:21:37.308] Using pytorch attention in VAE\r\n[2026-12-24 18:21:37.429] VAE load device: xpu:0, offload device: cpu, dtype: torch.bfloat16\r\n[2026-12-24 18:21:37.518] Found quantization metadata version 1\r\n[2026-12-24 18:21:37.519] Using MixedPrecisionOps for text encoder\r\n[2026-12-24 18:21:38.554] Model storage policy: fast_disk=False paths=['E:\\\\model\\\\qwen3.5-4b-w4a8.safetensors']\r\n[2026-12-24 18:21:38.699] CLIP/text encoder model load device: xpu:0, offload device: cpu, current: cpu, dtype: torch.float16\r\n[2026-12-24 18:21:38.869] Requested to load Qwen35TEModel_\r\n[2026-12-24 18:21:39.014] Model Qwen35TEModel_ prepared for dynamic VRAM loading. 3774MB Staged. 0 patches attached. Force pre-loaded 203 weights: 535 KB.\r\n[2026-12-24 18:21:46.411] [OmniXPU] norm first use: rms_norm_fn shape=torch.Size([1, 105, 2560])\r\n[2026-12-24 18:21:54.552] Model Qwen35TEModel_ prepared for dynamic VRAM loading. 3774MB Staged. 0 patches attached. Force pre-loaded 203 weights: 535 KB.\r\n[2026-12-24 18:21:56.074] Found quantization metadata version 1\r\n[2026-12-24 18:21:56.074] Detected mixed precision quantization\r\n[2026-12-24 18:21:56.075] Using mixed precision operations\r\n[2026-12-24 18:21:56.075] Native ops: asym_w4a8_int8, int8_tensorwise, convrot_w4a4 , emulated ops: w5a8_int8, mxfp8, nvfp4, float8_e4m3fn, w6a8_int8, w3a8_int8, float8_e5m2\r\n[2026-12-24 18:21:56.098] model weight dtype torch.bfloat16, manual cast: torch.bfloat16\r\n[2026-12-24 18:21:56.102] model_type FLOW\r\n[2026-12-24 18:21:56.103] Model storage policy: fast_disk=False paths=['E:\\\\model\\\\moss_image_base_int8_convrot.safetensors']\r\n[2026-12-24 18:22:00.009] [OmniXPU] AIMDO inference budget: devices=0 minimum=1749.7MiB\r\n[2026-12-24 18:22:00.010] Requested to load AutoencoderKL\r\n[2026-12-24 18:22:00.061] Model AutoencoderKL prepared for dynamic VRAM loading. 118MB Staged. 0 patches attached. Force pre-loaded 110 weights: 161 KB.\r\n[2026-12-24 18:22:06.723] [OmniXPU] AIMDO inference budget: devices=0 minimum=1749.7MiB\r\n[2026-12-24 18:22:06.759] Model AutoencoderKL prepared for dynamic VRAM loading. 118MB Staged. 0 patches attached. Force pre-loaded 110 weights: 161 KB.\r\n[2026-12-24 18:22:06.830] [SnapRef Moss] snapref_moss_v4_fp8.safetensors (float8_e4m3fn): 2 picture(s) [2026世界杯足球宝贝-英国队封面.png 624x832, keys 531/2028 (isnetis), weight 1.05; 2026世界杯足球宝贝-加拿大队封面.png 624x832, keys 837/2028 (isnetis), weight 1.05], strength 1, fidelity 1\r\n[2026-12-24 18:22:06.885] [OmniXPU] AIMDO inference budget: devices=0 minimum=2391.5MiB\r\n[2026-12-24 18:22:06.885] Requested to load MOSSImage\r\n[2026-12-24 18:22:06.982] Model MOSSImage prepared for dynamic VRAM loading. 5162MB Staged. 0 patches attached. Force pre-loaded 177 weights: 559 KB.\r\n[2026-12-24 18:22:08.615] [OmniXPU] attention CUTE #1: heads=24 seq=2028 dtype=torch.bfloat16\r\n[2026-12-24 18:22:09.240] [OmniXPU] attention CUTE #2: heads=24 seq=2028 dtype=torch.bfloat16\r\n[2026-12-24 18:22:09.315] [OmniXPU] attention CUTE #3: heads=24 seq=2028 dtype=torch.bfloat16\r\n[2026-12-24 18:22:12.894] [SnapRef Moss] snapref_moss_v4_fp8.safetensors: 2 reference(s) encoded in 5.03 s, 531+837 keys, K/V 673 MB\r\n[2026-12-24 18:25:43.343] \r100%|██████████████████████████████████████████████████████████████████████████████████| 28/28 [03:28<00:00,  7.40s/it]\r100%|██████████████████████████████████████████████████████████████████████████████████| 28/28 [03:28<00:00,  7.45s/it]\r\n[2026-12-24 18:25:43.399] [OmniXPU] AIMDO inference budget: devices=0 minimum=4356.0MiB\r\n[2026-12-24 18:25:43.452] Model AutoencoderKL prepared for dynamic VRAM loading. 118MB Staged. 0 patches attached. Force pre-loaded 110 weights: 161 KB.\r\n[2026-12-24 18:26:00.417] [DEPRECATION WARNING] GET /view was called without the /api prefix. Unprefixed API routes are deprecated and will be removed; use /api/view instead.\r\n[2026-12-24 18:26:08.233] Prompt executed in 271.22 seconds"
+  },
+  "workflow": {
+    "id": "c70c7d88-6930-40ee-a276-2d641dd8581a",
+    "revision": 0,
+    "last_node_id": 19,
+    "last_link_id": 23,
+    "nodes": [
+      {
+        "id": 4,
+        "type": "CLIPTextEncode",
+        "pos": [
+          375,
+          0
+        ],
+        "size": [
+          400,
+          240
+        ],
+        "flags": {},
+        "order": 5,
+        "mode": 0,
+        "properties": {
+          "cnr_id": "comfy-core",
+          "ver": "0.50.0",
+          "Node name for S&R": "CLIPTextEncode"
+        },
+        "inputs": [
+          {
+            "name": "clip",
+            "type": "CLIP",
+            "link": 14
+          }
+        ],
+        "outputs": [
+          {
+            "name": "CONDITIONING",
+            "type": "CONDITIONING",
+            "slot_index": 0,
+            "links": [
+              4
+            ]
+          }
+        ],
+        "title": "Positive prompt",
+        "widgets_values": [
+          "Modern semi-realistic comic book illustration, clean linework, painterly cel shading, sleek digital art. Two beautiful female soccer players with feminine faces, delicate jawlines, and soft facial shading, standing back-to-back on a stadium pitch under dramatic floodlights, medium shot. The red-haired athlete with a high messy ponytail in a white jersey featuring a crisp blue three-lions shield crest emblem on the chest crosses her arms over her chest, while the silver-haired athlete with wavy shoulder-length hair in a red jersey featuring a sharp white maple leaf team crest on the chest rests one hand on her hip and holds a soccer ball under the other arm. Both have expressive eyes and look confidently toward the camera, sharp detailed jersey crests and stitching, inside a dramatic stylized comic book soccer stadium at night, clean comic linework on background architecture, towering stadium floodlights with volumetric light beams, dynamic floating dust particles and strong stadium rim lighting on their hair and shoulders, vibrant high-contrast comic art background, no text.\n"
+        ],
+        "widgets_values_named": {
+          "text": "Modern semi-realistic comic book illustration, clean linework, painterly cel shading, sleek digital art. Two beautiful female soccer players with feminine faces, delicate jawlines, and soft facial shading, standing back-to-back on a stadium pitch under dramatic floodlights, medium shot. The red-haired athlete with a high messy ponytail in a white jersey featuring a crisp blue three-lions shield crest emblem on the chest crosses her arms over her chest, while the silver-haired athlete with wavy shoulder-length hair in a red jersey featuring a sharp white maple leaf team crest on the chest rests one hand on her hip and holds a soccer ball under the other arm. Both have expressive eyes and look confidently toward the camera, sharp detailed jersey crests and stitching, inside a dramatic stylized comic book soccer stadium at night, clean comic linework on background architecture, towering stadium floodlights with volumetric light beams, dynamic floating dust particles and strong stadium rim lighting on their hair and shoulders, vibrant high-contrast comic art background, no text.\n"
+        }
+      },
+      {
+        "id": 5,
+        "type": "CLIPTextEncode",
+        "pos": [
+          375,
+          300
+        ],
+        "size": [
+          400,
+          170
+        ],
+        "flags": {},
+        "order": 6,
+        "mode": 0,
+        "properties": {
+          "cnr_id": "comfy-core",
+          "ver": "0.50.0",
+          "Node name for S&R": "CLIPTextEncode"
+        },
+        "inputs": [
+          {
+            "name": "clip",
+            "type": "CLIP",
+            "link": 15
+          }
+        ],
+        "outputs": [
+          {
+            "name": "CONDITIONING",
+            "type": "CONDITIONING",
+            "slot_index": 0,
+            "links": [
+              5
+            ]
+          }
+        ],
+        "title": "Negative",
+        "widgets_values": [
+          "masculine face, square jaw, sharp cheekbones, harsh facial shadows, heavy ink hatching on face, wrinkles, gaunt cheeks, muscular arms, man, male, text, typography, letters, watermark, poster border, frame, split screen, collage, fused bodies, merged limbs, extra arms, extra hands, deformed fingers, duplicate face, photorealistic bokeh, excessive background blur, plain gradient background, low quality, messy background\n"
+        ],
+        "widgets_values_named": {
+          "text": "masculine face, square jaw, sharp cheekbones, harsh facial shadows, heavy ink hatching on face, wrinkles, gaunt cheeks, muscular arms, man, male, text, typography, letters, watermark, poster border, frame, split screen, collage, fused bodies, merged limbs, extra arms, extra hands, deformed fingers, duplicate face, photorealistic bokeh, excessive background blur, plain gradient background, low quality, messy background\n"
+        }
+      },
+      {
+        "id": 7,
+        "type": "SkipLayerGuidanceDiTSimple",
+        "pos": [
+          1380,
+          0
+        ],
+        "size": [
+          295,
+          145
+        ],
+        "flags": {},
+        "order": 9,
+        "mode": 4,
+        "properties": {
+          "cnr_id": "comfy-core",
+          "ver": "0.50.0",
+          "Node name for S&R": "SkipLayerGuidanceDiTSimple"
+        },
+        "inputs": [
+          {
+            "name": "model",
+            "type": "MODEL",
+            "link": 12
+          }
+        ],
+        "outputs": [
+          {
+            "name": "MODEL",
+            "type": "MODEL",
+            "slot_index": 0,
+            "links": [
+              3
+            ]
+          }
+        ],
+        "widgets_values": [
+          "",
+          "22",
+          0,
+          1
+        ],
+        "widgets_values_named": {
+          "double_layers": "",
+          "single_layers": "22",
+          "start_percent": 0,
+          "end_percent": 1
+        }
+      },
+      {
+        "id": 8,
+        "type": "KSampler",
+        "pos": [
+          1380,
+          205
+        ],
+        "size": [
+          295,
+          474
+        ],
+        "flags": {},
+        "order": 10,
+        "mode": 0,
+        "properties": {
+          "cnr_id": "comfy-core",
+          "ver": "0.50.0",
+          "Node name for S&R": "KSampler"
+        },
+        "inputs": [
+          {
+            "name": "model",
+            "type": "MODEL",
+            "link": 3
+          },
+          {
+            "name": "positive",
+            "type": "CONDITIONING",
+            "link": 4
+          },
+          {
+            "name": "negative",
+            "type": "CONDITIONING",
+            "link": 5
+          },
+          {
+            "name": "latent_image",
+            "type": "LATENT",
+            "link": 20
+          }
+        ],
+        "outputs": [
+          {
+            "name": "LATENT",
+            "type": "LATENT",
+            "slot_index": 0,
+            "links": [
+              22
+            ]
+          }
+        ],
+        "widgets_values": [
+          125780443157150,
+          "fixed",
+          28,
+          4,
+          "euler",
+          "simple",
+          1
+        ],
+        "widgets_values_named": {
+          "seed": 125780443157150,
+          "control_after_generate": "fixed",
+          "steps": 28,
+          "cfg": 4,
+          "sampler_name": "euler",
+          "scheduler": "simple",
+          "denoise": 1
+        }
+      },
+      {
+        "id": 10,
+        "type": "SaveImage",
+        "pos": [
+          1730,
+          133
+        ],
+        "size": [
+          420,
+          532
+        ],
+        "flags": {},
+        "order": 12,
+        "mode": 0,
+        "properties": {
+          "cnr_id": "comfy-core",
+          "ver": "0.50.0",
+          "Node name for S&R": "SaveImage"
+        },
+        "inputs": [
+          {
+            "name": "images",
+            "type": "IMAGE",
+            "link": 21
+          }
+        ],
+        "outputs": [
+          {
+            "name": "images",
+            "type": "IMAGE",
+            "links": null
+          }
+        ],
+        "widgets_values": [
+          "SnapRef/Moss"
+        ],
+        "widgets_values_named": {
+          "filename_prefix": "SnapRef/Moss"
+        }
+      },
+      {
+        "id": 11,
+        "type": "SnapRefMoss",
+        "pos": [
+          830,
+          0
+        ],
+        "size": [
+          490,
+          703
+        ],
+        "flags": {},
+        "order": 7,
+        "mode": 0,
+        "properties": {
+          "cnr_id": "comfyui-snapref-moss",
+          "ver": "unknown",
+          "Node name for S&R": "SnapRefMoss",
+          "snapref_moss_slots": 2
+        },
+        "inputs": [
+          {
+            "name": "model",
+            "type": "MODEL",
+            "link": 13
+          },
+          {
+            "name": "vae",
+            "type": "VAE",
+            "link": 16
+          }
+        ],
+        "outputs": [
+          {
+            "name": "MODEL",
+            "type": "MODEL",
+            "slot_index": 0,
+            "links": [
+              12
+            ]
+          }
+        ],
+        "widgets_values": [
+          "snapref_moss_v4_fp8.safetensors",
+          "2026世界杯足球宝贝-英国队封面.png",
+          1,
+          1,
+          1.05,
+          "2026世界杯足球宝贝-加拿大队封面.png",
+          1.05,
+          "none",
+          1,
+          "none",
+          1,
+          "Character",
+          -1,
+          "style,style,style,style,style,style,style,style",
+          "none",
+          1,
+          "none",
+          1,
+          "none",
+          1,
+          "none",
+          1,
+          true,
+          1,
+          1,
+          "image",
+          ""
+        ],
+        "widgets_values_named": {
+          "adapter": "snapref_moss_v4_fp8.safetensors",
+          "reference_1": "2026世界杯足球宝贝-英国队封面.png",
+          "strength": 1,
+          "fidelity": 1,
+          "weight_1": 1.05,
+          "reference_2": "2026世界杯足球宝贝-加拿大队封面.png",
+          "weight_2": 1.05,
+          "reference_3": "none",
+          "weight_3": 1,
+          "reference_4": "none",
+          "weight_4": 1,
+          "mode": "Character",
+          "style_share": -1,
+          "mix_roles": "style,style,style,style,style,style,style,style",
+          "reference_5": "none",
+          "weight_5": 1,
+          "reference_6": "none",
+          "weight_6": 1,
+          "reference_7": "none",
+          "weight_7": 1,
+          "reference_8": "none",
+          "weight_8": 1,
+          "multi_character": true,
+          "character_strength": 1,
+          "style_strength": 1,
+          "upload": "image",
+          "snapref_moss_panel": ""
+        }
+      },
+      {
+        "id": 13,
+        "type": "DiffusionModelLoaderKJ",
+        "pos": [
+          -207.89969040479934,
+          -107.60775923252584
+        ],
+        "size": [
+          527.8996904047992,
+          187.63806964238302
+        ],
+        "flags": {},
+        "order": 0,
+        "mode": 0,
+        "properties": {
+          "cnr_id": "comfyui-kjnodes",
+          "ver": "01cec8f4519e35fdbd4f3e40c8e72bcf3fe692db",
+          "Node name for S&R": "DiffusionModelLoaderKJ"
+        },
+        "inputs": [
+          {
+            "name": "extra_state_dict",
+            "shape": 7,
+            "type": "STRING",
+            "link": null
+          }
+        ],
+        "outputs": [
+          {
+            "name": "MODEL",
+            "type": "MODEL",
+            "links": [
+              13
+            ]
+          }
+        ],
+        "widgets_values": [
+          "ext\\moss_image_base_int8_convrot.safetensors",
+          "default",
+          "default",
+          false,
+          "disabled",
+          false
+        ],
+        "widgets_values_named": {
+          "model_name": "ext\\moss_image_base_int8_convrot.safetensors",
+          "weight_dtype": "default",
+          "compute_dtype": "default",
+          "patch_cublaslinear": false,
+          "sage_attention": "disabled",
+          "enable_fp16_accumulation": false
+        }
+      },
+      {
+        "id": 14,
+        "type": "MossCLIPLoader",
+        "pos": [
+          -207.89969040479934,
+          148.79440611269982
+        ],
+        "size": [
+          527.8996904047993,
+          154
+        ],
+        "flags": {},
+        "order": 1,
+        "mode": 0,
+        "properties": {
+          "aux_id": "1cyberlangke1/moss-image-mini-encoder",
+          "ver": "ee1855e5a6997b10f1d89745d3cf5709cb9f8914",
+          "Node name for S&R": "MossCLIPLoader"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "CLIP",
+            "type": "CLIP",
+            "links": [
+              14,
+              15
+            ]
+          }
+        ],
+        "widgets_values": [
+          "ext\\qwen3.5-4b-w4a8.safetensors",
+          "moss_image",
+          "qwen3.5-4b_w4a8_linear.safetensors",
+          "default",
+          "none"
+        ],
+        "widgets_values_named": {
+          "clip_name": "ext\\qwen3.5-4b-w4a8.safetensors",
+          "type": "moss_image",
+          "adapter": "qwen3.5-4b_w4a8_linear.safetensors",
+          "device": "default",
+          "lora": "none"
+        }
+      },
+      {
+        "id": 15,
+        "type": "VAELoaderKJ",
+        "pos": [
+          -207.89969040479923,
+          355.8637446967923
+        ],
+        "size": [
+          527.8996904047992,
+          114.13625530320769
+        ],
+        "flags": {
+          "collapsed": false
+        },
+        "order": 2,
+        "mode": 0,
+        "properties": {
+          "cnr_id": "comfyui-kjnodes",
+          "ver": "01cec8f4519e35fdbd4f3e40c8e72bcf3fe692db",
+          "Node name for S&R": "VAELoaderKJ"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "VAE",
+            "type": "VAE",
+            "links": [
+              16,
+              23
+            ]
+          }
+        ],
+        "widgets_values": [
+          "flux2-vae_small.safetensors",
+          "main_device",
+          "bf16"
+        ],
+        "widgets_values_named": {
+          "vae_name": "flux2-vae_small.safetensors",
+          "device": "main_device",
+          "weight_dtype": "bf16"
+        }
+      },
+      {
+        "id": 16,
+        "type": "ResolutionSelector",
+        "pos": [
+          227.5104854972071,
+          553
+        ],
+        "size": [
+          259.6188742796116,
+          150
+        ],
+        "flags": {},
+        "order": 3,
+        "mode": 0,
+        "showAdvanced": true,
+        "properties": {
+          "cnr_id": "comfy-core",
+          "ver": "0.41.0",
+          "Node name for S&R": "ResolutionSelector"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "width",
+            "type": "INT",
+            "links": [
+              18
+            ]
+          },
+          {
+            "name": "height",
+            "type": "INT",
+            "links": [
+              19
+            ]
+          }
+        ],
+        "widgets_values": [
+          "4:3 (Standard)",
+          2,
+          16
+        ],
+        "widgets_values_named": {
+          "aspect_ratio": "4:3 (Standard)",
+          "megapixels": 2,
+          "multiple": 16
+        },
+        "color": "#233",
+        "bgcolor": "#355"
+      },
+      {
+        "id": 17,
+        "type": "EmptyLatentImage",
+        "pos": [
+          545.4101759020073,
+          553
+        ],
+        "size": [
+          210,
+          148.87208155420558
+        ],
+        "flags": {
+          "collapsed": false
+        },
+        "order": 8,
+        "mode": 0,
+        "properties": {
+          "cnr_id": "comfy-core",
+          "ver": "0.41.0",
+          "Node name for S&R": "EmptyLatentImage"
+        },
+        "inputs": [
+          {
+            "name": "width",
+            "type": "INT",
+            "widget": {
+              "name": "width"
+            },
+            "link": 18
+          },
+          {
+            "name": "height",
+            "type": "INT",
+            "widget": {
+              "name": "height"
+            },
+            "link": 19
+          }
+        ],
+        "outputs": [
+          {
+            "name": "LATENT",
+            "type": "LATENT",
+            "links": [
+              20
+            ]
+          }
+        ],
+        "widgets_values": [
+          1024,
+          1024,
+          1
+        ],
+        "widgets_values_named": {
+          "width": 1024,
+          "height": 1024,
+          "batch_size": 1
+        }
+      },
+      {
+        "id": 18,
+        "type": "VAEDecodeTiled",
+        "pos": [
+          1735,
+          -105.52819140568542
+        ],
+        "size": [
+          299.89098926723227,
+          150
+        ],
+        "flags": {},
+        "order": 11,
+        "mode": 0,
+        "properties": {
+          "cnr_id": "comfy-core",
+          "ver": "0.11.1",
+          "Node name for S&R": "VAEDecodeTiled"
+        },
+        "inputs": [
+          {
+            "name": "samples",
+            "type": "LATENT",
+            "link": 22
+          },
+          {
+            "name": "vae",
+            "type": "VAE",
+            "link": 23
+          }
+        ],
+        "outputs": [
+          {
+            "name": "IMAGE",
+            "type": "IMAGE",
+            "links": [
+              21
+            ]
+          }
+        ],
+        "widgets_values": [
+          1024,
+          128,
+          32,
+          8
+        ],
+        "widgets_values_named": {
+          "tile_size": 1024,
+          "overlap": 128,
+          "temporal_size": 32,
+          "temporal_overlap": 8
+        }
+      },
+      {
+        "id": 19,
+        "type": "LogCollection",
+        "pos": [
+          -314.23931461442385,
+          794.9721802012415
+        ],
+        "size": [
+          430,
+          340
+        ],
+        "flags": {},
+        "order": 4,
+        "mode": 0,
+        "properties": {
+          "aux_id": null,
+          "ver": "unknown",
+          "Node name for S&R": "LogCollection"
+        },
+        "inputs": [],
+        "outputs": [],
+        "widgets_values": [
+          ""
+        ],
+        "widgets_values_named": {
+          "fulllog_panel": ""
+        }
+      }
+    ],
+    "links": [
+      [
+        3,
+        7,
+        0,
+        8,
+        0,
+        "MODEL"
+      ],
+      [
+        12,
+        11,
+        0,
+        7,
+        0,
+        "MODEL"
+      ],
+      [
+        4,
+        4,
+        0,
+        8,
+        1,
+        "CONDITIONING"
+      ],
+      [
+        5,
+        5,
+        0,
+        8,
+        2,
+        "CONDITIONING"
+      ],
+      [
+        13,
+        13,
+        0,
+        11,
+        0,
+        "MODEL"
+      ],
+      [
+        14,
+        14,
+        0,
+        4,
+        0,
+        "CLIP"
+      ],
+      [
+        15,
+        14,
+        0,
+        5,
+        0,
+        "CLIP"
+      ],
+      [
+        16,
+        15,
+        0,
+        11,
+        1,
+        "VAE"
+      ],
+      [
+        18,
+        16,
+        0,
+        17,
+        0,
+        "INT"
+      ],
+      [
+        19,
+        16,
+        1,
+        17,
+        1,
+        "INT"
+      ],
+      [
+        20,
+        17,
+        0,
+        8,
+        3,
+        "LATENT"
+      ],
+      [
+        21,
+        18,
+        0,
+        10,
+        0,
+        "IMAGE"
+      ],
+      [
+        22,
+        8,
+        0,
+        18,
+        0,
+        "LATENT"
+      ],
+      [
+        23,
+        15,
+        0,
+        18,
+        1,
+        "VAE"
+      ]
+    ],
+    "groups": [],
+    "config": {},
+    "extra": {
+      "ds": {
+        "scale": 0.8390545288824037,
+        "offset": [
+          434.74605747685894,
+          471.5069844885511
+        ]
+      },
+      "frontendVersion": "1.62.3",
+      "VHS_latentpreview": false,
+      "VHS_latentpreviewrate": 0,
+      "VHS_MetadataImage": true,
+      "VHS_KeepIntermediate": true
+    },
+    "version": 0.4,
+    "seed_widgets": {
+      "8": 0
+    },
+    "widget_idx_map": {
+      "8": {
+        "seed": 0,
+        "sampler_name": 4,
+        "scheduler": 5
+      }
+    }
+  },
+  "prompt": {
+    "4": {
+      "inputs": {
+        "text": "Modern semi-realistic comic book illustration, clean linework, painterly cel shading, sleek digital art. Two beautiful female soccer players with feminine faces, delicate jawlines, and soft facial shading, standing back-to-back on a stadium pitch under dramatic floodlights, medium shot. The red-haired athlete with a high messy ponytail in a white jersey featuring a crisp blue three-lions shield crest emblem on the chest crosses her arms over her chest, while the silver-haired athlete with wavy shoulder-length hair in a red jersey featuring a sharp white maple leaf team crest on the chest rests one hand on her hip and holds a soccer ball under the other arm. Both have expressive eyes and look confidently toward the camera, sharp detailed jersey crests and stitching, inside a dramatic stylized comic book soccer stadium at night, clean comic linework on background architecture, towering stadium floodlights with volumetric light beams, dynamic floating dust particles and strong stadium rim lighting on their hair and shoulders, vibrant high-contrast comic art background, no text.\n",
+        "clip": [
+          "14",
+          0
+        ]
+      },
+      "class_type": "CLIPTextEncode",
+      "_meta": {
+        "title": "Positive prompt",
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0"
+      }
+    },
+    "5": {
+      "inputs": {
+        "text": "masculine face, square jaw, sharp cheekbones, harsh facial shadows, heavy ink hatching on face, wrinkles, gaunt cheeks, muscular arms, man, male, text, typography, letters, watermark, poster border, frame, split screen, collage, fused bodies, merged limbs, extra arms, extra hands, deformed fingers, duplicate face, photorealistic bokeh, excessive background blur, plain gradient background, low quality, messy background\n",
+        "clip": [
+          "14",
+          0
+        ]
+      },
+      "class_type": "CLIPTextEncode",
+      "_meta": {
+        "title": "Negative",
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0"
+      }
+    },
+    "8": {
+      "inputs": {
+        "seed": 125780443157150,
+        "steps": 28,
+        "cfg": 4.0,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1.0,
+        "model": [
+          "11",
+          0
+        ],
+        "positive": [
+          "4",
+          0
+        ],
+        "negative": [
+          "5",
+          0
+        ],
+        "latent_image": [
+          "17",
+          0
+        ]
+      },
+      "class_type": "KSampler",
+      "_meta": {
+        "title": "K采样器",
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0"
+      }
+    },
+    "10": {
+      "inputs": {
+        "filename_prefix": "SnapRef/Moss",
+        "images": [
+          "18",
+          0
+        ]
+      },
+      "class_type": "SaveImage",
+      "_meta": {
+        "title": "保存图像",
+        "cnr_id": "comfy-core",
+        "ver": "0.50.0"
+      }
+    },
+    "11": {
+      "inputs": {
+        "adapter": "snapref_moss_v4_fp8.safetensors",
+        "reference_1": "2026世界杯足球宝贝-英国队封面.png",
+        "strength": 1.0,
+        "fidelity": 1.0,
+        "weight_1": 1.05,
+        "reference_2": "2026世界杯足球宝贝-加拿大队封面.png",
+        "weight_2": 1.05,
+        "reference_3": "none",
+        "weight_3": 1.0,
+        "reference_4": "none",
+        "weight_4": 1.0,
+        "mode": "Character",
+        "style_share": -1.0,
+        "mix_roles": "style,style,style,style,style,style,style,style",
+        "reference_5": "none",
+        "weight_5": 1.0,
+        "reference_6": "none",
+        "weight_6": 1.0,
+        "reference_7": "none",
+        "weight_7": 1.0,
+        "reference_8": "none",
+        "weight_8": 1.0,
+        "multi_character": true,
+        "character_strength": 1.0,
+        "style_strength": 1.0,
+        "model": [
+          "13",
+          0
+        ],
+        "vae": [
+          "15",
+          0
+        ]
+      },
+      "class_type": "SnapRefMoss",
+      "_meta": {
+        "title": "SnapRef Moss",
+        "cnr_id": "comfyui-snapref-moss",
+        "ver": "unknown"
+      },
+      "is_changed": [
+        "2026世界杯足球宝贝-英国队封面.png:1798104415.3027556|2026世界杯足球宝贝-加拿大队封面.png:1798104421.5947082|bg:1"
+      ]
+    },
+    "13": {
+      "inputs": {
+        "model_name": "ext\\moss_image_base_int8_convrot.safetensors",
+        "weight_dtype": "default",
+        "compute_dtype": "default",
+        "patch_cublaslinear": false,
+        "sage_attention": "disabled",
+        "enable_fp16_accumulation": false
+      },
+      "class_type": "DiffusionModelLoaderKJ",
+      "_meta": {
+        "title": "Diffusion Model Loader KJ",
+        "cnr_id": "comfyui-kjnodes",
+        "ver": "01cec8f4519e35fdbd4f3e40c8e72bcf3fe692db"
+      }
+    },
+    "14": {
+      "inputs": {
+        "clip_name": "ext\\qwen3.5-4b-w4a8.safetensors",
+        "type": "moss_image",
+        "adapter": "qwen3.5-4b_w4a8_linear.safetensors",
+        "device": "default",
+        "lora": "none"
+      },
+      "class_type": "MossCLIPLoader",
+      "_meta": {
+        "title": "Load CLIP (MOSS + projection)",
+        "aux_id": "1cyberlangke1/moss-image-mini-encoder",
+        "ver": "ee1855e5a6997b10f1d89745d3cf5709cb9f8914"
+      }
+    },
+    "15": {
+      "inputs": {
+        "vae_name": "flux2-vae_small.safetensors",
+        "device": "main_device",
+        "weight_dtype": "bf16"
+      },
+      "class_type": "VAELoaderKJ",
+      "_meta": {
+        "title": "VAELoader KJ",
+        "cnr_id": "comfyui-kjnodes",
+        "ver": "01cec8f4519e35fdbd4f3e40c8e72bcf3fe692db"
+      }
+    },
+    "16": {
+      "inputs": {
+        "aspect_ratio": "4:3 (Standard)",
+        "megapixels": 2.0,
+        "multiple": 16
+      },
+      "class_type": "ResolutionSelector",
+      "_meta": {
+        "title": "分辨率选择器",
+        "cnr_id": "comfy-core",
+        "ver": "0.41.0"
+      }
+    },
+    "17": {
+      "inputs": {
+        "width": [
+          "16",
+          0
+        ],
+        "height": [
+          "16",
+          1
+        ],
+        "batch_size": 1
+      },
+      "class_type": "EmptyLatentImage",
+      "_meta": {
+        "title": "空Latent图像",
+        "cnr_id": "comfy-core",
+        "ver": "0.41.0"
+      }
+    },
+    "18": {
+      "inputs": {
+        "tile_size": 1024,
+        "overlap": 128,
+        "temporal_size": 32,
+        "temporal_overlap": 8,
+        "samples": [
+          "8",
+          0
+        ],
+        "vae": [
+          "15",
+          0
+        ]
+      },
+      "class_type": "VAEDecodeTiled",
+      "_meta": {
+        "title": "VAE解码（分块）",
+        "cnr_id": "comfy-core",
+        "ver": "0.11.1"
+      }
+    },
+    "19": {
+      "inputs": {},
+      "class_type": "LogCollection",
+      "_meta": {
+        "title": "LogCollection",
+        "ver": "unknown"
+      }
+    }
+  },
+  "degraded": []
+}

@@ -264,15 +264,25 @@
   </header>
 
   <div class="sort-banner">
-    共 18 份档案 · 按时间倒排（新 → 旧）· 由本地脚本从各档案的 <code>.full_log.json</code> 渲染，远端不参与生成 · 点击卡片进入完整档案 · <a href="logs.html" target="_blank" rel="noopener">从这里查询旧档案</a>
+    共 19 份档案 · 按时间倒排（新 → 旧）· 由本地脚本从各档案的 <code>.full_log.json</code> 渲染，远端不参与生成 · 点击卡片进入完整档案 · <a href="logs.html" target="_blank" rel="noopener">从这里查询旧档案</a>
   </div>
 
   <div class="filter-bar" id="fl-wrap" hidden>
-    <div class="filters" id="fl-bar"><label class="f-item">模型<select data-f="family" aria-label="按模型筛选"><option value="">全部</option><option value="MiniMax-H3-Image">MiniMax-H3-Image</option><option value="MiniMax-H3-Video">MiniMax-H3-Video</option><option value="QwenImage2.1">QwenImage2.1</option><option value="MOSS-Image">MOSS-Image</option><option value="Z-image-turbo">Z-image-turbo</option><option value="ACE-Music">ACE-Music</option><option value="FLUX2-Klein">FLUX2-Klein</option><option value="Krea2">Krea2</option><option value="QwenImageEdit2511">QwenImageEdit2511</option><option value="SDXL">SDXL</option></select></label><label class="f-item">显卡<select data-f="card" aria-label="按显卡筛选"><option value="">全部</option><option value="B580">B580</option></select></label><label class="f-item">内存<select data-f="memory" aria-label="按内存筛选"><option value="">全部</option><option value="16G">16G</option><option value="64G">64G</option></select></label></div>
-    <div class="filter-state" id="fl-state"><span>找到 <b id="fl-cnt">18</b> 条</span><span>共 18 条</span><button type="button" class="f-clear" id="fl-clear"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>重置</button></div>
+    <div class="filters" id="fl-bar"><label class="f-item">模型<select data-f="family" aria-label="按模型筛选"><option value="">全部</option><option value="MOSS-Image">MOSS-Image</option><option value="MiniMax-H3-Image">MiniMax-H3-Image</option><option value="MiniMax-H3-Video">MiniMax-H3-Video</option><option value="QwenImage2.1">QwenImage2.1</option><option value="Z-image-turbo">Z-image-turbo</option><option value="ACE-Music">ACE-Music</option><option value="FLUX2-Klein">FLUX2-Klein</option><option value="Krea2">Krea2</option><option value="QwenImageEdit2511">QwenImageEdit2511</option><option value="SDXL">SDXL</option></select></label><label class="f-item">显卡<select data-f="card" aria-label="按显卡筛选"><option value="">全部</option><option value="B580">B580</option></select></label><label class="f-item">内存<select data-f="memory" aria-label="按内存筛选"><option value="">全部</option><option value="64G">64G</option><option value="16G">16G</option></select></label></div>
+    <div class="filter-state" id="fl-state"><span>找到 <b id="fl-cnt">19</b> 条</span><span>共 19 条</span><button type="button" class="f-clear" id="fl-clear"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>重置</button></div>
   </div>
   <div class="fl-empty" id="fl-empty" hidden>没有符合筛选条件的档案。</div>
 <div class="log-grid">
+    <a class="log-card" href="full-logs/202612241821_SnapRef_Moss_双角色+模型优化.full_log.html" data-f-family="MOSS-Image" data-f-card="B580" data-f-memory="64G">
+      <div class="log-when"><span class="log-date">2026-12-24</span><span class="log-time">18:21</span><img class="log-gpu" src="assets/b580.jpg" alt="B580" title="B580" loading="lazy"></div>
+      <div class="log-main">
+        <div class="log-wf">202612241821_SnapRef_Moss_双角色+模型优化</div>
+        <div class="log-nums"><span class="st"><i>总耗时</i><b>271.22 s</b></span><span class="st"><i>每步采样</i><b>7.45 s/it</b></span><span class="st"><i>采样步数</i><b>28</b></span></div>
+        <div class="log-models"><div class="model-row"><i>底模</i><span>moss_<wbr>image_<wbr>base_<wbr>int8_<wbr>convrot.<wbr>safetensors</span></div><div class="model-row"><i>TE</i><span>qwen3.<wbr>5-<wbr>4b-<wbr>w4a8.<wbr>safetensors / qwen3.<wbr>5-<wbr>4b_<wbr>w4a8_<wbr>linear.<wbr>safetensors</span></div><div class="model-row"><i>VAE</i><span>flux2-<wbr>vae_<wbr>small.<wbr>safetensors</span></div><div class="model-row"><i>其他</i><span>snapref_<wbr>moss_<wbr>v4_<wbr>fp8.<wbr>safetensors</span></div></div>
+        <div class="log-file">202612241821_SnapRef_Moss_双角色+模型优化.full_log.json</div>
+      </div>
+      <div class="log-side"><div class="log-tags"><span class="tag tag-cold" title="测试类型">冷启</span><span class="tag tag-scheme" title="加速方案">omnixpu加速</span><span class="tag tag-card" title="显卡">B580</span><span class="tag tag-vram" title="内存">64G</span></div><div class="log-thumbs"><span class="thumb-wrap"><img class="log-thumb" src="full-logs/202612241821_SnapRef_Moss_双角色+模型优化_1.poster.jpg" alt="Moss_00015_.png" loading="lazy"></span></div></div>
+    </a>
     <a class="log-card" href="full-logs/202612232215_H3-FL2VA+ForecastCache+SparseAttn标准_0.4mp10s.full_log.html" data-f-family="MiniMax-H3-Video" data-f-card="B580" data-f-memory="64G">
       <div class="log-when"><span class="log-date">2026-12-23</span><span class="log-time">22:15</span><img class="log-gpu" src="assets/b580.jpg" alt="B580" title="B580" loading="lazy"></div>
       <div class="log-main">
