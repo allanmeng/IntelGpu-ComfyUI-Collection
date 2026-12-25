@@ -260,7 +260,7 @@
     <article class="card" data-repo="rizagp/inferzero" data-name="inferzero" data-f-owner="社区" data-f-arch="多架构" data-f-platform="Windows+Linux" data-f-feature="LLM推理|独立程序">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/rizagp/inferzero" target="_blank">inferzero</a><span class="badge badge-derive">Orig</span></div>
-        <span class="updated">更新：<span class="upd-time">2026/12/25-10:47:31</span></span>
+        <span class="updated">更新：<span class="upd-time">2026/12/25-11:49:09</span></span>
       </div>
       <div class="card-desc">inferzero 是一个用 C++ 从零编写、走 Level Zero 后端的 Intel GPU 本地 LLM 推理引擎，直接加载 GGUF，自带 OpenAI / Anthropic / Ollama 兼容 API 和 Web UI。以笔记本集显起家（Meteor Lake / Lunar Lake / Panther Lake 的 Arc Graphics），2026 年 10 月底起已实测覆盖 Arc 独显（B580 / Pro B60 / Pro B70 / A770 / A750 / A580），支持单卡运行与 --gpus N 多卡切分；同文件下 prompt 处理是 llama.cpp Vulkan / SYCL 的 2.7-7.4 倍。</div>
       <div class="card-footer">
@@ -305,6 +305,18 @@
       </div>
     </article>
 
+    <article class="card" data-repo="zhaoyshine/c0ven" data-name="c0ven" data-f-owner="Q群" data-f-arch="多架构" data-f-platform="Linux" data-f-feature="LLM推理|独立程序">
+      <div class="card-top">
+        <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/zhaoyshine/c0ven" target="_blank">c0ven</a><span class="badge badge-derive">Fork</span></div>
+        <span class="updated">更新：<span class="upd-time">2026/12/24-18:07:34</span></span>
+      </div>
+      <div class="card-desc">专为 Intel Arc 显卡写的 <b>双卡</b> Qwen模型的推理引擎：它绕开通用的 GPU 框架，通过 Intel 最底层的 Level Zero 直接驱动显卡，显存分配、命令队列和卡间访问都自己掌控，既不用SYCL及其runtime，也不用oneDNN；矩阵乘因此全由手写 kernel 承担，直接用 OpenCL C 打到显卡的 XMX 矩阵单元，再由 ocloc 离线编译成对应芯片的二进制。它只服务 Qwen3.8-Flash-Next 和 Qwen4-35B-A3B，把每层拆给两张卡同时计算，卡上放不下的专家权重交给 CPU 补算，再用加载时录好的命令列表摊掉每次启动开销。项目运行在 <b>Linux</b> （xe 驱动）上，一套 CMake 配置就能编译出A系与B系两代显卡各自的kernel，换卡不用改代码。@zhaoyshine 实现了 dg2（A770 双卡）的适配。<br><br>该项目也适配单卡，但不推荐，只算是兜底不报错。</div>
+      <div class="card-footer">
+        <div class="author">作者：<a href="https://github.com/zhaoyshine" target="_blank">@zhaoyshine</a><span class="author-nick" title="QQ 群内昵称">（群内：tron）</span></div>
+        <div class="card-tags"><span class="badge badge-owner">Q群</span><span class="badge badge-arch" title="明确支持多个 GPU 架构">多架构</span><span class="badge badge-platform">Linux</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">独立程序</span></div>
+      </div>
+    </article>
+
     <article class="card" data-repo="Blackwood416/InferRef" data-name="InferRef" data-f-owner="Q群" data-f-arch="IntelXPU通用" data-f-platform="Windows+Linux" data-f-feature="开发工具|独立程序">
       <div class="card-top">
         <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/Blackwood416/InferRef" target="_blank">InferRef</a><span class="badge badge-derive">Orig</span></div>
@@ -326,18 +338,6 @@
       <div class="card-footer">
         <div class="author">作者：<a href="https://github.com/fogliaye91-cmd" target="_blank">@fogliaye91-cmd</a><span class="author-nick" title="QQ 群内昵称">（群内：Yerik）</span></div>
         <div class="card-tags"><span class="badge badge-owner">Q群</span><span class="badge badge-arch" title="Arc B 系列">BMG/Xe2</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">bench</span></div>
-      </div>
-    </article>
-
-    <article class="card" data-repo="zhaoyshine/c0ven" data-name="c0ven" data-f-owner="Q群" data-f-arch="多架构" data-f-platform="Linux" data-f-feature="LLM推理|独立程序">
-      <div class="card-top">
-        <div class="card-name"><span class="ic-gh" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></span><a href="https://github.com/zhaoyshine/c0ven" target="_blank">c0ven</a><span class="badge badge-derive">Fork</span></div>
-        <span class="updated">更新：<span class="upd-time">2026/12/24-09:37:16</span></span>
-      </div>
-      <div class="card-desc">专为 Intel Arc 显卡写的 <b>双卡</b> Qwen模型的推理引擎：它绕开通用的 GPU 框架，通过 Intel 最底层的 Level Zero 直接驱动显卡，显存分配、命令队列和卡间访问都自己掌控，既不用SYCL及其runtime，也不用oneDNN；矩阵乘因此全由手写 kernel 承担，直接用 OpenCL C 打到显卡的 XMX 矩阵单元，再由 ocloc 离线编译成对应芯片的二进制。它只服务 Qwen3.8-Flash-Next 和 Qwen4-35B-A3B，把每层拆给两张卡同时计算，卡上放不下的专家权重交给 CPU 补算，再用加载时录好的命令列表摊掉每次启动开销。项目运行在 <b>Linux</b> （xe 驱动）上，一套 CMake 配置就能编译出A系与B系两代显卡各自的kernel，换卡不用改代码。@zhaoyshine 实现了 dg2（A770 双卡）的适配。<br><br>该项目也适配单卡，但不推荐，只算是兜底不报错。</div>
-      <div class="card-footer">
-        <div class="author">作者：<a href="https://github.com/zhaoyshine" target="_blank">@zhaoyshine</a><span class="author-nick" title="QQ 群内昵称">（群内：tron）</span></div>
-        <div class="card-tags"><span class="badge badge-owner">Q群</span><span class="badge badge-arch" title="明确支持多个 GPU 架构">多架构</span><span class="badge badge-platform">Linux</span><span class="badge badge-feature">LLM推理</span><span class="badge badge-feature">独立程序</span></div>
       </div>
     </article>
 
@@ -648,7 +648,7 @@
   <footer>
     由 <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection" target="_blank">IntelGpu-ComfyUI-Collection</a> 自动生成 ·
     <a href="https://github.com/allanmeng/IntelGpu-ComfyUI-Collection/blob/main/README.md" target="_blank">README 源文件</a> ·
-    最新生成时间：2026/12/25 12:01:04 · 32/32 项目更新成功
+    最新生成时间：2026/12/25 14:01:08 · 32/32 项目更新成功
   </footer>
 
 </div>
