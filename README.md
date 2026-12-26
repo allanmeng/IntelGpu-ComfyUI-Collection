@@ -430,3 +430,15 @@ Tag: Orig，Q群，DG2/Xe-HPG，Windows，LLM推理，性能加速
 作者：[@fogliaye91-cmd](https://github.com/fogliaye91-cmd) （群内：Yerik）
 
 Tag: Orig，Q群，BMG/Xe2，LLM推理，Bench
+
+---
+
+## xpu-fast-ops
+
+面向**PTL/Xe3-LPG**架构GPU的开源原生 SYCL 2020 + oneDNN + Triton-XPU 算子与推理栈，专注量化 DiT 与 VLM 模型。它在B390核显（iGPU）上实现约 87–89% 峰值的 INT8 ConvRot GEMM、分块 INT8 SageAttention、在线 ConvRot LoRA 与 32 GB UMA 零换页调度，可作 ComfyUI / comfy-kitchen 后端或 MOSS-Image 5B、Krea 2 12B 独立引擎。**BMG/Xe2-HPG**架构GPU也可使用，但需要手工自编译pyd文件。
+
+项目地址：https://github.com/chaster987/xpu-fast-ops
+
+作者：[@chaster987(https://github.com/chaster987/xpu-fast-ops) （群内：xst）
+
+Tag: Orig，Q群，PTL/Xe3-LPG，Windows，底层组件，ComfyUI
