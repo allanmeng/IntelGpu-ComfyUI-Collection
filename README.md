@@ -439,6 +439,6 @@ Tag: Orig，Q群，BMG/Xe2，LLM推理，Bench
 
 项目地址：https://github.com/chaster987/xpu-fast-ops
 
-作者：[@chaster987(https://github.com/chaster987/xpu-fast-ops) （群内：xst）
+作者：[@chaster987](https://github.com/chaster987/xpu-fast-ops) （群内：xst）
 
 Tag: Orig，Q群，PTL/Xe3-LPG，Windows，底层组件，ComfyUI
