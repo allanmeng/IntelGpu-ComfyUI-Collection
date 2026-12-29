@@ -37,7 +37,7 @@ ComfyUI-XPUSYS-Monitor 是一款以 Intel Arc 为核心的 ComfyUI 硬件监控�
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: Orig，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
+Tag: Orig，Q群，IntelXPU通用，Windows，Linux，ComfyUI插件
 
 ---
 
@@ -65,7 +65,7 @@ MFV是一个无偏、交叉验证的模型量化格式逆向分析工具。 它�
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: Orig，Q群，Windows+Linux，独立程序
+Tag: Orig，Q群，Windows，独立程序
 
 ---
 
@@ -80,7 +80,7 @@ Tag: Orig，Q群，Windows+Linux，独立程序
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: Orig，Q群，IntelXPU通用，Windows，ComfyUI插件
+Tag: Orig，Q群，IntelXPU通用，ComfyUI插件
 
 ---
 
@@ -95,7 +95,7 @@ Tag: Orig，Q群，IntelXPU通用，Windows，ComfyUI插件
 
 作者：[@allanmeng](https://github.com/allanmeng)
 
-Tag: Fork，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
+Tag: Fork，Q群，IntelXPU通用，ComfyUI插件
 
 ---
 
@@ -109,7 +109,7 @@ Intel Arc A 系列（DG2）原生推理引擎，基于 SYCL + Aurex 与 Level Ze
 
 作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
-Tag: Orig，Q群，DG2/Xe-HPG，Windows+Linux，LLM推理，独立程序
+Tag: Orig，Q群，DG2/Xe-HPG，Windows，Linux，LLM推理，独立程序
 
 ---
 
@@ -125,7 +125,7 @@ Intel llm-scaler-omni 官方套件的独立 fork，为 **Arc A770 / DG2** 补齐
 
 作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
-Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，ComfyUI插件，OmniXPU
+Tag: Fork，Q群，DG2/Xe-HPG，ComfyUI插件，OmniXPU
 
 ---
 
@@ -139,7 +139,7 @@ Intel llm-scaler 中 omni_xpu_kernel 的独立 fork，为 **DG2（A770）** 增�
 
 作者：[@Blackwood416](https://github.com/Blackwood416)  （群内：Blackwood）
 
-Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，底层组件，OmniXPU
+Tag: Fork，Q群，DG2/Xe-HPG，Windows，Linux，底层组件，OmniXPU
 
 ---
 
@@ -154,7 +154,7 @@ Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，底层组件，OmniXPU
 
 作者：[@JWLHS](https://github.com/JWLHS) （群内：老黄书）
 
-Tag: Orig，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
+Tag: Orig，Q群，IntelXPU通用，ComfyUI插件
 
 ---
 
@@ -178,7 +178,7 @@ Tag: Orig，Q群，IntelXPU通用，Windows，ComfyUI插件，独立程序
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: Orig，Intel官方，BMG/Xe2，Windows+Linux，ComfyUI插件，OmniXPU
+Tag: Orig，Intel官方，BMG/Xe2，ComfyUI插件，OmniXPU
 
 ---
 
@@ -190,7 +190,7 @@ Tag: Orig，Intel官方，BMG/Xe2，Windows+Linux，ComfyUI插件，OmniXPU
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: Orig，Intel官方，BMG/Xe2，Windows+Linux，底层组件，OmniXPU
+Tag: Orig，Intel官方，BMG/Xe2，Windows，Linux，底层组件，OmniXPU
 
 ---
 
@@ -205,7 +205,7 @@ AI 模型动态卸载器 (AI Model Dynamic Offloader)该项目是一款 PyTorch 
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: Fork，Intel官方，BMG/Xe2，Windows+Linux，底层组件，OmniXPU
+Tag: Fork，Intel官方，BMG/Xe2，Windows，Linux，底层组件，OmniXPU
 
 ---
 
@@ -217,7 +217,7 @@ Tag: Fork，Intel官方，BMG/Xe2，Windows+Linux，底层组件，OmniXPU
 
 作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
-Tag: Orig，Q群，IntelXPU通用，Windows+Linux，开发工具，独立程序
+Tag: Orig，Q群，IntelXPU通用，Windows，Linux，开发工具，独立程序
 
 ---
 
@@ -229,7 +229,7 @@ Intel XPU 集成适用于 Comfy-Org/comfy-kitchen，并由可选的 omni_xpu_ker
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: Fork，Intel官方,BMG/Xe2，Windows+Linux，底层组件，OmniXPU
+Tag: Fork，Intel官方,BMG/Xe2，Windows，Linux，底层组件，OmniXPU
 
 ---
 
@@ -255,7 +255,7 @@ Tag: Fork，Q群，IntelXPU通用，Windows，模型训练，独立程序
 
 作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
-Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，底层组件，OmniXPU
+Tag: Fork，Q群，DG2/Xe-HPG，Windows，Linux，底层组件，OmniXPU
 
 ---
 
@@ -267,7 +267,7 @@ Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，底层组件，OmniXPU
 
 作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
-Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，ComfyUI插件，OmniXPU
+Tag: Fork，Q群，DG2/Xe-HPG，Windows，Linux，ComfyUI插件，OmniXPU
 
 ---
 
@@ -279,7 +279,7 @@ Tag: Fork，Q群，DG2/Xe-HPG，Windows+Linux，ComfyUI插件，OmniXPU
 
 作者：[@xiangyuT](https://github.com/xiangyuT)
 
-Tag: Orig，Intel官方，BMG/Xe2，Windows+Linux，ComfyUI插件，OmniXPU
+Tag: Orig，Intel官方，BMG/Xe2，Windows，Linux，ComfyUI插件，OmniXPU
 
 ---
 
@@ -291,7 +291,7 @@ inferzero 是一个用 C++ 从零编写、走 Level Zero 后端的 Intel GPU 本
 
 作者：[@rizagp](https://github.com/rizagp)
 
-Tag: Orig，社区，多架构，Windows+Linux，LLM推理，独立程序
+Tag: Orig，社区，多架构，Windows，Linux，LLM推理，独立程序
 
 ---
 
@@ -305,7 +305,7 @@ Tag: Orig，社区，多架构，Windows+Linux，LLM推理，独立程序
 
 作者：[@Blackwood416](https://github.com/Blackwood416) （群内：Blackwood）
 
-Tag: Orig，Q群，DG2/Xe-HPG，Windows+Linux，AgentSkill
+Tag: Orig，Q群，DG2/Xe-HPG，Windows，Linux，AgentSkill
 
 ---
 
@@ -329,7 +329,7 @@ sd-scripts-xpu 是 kohya-ss/sd-scripts 的 Intel XPU 适配分支，面向 Arc �
 
 作者：[@Jianmiao](https://github.com/Jianmiao) （群内：Jianmiao坚喵）
 
-Tag: Fork，Q群，IntelXPU通用，Windows+Linux，模型训练，独立程序
+Tag: Fork，Q群，IntelXPU通用，Windows，Linux，模型训练，独立程序
 
 ---
 
@@ -341,7 +341,7 @@ ComfyUI-GGUF-XPU 是 ComfyUI-GGUF 的 Intel 显卡分支，让 GGUF 量化模型
 
 作者：[@ggg233m](https://github.com/ggg233m) （群内：233喵）
 
-Tag: Fork，Q群，IntelXPU通用，Windows+Linux，ComfyUI插件
+Tag: Fork，Q群，IntelXPU通用，ComfyUI插件
 
 ---
 
@@ -365,7 +365,7 @@ XeStrata 由 MistVVK 维护，起点是 Strata 0.1.24，GPU 计算层已从 CUDA
 
 作者：[@MistVVK](https://github.com/MistVVK)
 
-Tag: Fork，社区，多架构，Windows+Linux，LLM推理，独立程序
+Tag: Fork，社区，多架构，Windows，Linux，LLM推理，独立程序
 
 ---
 
