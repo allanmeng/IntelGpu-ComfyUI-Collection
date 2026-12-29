@@ -248,8 +248,9 @@ def nav_html(active, prefix=""):
 # 筛选器选中该值时这张卡不显示（Allan 否掉了「缺省即归类」）。
 #
 # 匹配口径（Allan 2026-12-14 定）：整词精确匹配，取值之间**没有包含关系**——
-# 选 Windows 命中不到 Windows+Linux 的项目；复合取值 Windows+Linux 是独立取值，
-# 不是「两个平台的多值」。同一维度写多个取值 = `|` 拼接、命中任一即可，
+# 选 Windows 命中不到「只标了 Windows 之外平台」的项目，也不做前缀/子串匹配
+# （Windows+Linux 复合取值已于 2026-12-29 下线，跨平台项目改写成多个取值）。
+# 同一维度写多个取值 = `|` 拼接、命中任一即可，
 # 打标签时不做互斥校验（Allan 明确「不用检查」）。
 INDEX_FACETS = (
     # (data-f 键, 中文名, 取值（顺序即 <option> 顺序）, 徽章 class, 是否进筛选器)
@@ -258,7 +259,7 @@ INDEX_FACETS = (
      "badge-owner", True),
     ("arch", "GPU架构", ("DG2/Xe-HPG", "BMG/Xe2", "Xe3", "PTL/Xe3-LPG", "NPU", "多架构",
                        "IntelXPU通用"), "badge-arch", True),
-    ("platform", "运行平台", ("Windows", "Linux", "Windows+Linux", "macOS", "其他平台"),
+    ("platform", "运行平台", ("Windows", "Linux", "macOS", "其他平台"),
      "badge-platform", True),
     ("feature", "项目特征",
      ("LLM推理", "图像生成", "视频处理", "模型训练", "性能加速", "显存优化", "硬件管理",
@@ -829,7 +830,7 @@ __CARDS__
           var v = sels[i].value;
           // 显式标注制：卡片若没有该维度的 data-f-*，选中任何取值都不命中。
           // 同一维度多值用 | 分隔，这里做整词精确匹配：取值之间没有包含关系
-          // （选 Windows 命中不到 Windows+Linux 的卡）。单值走同一条路径。
+          // （只认整词，不做前缀/子串匹配）。单值走同一条路径。
           var fv = c.getAttribute('data-f-' + keyOf(sels[i])) || '';
           if (v && ('|' + fv + '|').indexOf('|' + v + '|') < 0) { ok = false; break; }
         }
