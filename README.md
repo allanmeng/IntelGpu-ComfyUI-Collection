@@ -403,7 +403,7 @@ Tag: Orig，Q群，NPU，Windows，底层组件，性能加速
 
 作者：[@SergiioB](https://github.com/SergiioB)
 
-Tag: Orig，社区，BMG/Xe2，Linux，LLM推理，独立程序
+Tag: Orig，社区，BMG/Xe2，Linux，Windows，LLM推理，独立程序
 
 ---
 
