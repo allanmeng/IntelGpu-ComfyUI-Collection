@@ -449,7 +449,7 @@ Tag: Orig，Q群，PTL/Xe3-LPG，Windows，底层组件，ComfyUI
 
 一个专为 Windows 打造的 ComfyUI 内存清理插件，通过逆向 Sysinternals RAMMap v1.60 的底层实现，将 5 项“Empty”内存回收功能直接封装为节点。它无需安装 RAMMap 软件，直接调用 NtSetSystemInformation 等系统接口并自动启用所需特权，支持安全开关与执行前后内存快照对比。使用时需以**administrator**身份运行 ComfyUI。
 
-【[完整的图文介绍和使用说明](https://www.bilibili.com/opus/1285792756118061093)】 【[Sysinternals RAMMap v1.60 软件](https://learn.microsoft.com/en-us/sysinternals/downloads/rammap)】 【[软件和插件的网盘](https://pan.quark.cn/s/639b7320c491)】
+【[完整的图文介绍和使用说明](https://www.bilibili.com/opus/1285792756118061093)】 【[RAMMap软件](https://learn.microsoft.com/en-us/sysinternals/downloads/rammap)】 【[网盘下载](https://pan.quark.cn/s/639b7320c491)】
 
 项目地址：https://github.com/yfl111/ComfyUI-RAMMap-Empty
 
