@@ -439,6 +439,20 @@ Tag: Orig，Q群，BMG/Xe2，LLM推理，Bench
 
 项目地址：https://github.com/chaster987/xpu-fast-ops
 
-作者：[@chaster987](https://github.com/chaster987/xpu-fast-ops) （群内：xst）
+作者：[@chaster987](https://github.com/chaster987) （群内：xst）
 
 Tag: Orig，Q群，PTL/Xe3-LPG，Windows，底层组件，ComfyUI
+
+---
+
+## ComfyUI-RAMMap-Empty
+
+一个专为 Windows 打造的 ComfyUI 内存清理插件，通过逆向 Sysinternals RAMMap v1.60 的底层实现，将 5 项“Empty”内存回收功能直接封装为节点。它无需安装 RAMMap 软件，直接调用 NtSetSystemInformation 等系统接口并自动启用所需特权，支持安全开关与执行前后内存快照对比。使用时需以**administrator**身份运行 ComfyUI。
+
+【[Sysinternals RAMMap v1.60 软件](https://learn.microsoft.com/en-us/sysinternals/downloads/rammap)】 【[软件和插件的网盘](https://pan.quark.cn/s/639b7320c491)】
+
+项目地址：https://github.com/yfl111/ComfyUI-RAMMap-Empty
+
+作者：[@yfl111](https://github.com/yfl111) 
+
+Tag: Orig，社群，Windows，独立程序，ComfyUI
