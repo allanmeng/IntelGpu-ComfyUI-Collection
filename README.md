@@ -455,4 +455,4 @@ Tag: Orig，Q群，PTL/Xe3-LPG，Windows，底层组件，ComfyUI
 
 作者：[@yfl111](https://github.com/yfl111) 
 
-Tag: Orig，社群，Windows，独立程序，ComfyUI
+Tag: Orig，社区，Windows，独立程序，ComfyUI
