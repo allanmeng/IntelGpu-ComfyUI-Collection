@@ -1038,6 +1038,7 @@ TOPBAR_LINKS = (
     ("Intel GPU 生态日报", "https://blog.blackwood.cv/news/latest"),
     ("ComfyUI 新闻动态", "https://comfyui-wiki.com/zh/news"),
     ("B65 LLM 基准看板", "https://fogliaye91-cmd.github.io/arc-b65-llm-bench/"),
+    ("国产卡开源 Infra 社区", "https://cngpu.org/"),
 )
 
 TOPBAR_CSS = """/* 顶部通栏：站外资源（方案A 浅蓝低对比，与 groupx 参考页一致） */
